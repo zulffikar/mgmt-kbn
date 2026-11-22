@@ -2,6 +2,43 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Monthly schedule generator
+
+- **What changed:**
+  - Committed egg stock and distribution (`1e71550`, local only).
+  - `App\Services\ScheduleGenerator`: depth-first search over the month's
+    slots (day 1 Morning, day 1 Evening, …), most constrained member first,
+    random among equals, with a pruning check that every member can still
+    fit their remaining shifts. Restarts up to 50 times.
+  - `php artisan shifts:generate {YYYY-MM?} {--force}`; scheduled daily at
+    06:00 and runs only on `schedule.generate_day` (default 25).
+  - Monthly schedules: "Generate schedule" (current month + 3 ahead,
+    excluding months that exist), and Regenerate / Delete on drafts.
+  - Shift times come from the `shift.morning` / `shift.evening` settings.
+  - `tests/Feature/ScheduleGeneratorTest.php` (6 tests).
+- **Why:** user asked for the monthly schedule generator.
+- **Decisions:**
+  - Rules (from the November schedule): Morning and Evening each differ by
+    at most 1 between members; at least 2 rest days between a member's
+    shifts, including across the month boundary; unique Morning + Evening
+    pair per day.
+  - Uneven months: members are ordered by last month's shift count (fewest
+    first); extra Morning shifts go to the first members, extra Evening
+    shifts to the next ones, so nobody gets two extras before everyone has
+    one. 31 days → two members get 7; 28 days → six get 6, four get 5.
+  - Published months are never regenerated; unpublish first.
+  - Command name `shifts:generate` avoids Laravel's own `schedule:*`.
+- **Bug found by tests:** querying previous-month shifts with
+  `whereBetween` on plain dates missed the last day in SQLite (dates stored
+  with a time), so boundary spacing broke. Switched to `whereDate`.
+- **Verification:** `php artisan test` passed 17 tests; the generator tests
+  passed 3 more runs (search is random). Disabling the pair rule failed 2
+  tests; removing the carry-over ordering failed 1. Generated December 2026
+  in Chrome as Zul: draft with 62 shifts. In MariaDB: minimum gap 3 days
+  including November, 31/31 unique pairs, Ferandy and Rizal have 7.
+  The December draft is left in the local database for review.
+- **Next:** email reminders (on publish and before each shift) and swaps.
+
 ## 2026-11-22 WIB — Egg stock and equal-split distribution
 
 - **What changed:**

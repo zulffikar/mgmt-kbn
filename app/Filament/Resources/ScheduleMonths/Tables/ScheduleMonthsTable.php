@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\ScheduleMonths\Tables;
 
 use App\Enums\ScheduleStatus;
+use App\Filament\Resources\ScheduleMonths\ScheduleMonthResource;
 use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\ScheduleMonth;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -48,6 +50,15 @@ class ScheduleMonthsTable
                         'status' => ScheduleStatus::Published,
                         'published_at' => now(),
                     ])),
+                Action::make('regenerate')
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->color('gray')
+                    ->requiresConfirmation()
+                    ->modalDescription('Replaces every shift in this draft with a newly generated set. Manual changes will be lost.')
+                    ->visible(fn (ScheduleMonth $record) => $record->status === ScheduleStatus::Draft)
+                    ->action(fn (ScheduleMonth $record) => ScheduleMonthResource::generate($record->month)),
+                DeleteAction::make()
+                    ->visible(fn (ScheduleMonth $record) => $record->status === ScheduleStatus::Draft),
                 Action::make('unpublish')
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('gray')

@@ -99,8 +99,12 @@ dashboard.
 
 ### 4. Monthly schedule generation
 
-- On the **25th** of each month a scheduled job generates next month's
-  schedule as a **draft**; the admin reviews, adjusts, and publishes it.
+- On the **25th** of each month (setting `schedule.generate_day`) the
+  scheduler runs `php artisan shifts:generate`, which creates next month's
+  schedule as a **draft** unless that month already exists. Admins can also
+  generate a month (up to 3 ahead) or regenerate/delete a draft from
+  Monthly schedules; published months are never regenerated. The admin
+  reviews, reassigns shifts if needed, and publishes.
 - Fairness rules, taken from the November 2026 schedule ("Jadwal Piket KPK"):
   - Equal Morning and Evening per member (3 + 3 in a 30-day month).
   - At least 2 rest days between a member's shifts.
