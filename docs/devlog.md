@@ -1,0 +1,94 @@
+# Development log
+
+Newest entries first. See `AGENTS.md` for the entry format.
+
+## 2026-11-22 WIB — App scaffold, data model, seed data
+
+- **What changed:**
+  - Laravel 13.17 skeleton and Filament 5.12 panel at `/admin`, with
+    database notifications, Filament Shield, and the mobile bottom nav.
+  - Installed spatie/laravel-activitylog, spatie/laravel-backup, and
+    spatie/laravel-permission (via Shield).
+  - Phase 1 migration, models, and enums (`docs/data-model.md`).
+  - `DatabaseSeeder`: 10 members, roles, 2 tasks, default settings, and the
+    November 2026 schedule from the CSV.
+  - Daily backup schedule in `routes/console.php`.
+  - `.env`: timezone Asia/Jakarta, MariaDB `mgmt_kbn` on `mcci-db`, MailHog
+    SMTP 1025.
+- **Why:** user confirmed both tasks are done in every Morning and Evening
+  shift, which closed the last scope question.
+- **Decisions:**
+  - Laravel 13 instead of 12 (current stable from composer).
+  - Created a dedicated MariaDB user `mgmt_kbn` (password only in `.env`)
+    instead of reusing the HRIS credentials in `mcci-db`.
+  - Shield role names: super-admin role is `admin`, panel user role is
+    `member`. Zul has both.
+  - Report stores `performed_by_id` and `reported_by_id` separately so
+    covering without notice is visible.
+  - Seeded password is `password` (override with `SEED_PASSWORD`); local only.
+- **Verification:** `migrate:fresh --seed` passed; tinker showed 10 users,
+  Zul as admin, 60 shifts with 3 + 3 per member, and 22 Nov = Truong / Gomet,
+  matching the image. Logged in as Zul in Chrome at 390 px wide: the
+  dashboard loaded, and the bottom nav showed Dashboard, Roles, More.
+- **Known gap:** no `mysqldump`/`mariadb-dump` on this machine, so
+  `backup:run` will fail locally until one is installed.
+- **Next:** Filament resources and the shift report form, then eggs,
+  generator, reminders, swaps.
+
+## 2026-11-22 WIB — Scope answers from the user
+
+- **What changed:** `docs/scope.md` rewritten with the user's answers;
+  `AGENTS.md` now says the UI is in English.
+- **Why:** user answered the open scope questions.
+- **Decisions:**
+  - Any member can fill in any shift report; the report records who actually
+    did the shift ("covered by"), since members cover without notice.
+  - Eggs are split equally among all 10 families whenever the admin decides
+    there are enough; the remainder stays in stock.
+  - Swaps need only the invited member's acceptance, no admin approval.
+  - Zul is the initial admin; admins also have shifts.
+  - UI language: English.
+  - Local environment: MariaDB in podman `mcci-db` (new DB `mgmt_kbn`),
+    MailHog in podman `mailhog`. Production hosting deferred.
+  - Next month's draft is generated on the 25th. November 2026 is seeded from
+    the CSV. Members get placeholder emails `<name>@kebunkomunal.com`.
+- **Verification:** checked podman: `mcci-db` (MariaDB 10.11, port 3306) is
+  running; `mailhog` (1025/8025) exists but is stopped.
+- **Next:** user answers whether both tasks apply to both shifts; then data
+  model and scaffolding.
+
+## 2026-11-22 WIB — Phase 1 focus, members, November schedule
+
+- **What changed:** `docs/scope.md` restructured into phases; added
+  `docs/data/schedule-2026-11.csv` (November 2026 schedule from the user's
+  image, 10 members).
+- **Why:** user narrowed the first step to daily tasks, scheduling, and egg
+  distribution, and shared the member list and current schedule.
+- **Decisions:**
+  - Pending for a later phase: chicken population ledger and structured
+    issues. Phase 1 uses one free-text notes field on the shift report.
+  - One member per shift.
+  - Generator fairness rules taken from the November schedule: equal Pagi and
+    Sore per member, at least 2 rest days between a member's shifts, unique
+    Pagi + Sore pair per day.
+- **Verification:** a script over the CSV confirmed the November schedule
+  meets all three rules (3 + 3 per member, minimum 3-day spacing, 30 unique
+  pairs).
+- **Next:** user answers the open questions in `docs/scope.md`.
+
+## 2026-11-22 WIB — Scope discussion and project rules
+
+- **What changed:** added `AGENTS.md` (English chat by default, required dev
+  log, conventions), `docs/scope.md` (v1 scope draft), and this log.
+- **Why:** first step of the project is agreeing on the application scope.
+- **Decisions:**
+  - Stack: Laravel + Filament 5, Filament Shield for roles, Spatie activity
+    log, Spatie backup, Filament's built-in Excel export,
+    `hammadzafar05/mobile-bottom-nav` (supports Filament 4 and 5).
+  - Proposed tracking chickens and eggs as ledgers (entries that sum to a
+    total) rather than single editable numbers, to keep history.
+  - Proposed turning free-text notes into issues with category and status.
+  - Monthly schedule is generated as a draft for admin review before publish.
+- **Verification:** none, no code yet.
+- **Next:** resolve the open questions in `docs/scope.md`, then design the
+  data model and scaffold the Laravel app.

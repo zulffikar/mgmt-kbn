@@ -1,0 +1,157 @@
+# Scope — mgmt-kbn (v1)
+
+Status: **phase 1 agreed**. Data model in `docs/data-model.md`.
+
+## Goal
+
+Manage the daily care of the community garden and the laying-hen coop:
+who is on duty, what was done, how many eggs were collected, and how eggs are
+shared among member families.
+
+## Stack
+
+| Need | Choice | Notes |
+|---|---|---|
+| Framework | Laravel 13 + Filament 5 | Installed: Laravel 13.17, Filament 5.12 |
+| Roles & permissions | `bezhansalleh/filament-shield` (on `spatie/laravel-permission`) | Roles: `admin`, `member` |
+| Activity log | `spatie/laravel-activitylog` + a Filament viewer page | Logs who changed what on every model |
+| Mobile bottom nav | `hammadzafar05/mobile-bottom-nav` | Supports Filament 4 and 5 |
+| Automatic backup | `spatie/laravel-backup` (DB + uploads), scheduled daily | Optional Filament page to list and download backups |
+| Excel export | Filament's built-in Exporter actions (XLSX/CSV) | No extra package needed; `pxlrbt/filament-excel` is the fallback |
+| Email | Laravel Mail + queued notifications | Local: MailHog |
+| Scheduler | Laravel scheduler (one cron entry) + queue worker | Needed for reminders, schedule generation, backups |
+
+## Environment (local, for now)
+
+- Database: MariaDB 10.11 in the existing podman container `mcci-db`
+  (port 3306), with a new database `mgmt_kbn`.
+- Email: the existing podman container `mailhog` (SMTP 1025, web UI 8025).
+- Production hosting: to be decided later.
+
+## Users and roles
+
+- **Admin:** manages members, settings, schedules, and egg distribution; sees
+  all reports and logs. Admins are also regular members with shifts.
+- **Member:** logs in to see their schedule, fill in shift reports, request
+  and answer schedule swaps, and see the eggs their family received.
+
+Members, egg recipients (one per family), and logins are the same `users`
+table.
+
+## Phases
+
+- **Phase 1 (current focus):** daily tasks and shift reports, monthly
+  schedule (generation, reminders, swaps), and egg production and
+  distribution.
+- **Pending (later phase):** chicken population ledger, and structured issues
+  (category and status). In phase 1 a free-text notes field on the shift
+  report covers both (for example "1 chicken died", "coop roof leaking").
+
+## Members
+
+10 members (one per family), one person per shift:
+Awan, Achan, Rizal, Truong, Ferandy, Yusuf, Zul, Dito, Hernu, Gomet.
+
+- Seeded with placeholder emails `<name>@kebunkomunal.com` (for example
+  `zul@kebunkomunal.com`), to be replaced with real addresses later.
+- Zul gets the `admin` role; the others get `member`. More admins can be
+  assigned in the app.
+- The November 2026 schedule is seeded from `docs/data/schedule-2026-11.csv`.
+
+## Phase 1 modules
+
+### 1. Shifts
+
+- Two sessions per day: **Morning (Pagi)** 05:00–08:00 and **Evening (Sore)**
+  16:00–18:00. Default times are editable in Settings; each shift stores its
+  own times so changing the default does not alter past shifts.
+- One assigned member per shift.
+
+### 2. Shift report
+
+- **Any member can fill in the report for any shift**, because members
+  sometimes cover for each other without telling anyone. The report records
+  who actually did the shift; when that differs from the assigned member, the
+  shift shows as "covered by <name>".
+- Task checklist. Every active task applies to every shift (Morning and
+  Evening). Tasks come from a master list so new ones can be added later
+  without code changes. Initial tasks:
+  - Menyiram Tanaman (water the plants)
+  - Memberi Makan dan Minum Ayam (feed and water the chickens)
+- Eggs collected (count).
+- Notes: one free-text area for anything worth recording (sick or dead
+  chicken, repairs needed, plants, etc.).
+
+A shift with no report after its end time shows as **missed** on the
+dashboard.
+
+### 3. Eggs: production, stock, and distribution
+
+- Production comes from shift reports; totals are accumulated per day, month,
+  and all time.
+- Stock = eggs collected − distributed.
+- Distribution happens whenever the admin decides there are enough eggs
+  (no fixed interval). A "Distribute" action splits the current stock
+  **equally among all 10 families**; the remainder (stock mod 10) stays in
+  stock for the next round. The admin can adjust quantities before saving.
+- Each distribution round records date, recipient, and quantity per family.
+- Members see their family's distribution history and total.
+
+### 4. Monthly schedule generation
+
+- On the **25th** of each month a scheduled job generates next month's
+  schedule as a **draft**; the admin reviews, adjusts, and publishes it.
+- Fairness rules, taken from the November 2026 schedule ("Jadwal Piket KPK"):
+  - Equal Morning and Evening per member (3 + 3 in a 30-day month).
+  - At least 2 rest days between a member's shifts.
+  - Every day's Morning + Evening pair is unique within the month.
+  - In months that do not divide evenly (28, 29, 31 days), the extra shifts
+    go to members who had fewer last month, so it evens out over time.
+
+### 5. Reminders and notifications
+
+- On publish: each member gets an email with their schedule for the month.
+- Before each shift: email reminder (the evening before for Morning, the
+  same morning for Evening; times configurable).
+- In-app Filament notifications mirror the emails.
+
+### 6. Schedule swaps
+
+- A member picks one of their shifts and asks a specific member to take it,
+  optionally offering to take one of the other member's shifts in return.
+- The invited member is notified (email + in-app) and accepts or declines.
+  **No admin approval**: on accept, the assignments swap immediately and both
+  members are notified.
+- Requests expire if not answered before the shift starts.
+
+### 7. Dashboard
+
+- Today's shifts and their status (done, covered, pending, missed).
+- Egg stock, eggs today/this month, production chart.
+- My next shifts.
+
+### 8. Reports and export
+
+Excel export for: shift reports, egg production, egg distribution, and
+attendance per member (assigned vs. actually done), filterable by date range.
+
+### 9. Settings
+
+Default shift times, reminder times, schedule generation day, and the task
+master list.
+
+## Interface language
+
+The UI is in **English**. Task names are data and can be renamed in the task
+master list.
+
+## Out of scope for v1
+
+Chicken population ledger and structured issues (pending, see Phases), feed
+and medicine inventory, money (egg sales, dues, expenses), WhatsApp
+notifications, a public website, a native mobile app (the Filament panel is
+used on mobile with the bottom nav), production hosting, and multiple gardens.
+
+## Open questions
+
+None for phase 1.

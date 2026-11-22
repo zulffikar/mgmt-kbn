@@ -1,0 +1,34 @@
+# mgmt-kbn — Kebun Komunal management app
+
+Laravel + Filament app for running the community garden and laying-hen coop:
+daily shifts, task checklists, egg production and distribution, chicken
+population, and member schedules. The scope lives in `docs/scope.md`.
+
+## Communication
+
+- Chat with the user in English by default, even when the user writes in
+  Bahasa Indonesia. Switch only when the user asks.
+- The application UI, code, comments, commit messages, and docs are in
+  English.
+
+## Development log (required)
+
+Record every development session in `docs/devlog.md` before ending the turn
+that made the changes. Add a new entry at the top of the log with:
+
+- Date and time (Asia/Jakarta), for example `2026-11-22 15:40 WIB`.
+- What changed: features, files or modules touched, migrations added.
+- Why: the request or problem behind it.
+- Decisions: choices made and alternatives rejected, including scope changes.
+- Verification: what was run or checked and the result.
+- Next steps or open questions.
+
+Keep entries short and factual. Do not rewrite or delete older entries;
+correct them with a new entry instead. When a decision changes the scope,
+update `docs/scope.md` in the same session and mention it in the log entry.
+
+## Conventions
+
+- Timezone: `Asia/Jakarta`. Locale: `id`. Currency, if ever needed: IDR.
+- Prefer Filament's built-in features before adding a plugin, and check that
+  any plugin supports the installed Filament major version.
