@@ -141,8 +141,16 @@ dashboard.
 
 ### 8. Reports and export
 
-Excel export for: shift reports, egg production, egg distribution, and
-attendance per member (assigned vs. actually done), filterable by date range.
+Admins get an Excel (.xlsx) export button on three screens. Each export
+follows the filters set on that screen (date range, month, member), runs in
+the queue, and arrives as a download link in the notifications bell:
+
+- **Reports:** one row per shift report (date, session, assigned, done by,
+  covered, tasks, eggs, notes).
+- **Schedule:** attendance, one row per shift with status and who did it.
+- **Eggs:** one row per distribution round with a column for each member.
+
+Admins also have a read-only **Activity log** (who changed what, when).
 
 ### 9. Settings
 

@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\ShiftReports\Tables;
 
+use App\Filament\Exports\ShiftReportExporter;
 use App\Models\ShiftReport;
 use App\Models\Task;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportAction;
+use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -68,6 +71,14 @@ class ShiftReportsTable
                     ->label('With notes')
                     ->toggle()
                     ->query(fn (Builder $query) => $query->whereNotNull('notes')->where('notes', '!=', '')),
+            ])
+            ->headerActions([
+                ExportAction::make()
+                    ->exporter(ShiftReportExporter::class)
+                    ->formats([ExportFormat::Xlsx])
+                    ->columnMapping(false)
+                    ->label('Export to Excel')
+                    ->visible(fn () => auth()->user()?->isAdmin()),
             ])
             ->recordActions([
                 EditAction::make(),

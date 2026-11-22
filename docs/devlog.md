@@ -2,6 +2,36 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Excel export and activity log
+
+- **What changed:**
+  - Committed reminders and swaps (`7958859`, local only).
+  - Excel exports (admin only, queued, `.xlsx`): Reports
+    (`ShiftReportExporter`), Schedule attendance (`ShiftExporter`), and Eggs
+    (`EggDistributionExporter`, one row per round, a column per member). Each
+    follows its table's filters. The Eggs table got a date-range filter.
+  - Activity log (`ActivityLogResource`, `/admin/activity-logs`): read-only,
+    admin-only, with filters by record type, person, and event, and a
+    one-line summary such as "status: pending → accepted".
+  - `tests/Feature/ExportAndActivityLogTest.php` (5 tests).
+- **Why:** user asked for Excel export for reporting and an activity log page.
+- **Decisions:**
+  - Filament's built-in exporter, as planned in the scope; no extra package.
+  - Export buttons are admin only. Members can still see the data on screen.
+  - A first egg exporter with one row per family failed: a list page exports
+    its own table's query. Switched to one row per round.
+  - The activity log is not under Shield permissions; it checks `isAdmin()`.
+- **Known limits:** the activity log shows user ids (for example
+  `assigned_user_id: 1 → 7`), not names. Exports need the queue worker.
+- **Verification:** `php artisan test` passed 33 tests; breaking the covered
+  rule failed 1. In Chrome as Zul: exported reports from the UI with a queue
+  worker and read the generated `.xlsx` (correct columns and values). The
+  activity log page showed the swap and reassignment history.
+- **Local test state:** the 22 Nov evening report (Gomet, 3 eggs) was entered
+  by the user while testing; left untouched. A fresh queue worker is running.
+- **Next:** backup page, settings screen (shift and reminder times, task
+  list), dashboard widgets (today's shifts, my next shifts).
+
 ## 2026-11-22 WIB — Email reminders and schedule swaps
 
 - **What changed:**

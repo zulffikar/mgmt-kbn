@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\Shifts\Tables;
 
 use App\Enums\ShiftSession;
+use App\Filament\Exports\ShiftExporter;
 use App\Filament\Resources\ShiftReports\ShiftReportResource;
 use App\Models\ScheduleMonth;
 use App\Models\Shift;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportAction;
+use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -74,6 +77,14 @@ class ShiftsTable
                     ->label('My shifts only')
                     ->toggle()
                     ->query(fn (Builder $query) => $query->where('assigned_user_id', auth()->id())),
+            ])
+            ->headerActions([
+                ExportAction::make()
+                    ->exporter(ShiftExporter::class)
+                    ->formats([ExportFormat::Xlsx])
+                    ->columnMapping(false)
+                    ->label('Export attendance')
+                    ->visible(fn () => auth()->user()?->isAdmin()),
             ])
             ->recordActions([
                 Action::make('report')

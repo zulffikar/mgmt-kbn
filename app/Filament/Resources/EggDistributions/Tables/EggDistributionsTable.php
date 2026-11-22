@@ -2,10 +2,15 @@
 
 namespace App\Filament\Resources\EggDistributions\Tables;
 
+use App\Filament\Exports\EggDistributionExporter;
 use App\Models\EggDistribution;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportAction;
+use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -38,6 +43,21 @@ class EggDistributionsTable
                     ->limit(40)
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->headerActions([
+                ExportAction::make()
+                    ->exporter(EggDistributionExporter::class)
+                    ->formats([ExportFormat::Xlsx])
+                    ->columnMapping(false)
+                    ->label('Export to Excel')
+                    ->visible(fn () => auth()->user()?->isAdmin()),
+            ])
+            ->filters([
+                Filter::make('date')
+                    ->schema([DatePicker::make('from'), DatePicker::make('until')])
+                    ->query(fn (Builder $query, array $data) => $query
+                        ->when($data['from'], fn (Builder $q, $date) => $q->whereDate('distributed_on', '>=', $date))
+                        ->when($data['until'], fn (Builder $q, $date) => $q->whereDate('distributed_on', '<=', $date))),
             ])
             ->recordActions([
                 ViewAction::make(),
