@@ -25,7 +25,7 @@ class ScheduleMonth extends Model
 
     public function shifts(): HasMany
     {
-        return $this->hasMany(Shift::class)->orderBy('date')->orderBy('session');
+        return $this->hasMany(Shift::class);
     }
 
     public function getActivitylogOptions(): LogOptions

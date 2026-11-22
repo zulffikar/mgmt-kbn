@@ -2,6 +2,48 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Schedule and shift report screens
+
+- **What changed:**
+  - Committed the scaffold (local `main`, not pushed).
+  - **Schedule** (`ShiftResource`, `/admin/schedule`): shifts grouped by
+    day, Morning before Evening. Each shows its status (Upcoming, In
+    progress, Done, Covered, Missed) and "Covered by <name>". Filters:
+    month (defaults to the current one), member, session, "My shifts only",
+    and "Hide past days" (on by default). Tapping a row opens its report, or
+    the form once the shift has started. Admins can reassign a shift or
+    change its times.
+  - **Shift reports** (`ShiftReportResource`, `/admin/shift-reports`): form
+    with shift, "Done by" (defaults to the current user), task checklist
+    with "Select all", eggs collected, and notes. `reported_by_id` is set
+    automatically. List shows "Covering <name>", tasks done, eggs, and
+    notes, and can be filtered by date range, member, and notes.
+  - **Monthly schedules** (`ScheduleMonthResource`, admin only): list with
+    Open, Publish, and Unpublish.
+  - `ShiftStatus` enum; `Shift::status()`, `chronological()`, `label()`;
+    `User::isAdmin()`.
+  - Shield policies generated; `member` role gets view on shifts and
+    view/create/update on shift reports. Bottom nav shows 4 slots
+    (Dashboard, Schedule, Reports, More). All tables stack on mobile.
+  - `tests/Feature/ShiftScheduleTest.php`.
+- **Why:** user asked for the shift report and schedule screens.
+- **Decisions:**
+  - Turned on Shield's `super_admin.define_via_gate`; without it the admin
+    role had no permissions.
+  - Members can see published months only. Admins also see drafts.
+  - Any member can edit any report (they cover for each other); only admins
+    can delete one. The activity log records who changed what.
+  - A shift's report can be filled from the shift's start time onwards.
+- **Verification:** `php artisan test` passed 7 tests. To confirm the tests
+  can fail, I temporarily broke the draft-month rule and the test caught it.
+  In Chrome at 390 px wide: Awan filled the 22 Nov evening report for
+  Gomet, and the schedule showed "Covered by Awan". The database had both
+  tasks, 14 eggs, and the activity log entry. As Awan, the Monthly
+  schedules, Reassign, and Roles pages were all Forbidden. As Zul: Publish,
+  Unpublish, and Reassign were visible.
+- **Next:** egg stock and distribution, then the schedule generator,
+  reminders, and swaps.
+
 ## 2026-11-22 WIB — App scaffold, data model, seed data
 
 - **What changed:**

@@ -10,6 +10,7 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
@@ -19,10 +20,20 @@ class DatabaseSeeder extends Seeder
 
     private const ADMINS = ['Zul'];
 
+    private const MEMBER_PERMISSIONS = [
+        'ViewAny:Shift', 'View:Shift',
+        'ViewAny:ShiftReport', 'View:ShiftReport', 'Create:ShiftReport', 'Update:ShiftReport',
+    ];
+
     public function run(): void
     {
         $admin = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name'), 'guard_name' => 'web']);
         $member = Role::firstOrCreate(['name' => config('filament-shield.panel_user.name'), 'guard_name' => 'web']);
+
+        // Admin has every permission through Shield's super-admin gate. Members can view
+        // the schedule and fill in or correct any shift report (anyone may cover a shift).
+        $member->syncPermissions(collect(self::MEMBER_PERMISSIONS)
+            ->map(fn (string $name) => Permission::findOrCreate($name, 'web')));
 
         // Placeholder emails, to be replaced with real addresses in the app.
         $users = collect(self::MEMBERS)->mapWithKeys(function (string $name) use ($admin, $member) {

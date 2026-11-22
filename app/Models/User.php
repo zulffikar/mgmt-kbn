@@ -42,6 +42,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->is_active;
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(config('filament-shield.super_admin.name'));
+    }
+
     public function shifts(): HasMany
     {
         return $this->hasMany(Shift::class, 'assigned_user_id');
