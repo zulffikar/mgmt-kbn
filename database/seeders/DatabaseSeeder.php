@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
     private const MEMBER_PERMISSIONS = [
         'ViewAny:Shift', 'View:Shift',
         'ViewAny:ShiftReport', 'View:ShiftReport', 'Create:ShiftReport', 'Update:ShiftReport',
+        'ViewAny:EggDistribution', 'View:EggDistribution',
     ];
 
     public function run(): void

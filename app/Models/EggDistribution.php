@@ -35,6 +35,34 @@ class EggDistribution extends Model
         return (int) ShiftReport::sum('eggs_collected') - (int) EggDistributionItem::sum('quantity');
     }
 
+    /**
+     * Eggs this distribution may hand out: the current stock plus what it
+     * already holds (when editing an existing distribution).
+     */
+    public static function available(?self $distribution = null): int
+    {
+        return static::stock() + (int) $distribution?->items()->sum('quantity');
+    }
+
+    /**
+     * Equal share for every active member (one per family). The remainder
+     * stays in stock for the next round.
+     *
+     * @return array<int, int> user id => quantity
+     */
+    public static function equalSplit(int $eggs): array
+    {
+        $members = User::where('is_active', true)->orderBy('name')->pluck('id');
+
+        if ($members->isEmpty()) {
+            return [];
+        }
+
+        $share = intdiv(max($eggs, 0), $members->count());
+
+        return $members->mapWithKeys(fn (int $id) => [$id => $share])->all();
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logFillable()->logOnlyDirty();

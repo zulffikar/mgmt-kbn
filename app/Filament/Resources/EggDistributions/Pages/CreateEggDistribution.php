@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Filament\Resources\EggDistributions\Pages;
+
+use App\Filament\Resources\EggDistributions\EggDistributionResource;
+use Filament\Actions\Action;
+use Filament\Resources\Pages\CreateRecord;
+
+class CreateEggDistribution extends CreateRecord
+{
+    protected static string $resource = EggDistributionResource::class;
+
+    protected static bool $canCreateAnother = false;
+
+    public function getTitle(): string
+    {
+        return 'Distribute eggs';
+    }
+
+    protected function getCreateFormAction(): Action
+    {
+        return parent::getCreateFormAction()->label('Distribute');
+    }
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['created_by_id'] = auth()->id();
+
+        return $data;
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
+    }
+}

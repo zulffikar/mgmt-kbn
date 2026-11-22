@@ -2,6 +2,38 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Egg stock and equal-split distribution
+
+- **What changed:**
+  - Committed the schedule and report screens (`706fd1e`, local only).
+  - **Eggs** (`EggDistributionResource`, `/admin/egg-distributions`): list
+    of distribution rounds with "Your family", total, and families; detail
+    page with eggs per family.
+  - **Distribute eggs** form (admin): date, notes, and one row per family,
+    pre-filled with an equal split of the current stock (remainder stays in
+    stock). "Split equally" recalculates; quantities can be adjusted. Live
+    "Total · Left in stock" summary. Validation rejects totals above the
+    available stock; when editing, the round's own eggs count as available.
+  - `EggStockOverview` widget (dashboard and Eggs page): eggs in stock with
+    the per-family share, collected today / this month, and your family's
+    total. Removed the Filament info widget from the dashboard.
+  - `EggDistribution::available()` and `equalSplit()`.
+  - Members get view permissions on distributions; Shield policy generated.
+  - `tests/Feature/EggDistributionTest.php` (4 tests).
+- **Why:** user asked for egg stock and the equal-split distribution.
+- **Decisions:**
+  - Split among active members (one per family), ordered by name; zero
+    shares are left out of the form.
+  - Repeater shown as a 2-column card grid on phones; the table layout
+    stacked into one long column.
+  - Stock widget says "Not enough for 10 families yet" when stock < 10.
+- **Verification:** `php artisan test` passed 11 tests. Removing the stock
+  check failed 2 tests; dropping the "own eggs" rule failed 1. In Chrome at
+  390 px: Zul distributed 25 eggs as 2 each (stock left 5); Awan saw the
+  round with "Your family 2 eggs" and only a View action. Test data was
+  deleted afterwards (stock 0).
+- **Next:** schedule generator, reminders, and swaps.
+
 ## 2026-11-22 WIB — Schedule and shift report screens
 
 - **What changed:**
