@@ -2,9 +2,7 @@
 
 namespace App\Filament\Resources\EggDistributions\Schemas;
 
-use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class EggDistributionInfolist
@@ -13,28 +11,12 @@ class EggDistributionInfolist
     {
         return $schema
             ->components([
-                Section::make()
-                    ->schema([
-                        TextEntry::make('distributed_on')->label('Date')->date('l, j F Y'),
-                        TextEntry::make('items_sum_quantity')
-                            ->label('Total')
-                            ->state(fn ($record) => $record->items->sum('quantity'))
-                            ->suffix(' eggs'),
-                        TextEntry::make('createdBy.name')->label('Recorded by'),
-                        TextEntry::make('notes')->placeholder('—'),
-                    ])
-                    ->columns(['default' => 2]),
-                Section::make('Eggs per family')
-                    ->schema([
-                        RepeatableEntry::make('items')
-                            ->hiddenLabel()
-                            ->schema([
-                                TextEntry::make('user.name')->hiddenLabel()->weight('bold'),
-                                TextEntry::make('quantity')->hiddenLabel()->suffix(' eggs'),
-                            ])
-                            ->columns(['default' => 2])
-                            ->contained(false),
-                    ]),
-            ]);
+                TextEntry::make('distributed_on')->label('Date')->date('l, j F Y'),
+                TextEntry::make('user.display_name')->label('Family')->weight('bold'),
+                TextEntry::make('quantity')->label('Total eggs')->suffix(' eggs'),
+                TextEntry::make('createdBy.display_name')->label('Recorded by'),
+                TextEntry::make('notes')->placeholder('—'),
+            ])
+            ->columns(['default' => 2]);
     }
 }

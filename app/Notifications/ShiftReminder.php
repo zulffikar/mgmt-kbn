@@ -35,7 +35,7 @@ class ShiftReminder extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject('Reminder: '.$this->when())
-            ->greeting("Hi {$notifiable->name},")
+            ->greeting("Hi {$notifiable->display_name},")
             ->line("You're on the {$this->when()} ({$this->shift->date->format('l, j F')}).")
             ->line('Tasks: '.Task::active()->pluck('name')->join(', ').'.')
             ->line('Remember to fill in the shift report with the eggs collected.')

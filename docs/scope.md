@@ -99,12 +99,12 @@ dashboard.
 - Production comes from shift reports; totals are accumulated per day, month,
   and all time.
 - Stock = eggs collected − distributed.
-- Distribution happens whenever the admin decides there are enough eggs
-  (no fixed interval). A "Distribute" action splits the current stock
-  **equally among all 10 families**; the remainder (stock mod 10) stays in
-  stock for the next round. The admin can adjust quantities before saving.
-- Each distribution round records date, recipient, and quantity per family.
-- Members see their family's distribution history and total.
+- The admin records each hand-over by hand with four fields: **date, family,
+  total eggs, notes**. There is no automatic equal split; the admin decides how
+  many eggs each family gets and when. A family can receive eggs many times.
+- The total cannot exceed the eggs in stock.
+- Members see every record (and can filter to their own family) and their
+  family's total on the dashboard.
 
 ### 4. Monthly schedule generation
 
@@ -144,7 +144,7 @@ dashboard.
 
 ### 7. Dashboard
 
-- **Egg stock** cards: eggs in stock (with the equal share per family), eggs
+- **Egg stock** cards: eggs in stock, eggs
   collected today and this month, and your family's total.
 - **Today:** both shifts with member, status, and a Fill/View report link.
 - **My next shifts:** your next 5 shifts without a report, with a link to Swaps.
@@ -158,7 +158,7 @@ the queue, and arrives as a download link in the notifications bell:
 - **Reports:** one row per shift report (date, session, assigned, done by,
   covered, tasks, eggs, notes).
 - **Schedule:** attendance, one row per shift with status and who did it.
-- **Eggs:** one row per distribution round with a column for each member.
+- **Eggs:** one row per distribution: date, family, eggs, notes.
 
 Admins also have a read-only **Activity log** (who changed what, when).
 
@@ -198,6 +198,14 @@ Failures are emailed. Details and restore steps: `docs/backup.md`.
 - **Tasks:** the task master list (add, rename, reorder, deactivate). Active
   tasks appear on every new shift report; tasks are deactivated, not deleted,
   so old reports keep their history.
+
+## Display of names
+
+Members are shown with a title in front of their name (for example "Pak Zul"). It
+is a display setting only: names are stored as typed and the title is added when
+shown (screens, dropdowns, emails, exports). Change or turn it off with
+`MEMBER_TITLE` in `.env` (empty means plain names; a name that already starts with
+the title is not doubled). No database change is involved.
 
 ## Interface language
 

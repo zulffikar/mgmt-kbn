@@ -27,9 +27,9 @@ class SwapRequestUpdated extends Notification implements ShouldQueue
     private function title(): string
     {
         return match ($this->swap->status) {
-            SwapStatus::Accepted => "{$this->swap->recipient->name} accepted your swap request",
-            SwapStatus::Declined => "{$this->swap->recipient->name} declined your swap request",
-            SwapStatus::Cancelled => "{$this->swap->requester->name} cancelled their swap request",
+            SwapStatus::Accepted => "{$this->swap->recipient->display_name} accepted your swap request",
+            SwapStatus::Declined => "{$this->swap->recipient->display_name} declined your swap request",
+            SwapStatus::Cancelled => "{$this->swap->requester->display_name} cancelled their swap request",
             SwapStatus::Expired => 'Your swap request expired',
             SwapStatus::Pending => 'Swap request pending',
         };
@@ -48,7 +48,7 @@ class SwapRequestUpdated extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject($this->title())
-            ->greeting("Hi {$notifiable->name},")
+            ->greeting("Hi {$notifiable->display_name},")
             ->line($this->body())
             ->action('Open schedule', ShiftResource::getUrl('index'));
     }

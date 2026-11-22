@@ -81,8 +81,8 @@ class ExportAndActivityLogTest extends TestCase
         $this->assertCount(1, $rows);
         $this->assertSame('2026-11-22', $rows[0]['Date']);
         $this->assertSame('Evening', $rows[0]['Session']);
-        $this->assertSame($gomet->name, $rows[0]['Assigned member']);
-        $this->assertSame('Awan', $rows[0]['Done by']);
+        $this->assertSame('Pak Gomet', $rows[0]['Assigned member']);
+        $this->assertSame('Pak Awan', $rows[0]['Done by']);
         $this->assertSame('Yes', $rows[0]['Covered']);
         $this->assertSame('', $rows[0]['Tasks done']);
         $this->assertSame('Ayam lemas', $rows[0]['Notes']);
@@ -103,20 +103,16 @@ class ExportAndActivityLogTest extends TestCase
         $this->assertSame(6, $rows->count()); // Gomet has 3 morning + 3 evening in November
         $evening = $rows->firstWhere('Date', '2026-11-22');
         $this->assertSame('Covered', $evening['Status']);
-        $this->assertSame('Awan', $evening['Done by']);
+        $this->assertSame('Pak Awan', $evening['Done by']);
         $this->assertSame('Missed', $rows->firstWhere('Date', '2026-11-08')['Status']);
     }
 
-    public function test_the_egg_export_has_one_row_per_round_with_a_column_per_member(): void
+    public function test_the_egg_export_has_one_row_per_distribution_within_the_date_filter(): void
     {
         $zul = $this->user('Zul');
         $this->reportFor($this->shift('2026-11-02', 'morning'), $zul, 20);
-        foreach (['2026-11-05' => [3, 1], '2026-11-20' => [4, 2]] as $date => [$awan, $dito]) {
-            $d = EggDistribution::create(['distributed_on' => $date, 'created_by_id' => $zul->id, 'notes' => "round {$date}"]);
-            $d->items()->createMany([
-                ['user_id' => $this->user('Awan')->id, 'quantity' => $awan],
-                ['user_id' => $this->user('Dito')->id, 'quantity' => $dito],
-            ]);
+        foreach ([['2026-11-05', 'Awan', 3], ['2026-11-20', 'Dito', 4], ['2026-11-21', 'Awan', 2]] as [$date, $family, $eggs]) {
+            EggDistribution::create(['distributed_on' => $date, 'user_id' => $this->user($family)->id, 'quantity' => $eggs, 'notes' => "on {$date}", 'created_by_id' => $zul->id]);
         }
 
         $this->actingAs($zul);
@@ -125,12 +121,11 @@ class ExportAndActivityLogTest extends TestCase
             ->callAction(TestAction::make('export')->table());
 
         $rows = $this->lastExportRows();
-        $this->assertCount(1, $rows);
-        $this->assertSame('2026-11-20', $rows[0]['Date']);
-        $this->assertSame('6', $rows[0]['Total']);
-        $this->assertSame('4', $rows[0]['Awan']);
-        $this->assertSame('2', $rows[0]['Dito']);
-        $this->assertSame('0', $rows[0]['Gomet']);
+        $this->assertCount(2, $rows);
+        $this->assertSame(['2026-11-20', '2026-11-21'], array_column($rows, 'Date'));
+        $this->assertSame(['Pak Dito', 'Pak Awan'], array_column($rows, 'Family'));
+        $this->assertSame(['4', '2'], array_column($rows, 'Eggs'));
+        $this->assertSame('on 2026-11-20', $rows[0]['Notes']);
     }
 
     public function test_members_cannot_see_the_export_buttons_or_the_activity_log(): void
@@ -155,5 +150,14 @@ class ExportAndActivityLogTest extends TestCase
 
         $this->actingAs($this->user('Zul'));
         Livewire::test(ListActivityLogs::class)->assertCanSeeTableRecords([$update]);
+    }
+
+    public function test_the_log_still_opens_when_an_entry_points_to_a_class_that_no_longer_exists(): void
+    {
+        $old = Activity::create(['log_name' => 'default', 'description' => 'created', 'event' => 'created', 'subject_type' => 'App\\Models\\EggDistributionItem', 'subject_id' => 1]);
+
+        $this->actingAs($this->user('Zul'));
+        Livewire::test(ListActivityLogs::class)->assertCanSeeTableRecords([$old]);
+        $this->assertSame('Created EggDistributionItem #1', ActivityLogResource::what($old));
     }
 }

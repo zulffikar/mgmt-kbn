@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ShiftReports\Schemas;
 
 use App\Enums\ScheduleStatus;
 use App\Models\Shift;
+use App\Models\User;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -36,7 +37,7 @@ class ShiftReportForm
                                     ->orderByDesc('date')
                                     ->orderByRaw("session = 'morning'"),
                             )
-                            ->getOptionLabelFromRecordUsing(fn (Shift $record) => $record->label().' — '.$record->assignedUser->name)
+                            ->getOptionLabelFromRecordUsing(fn (Shift $record) => $record->label().' — '.$record->assignedUser->display_name)
                             ->default(fn () => request()->integer('shift') ?: null)
                             ->disabledOn('edit')
                             ->required()
@@ -46,7 +47,7 @@ class ShiftReportForm
                         Select::make('performed_by_id')
                             ->label('Done by')
                             ->helperText('Who actually did this shift. Change it if someone covered.')
-                            ->relationship('performedBy', 'name', fn (Builder $query) => $query->where('is_active', true)->orderBy('name'))
+                            ->options(fn () => User::where('is_active', true)->orderBy('name')->get()->pluck('display_name', 'id'))
                             ->default(fn () => auth()->id())
                             ->required(),
                     ]),

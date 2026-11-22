@@ -3,35 +3,28 @@
 namespace App\Filament\Exports;
 
 use App\Models\EggDistribution;
-use App\Models\User;
 use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Exports\Exporter;
 use Filament\Actions\Exports\Models\Export;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-/** One row per distribution round, with a column for each member's eggs. */
+/** One row per distribution: date, family, eggs, notes. */
 class EggDistributionExporter extends Exporter
 {
     protected static ?string $model = EggDistribution::class;
 
     public static function modifyQuery(Builder $query): Builder
     {
-        return $query->with('items')->orderBy('distributed_on');
+        return $query->with('user')->reorder('distributed_on')->orderBy('id');
     }
 
     public static function getColumns(): array
     {
-        $members = collect(User::orderBy('name')->get(['id', 'name']))
-            ->map(fn (User $user) => ExportColumn::make("member_{$user->id}")
-                ->label($user->name)
-                ->state(fn (EggDistribution $record) => $record->items->firstWhere('user_id', $user->id)?->quantity ?? 0))
-            ->all();
-
         return [
             ExportColumn::make('date')->state(fn (EggDistribution $record) => $record->distributed_on->toDateString()),
-            ExportColumn::make('total')->state(fn (EggDistribution $record) => $record->items->sum('quantity')),
-            ...$members,
+            ExportColumn::make('family')->state(fn (EggDistribution $record) => $record->user->display_name),
+            ExportColumn::make('eggs')->state(fn (EggDistribution $record) => $record->quantity),
             ExportColumn::make('notes'),
         ];
     }

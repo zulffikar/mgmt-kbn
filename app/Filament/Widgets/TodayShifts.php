@@ -35,11 +35,11 @@ class TodayShifts extends TableWidget
                     ->badge()
                     ->color(fn (ShiftSession $state) => $state === ShiftSession::Morning ? 'warning' : 'info')
                     ->description(fn (Shift $record) => substr($record->starts_at, 0, 5).'–'.substr($record->ends_at, 0, 5)),
-                TextColumn::make('assignedUser.name')
+                TextColumn::make('assignedUser.display_name')
                     ->label('Member')
                     ->weight('bold')
                     ->description(fn (Shift $record) => $record->report && $record->report->performed_by_id !== $record->assigned_user_id
-                        ? 'Covered by '.$record->report->performedBy->name
+                        ? 'Covered by '.$record->report->performedBy->display_name
                         : null),
                 TextColumn::make('status')->state(fn (Shift $record) => $record->status())->badge(),
             ])

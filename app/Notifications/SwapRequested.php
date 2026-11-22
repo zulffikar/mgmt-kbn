@@ -26,8 +26,8 @@ class SwapRequested extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject("{$this->swap->requester->name} asks you to ".($this->swap->recipient_shift_id ? 'swap shifts' : 'take a shift'))
-            ->greeting("Hi {$notifiable->name},")
+            ->subject("{$this->swap->requester->display_name} asks you to ".($this->swap->recipient_shift_id ? 'swap shifts' : 'take a shift'))
+            ->greeting("Hi {$notifiable->display_name},")
             ->line($this->swap->summary());
 
         if ($this->swap->message) {
@@ -42,7 +42,7 @@ class SwapRequested extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title('Swap request from '.$this->swap->requester->name)
+            ->title('Swap request from '.$this->swap->requester->display_name)
             ->body($this->swap->summary())
             ->icon('heroicon-o-arrows-right-left')
             ->actions([Action::make('open')->label('Accept or decline')->url(SwapRequestResource::getUrl('index'))])

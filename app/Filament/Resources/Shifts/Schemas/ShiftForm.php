@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shifts\Schemas;
 
 use App\Models\Shift;
+use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TimePicker;
 use Filament\Infolists\Components\TextEntry;
@@ -19,7 +20,7 @@ class ShiftForm
                     ->columnSpanFull(),
                 Select::make('assigned_user_id')
                     ->label('Assigned member')
-                    ->relationship('assignedUser', 'name', fn ($query) => $query->where('is_active', true))
+                    ->options(fn () => User::where('is_active', true)->orderBy('name')->get()->pluck('display_name', 'id'))
                     ->required()
                     ->columnSpanFull(),
                 TimePicker::make('starts_at')->seconds(false)->required(),

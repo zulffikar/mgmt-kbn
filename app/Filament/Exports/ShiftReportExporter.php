@@ -27,10 +27,10 @@ class ShiftReportExporter extends Exporter
                 ->state(fn (ShiftReport $record) => $record->shift->session->getLabel()),
             ExportColumn::make('assigned')
                 ->label('Assigned member')
-                ->state(fn (ShiftReport $record) => $record->shift->assignedUser->name),
+                ->state(fn (ShiftReport $record) => $record->shift->assignedUser->display_name),
             ExportColumn::make('performed_by')
                 ->label('Done by')
-                ->state(fn (ShiftReport $record) => $record->performedBy->name),
+                ->state(fn (ShiftReport $record) => $record->performedBy->display_name),
             ExportColumn::make('covered')
                 ->state(fn (ShiftReport $record) => $record->performed_by_id === $record->shift->assigned_user_id ? 'No' : 'Yes'),
             ExportColumn::make('tasks')
@@ -40,7 +40,7 @@ class ShiftReportExporter extends Exporter
             ExportColumn::make('notes'),
             ExportColumn::make('reported_by')
                 ->label('Reported by')
-                ->state(fn (ShiftReport $record) => $record->reportedBy->name),
+                ->state(fn (ShiftReport $record) => $record->reportedBy->display_name),
         ];
     }
 

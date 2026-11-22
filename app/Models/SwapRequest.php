@@ -61,10 +61,10 @@ class SwapRequest extends Model
     /** For example "Awan takes Zul's Mon, 23 Nov · Morning; Zul takes Awan's Fri, 27 Nov · Evening". */
     public function summary(): string
     {
-        $text = "{$this->recipient->name} takes {$this->requester->name}'s {$this->requesterShift->label()}";
+        $text = "{$this->recipient->display_name} takes {$this->requester->display_name}'s {$this->requesterShift->label()}";
 
         return $this->recipientShift
-            ? $text."; {$this->requester->name} takes {$this->recipient->name}'s {$this->recipientShift->label()}"
+            ? $text."; {$this->requester->display_name} takes {$this->recipient->display_name}'s {$this->recipientShift->label()}"
             : $text.' (no shift in return)';
     }
 
@@ -74,7 +74,7 @@ class SwapRequest extends Model
         match (true) {
             $shift->assigned_user_id !== $requester->id => throw new RuntimeException('You can only offer your own shifts.'),
             $recipient->is($requester) || ! $recipient->is_active => throw new RuntimeException('Choose another active member.'),
-            $inReturn && $inReturn->assigned_user_id !== $recipient->id => throw new RuntimeException("That shift is not {$recipient->name}'s."),
+            $inReturn && $inReturn->assigned_user_id !== $recipient->id => throw new RuntimeException("That shift is not {$recipient->display_name}'s."),
             default => null,
         };
 

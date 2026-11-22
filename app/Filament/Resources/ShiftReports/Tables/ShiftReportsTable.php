@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ShiftReports\Tables;
 use App\Filament\Exports\ShiftReportExporter;
 use App\Models\ShiftReport;
 use App\Models\Task;
+use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Actions\ExportAction;
 use Filament\Actions\Exports\Enums\ExportFormat;
@@ -32,10 +33,10 @@ class ShiftReportsTable
                 TextColumn::make('shift')
                     ->label('Shift')
                     ->state(fn (ShiftReport $record) => $record->shift->label()),
-                TextColumn::make('performedBy.name')
+                TextColumn::make('performedBy.display_name')
                     ->label('Done by')
                     ->description(fn (ShiftReport $record) => $record->performed_by_id !== $record->shift->assigned_user_id
-                        ? 'Covering '.$record->shift->assignedUser->name
+                        ? 'Covering '.$record->shift->assignedUser->display_name
                         : null),
                 TextColumn::make('tasks_done')
                     ->label('Tasks')
@@ -47,7 +48,7 @@ class ShiftReportsTable
                     ->limit(60)
                     ->placeholder('—')
                     ->wrap(),
-                TextColumn::make('reportedBy.name')
+                TextColumn::make('reportedBy.display_name')
                     ->label('Reported by')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
@@ -66,7 +67,7 @@ class ShiftReportsTable
                         ->when($data['until'], fn (Builder $q, $date) => $q->whereDate('shifts.date', '<=', $date))),
                 SelectFilter::make('performed_by_id')
                     ->label('Done by')
-                    ->relationship('performedBy', 'name'),
+                    ->options(fn () => User::options()),
                 Filter::make('has_notes')
                     ->label('With notes')
                     ->toggle()

@@ -19,7 +19,10 @@ class UsersTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with('roles'))
             ->defaultSort('name')
             ->columns([
-                TextColumn::make('name')->weight('bold')->searchable(),
+                TextColumn::make('name')
+                    ->formatStateUsing(fn (string $state, User $record) => $record->display_name)
+                    ->weight('bold')
+                    ->searchable(),
                 TextColumn::make('email')->searchable()->copyable(),
                 TextColumn::make('role')
                     ->state(fn (User $record) => $record->isAdmin() ? 'Admin' : 'Member')

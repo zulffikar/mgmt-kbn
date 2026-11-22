@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\EggDistributions\Tables;
 
 use App\Filament\Exports\EggDistributionExporter;
-use App\Models\EggDistribution;
+use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Actions\ExportAction;
 use Filament\Actions\Exports\Enums\ExportFormat;
@@ -11,6 +11,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -20,29 +21,21 @@ class EggDistributionsTable
     {
         return $table
             ->stackedOnMobile()
-            ->modifyQueryUsing(fn (Builder $query) => $query
-                ->with('items')
-                ->withSum('items', 'quantity')
-                ->withCount('items'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
             ->defaultSort('distributed_on', 'desc')
             ->columns([
                 TextColumn::make('distributed_on')
                     ->label('Date')
                     ->date('D, j M Y')
                     ->weight('bold'),
-                TextColumn::make('my_share')
-                    ->label('Your family')
-                    ->state(fn (EggDistribution $record) => $record->items->firstWhere('user_id', auth()->id())?->quantity ?? 0)
+                TextColumn::make('user.display_name')
+                    ->label('Family'),
+                TextColumn::make('quantity')
+                    ->label('Total eggs')
                     ->suffix(' eggs'),
-                TextColumn::make('items_sum_quantity')
-                    ->label('Total')
-                    ->suffix(' eggs'),
-                TextColumn::make('items_count')
-                    ->label('Families'),
                 TextColumn::make('notes')
                     ->limit(40)
-                    ->placeholder('—')
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->placeholder('—'),
             ])
             ->headerActions([
                 ExportAction::make()
@@ -53,6 +46,11 @@ class EggDistributionsTable
                     ->visible(fn () => auth()->user()?->isAdmin()),
             ])
             ->filters([
+                SelectFilter::make('user_id')->label('Family')->options(fn () => User::options()),
+                Filter::make('mine')
+                    ->label('My family only')
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query->where('user_id', auth()->id())),
                 Filter::make('date')
                     ->schema([DatePicker::make('from'), DatePicker::make('until')])
                     ->query(fn (Builder $query, array $data) => $query

@@ -5,20 +5,23 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, LogsActivity, Notifiable;
@@ -35,6 +38,11 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->display_name;
     }
 
     public function canAccessPanel(Panel $panel): bool
@@ -61,9 +69,27 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Shift::class, 'assigned_user_id');
     }
 
-    public function eggDistributionItems(): HasMany
+    public function eggDistributions(): HasMany
     {
-        return $this->hasMany(EggDistributionItem::class);
+        return $this->hasMany(EggDistribution::class);
+    }
+
+    /** The name with the configured title, for example "Pak Zul". Use it wherever a name is shown. */
+    protected function displayName(): Attribute
+    {
+        return Attribute::get(function () {
+            $title = trim((string) config('kebun.member_title'));
+
+            return $title === '' || str_starts_with(mb_strtolower($this->name), mb_strtolower($title.' '))
+                ? $this->name
+                : $title.' '.$this->name;
+        });
+    }
+
+    /** @return Collection<int, string> display names by id, for dropdowns */
+    public static function options(): Collection
+    {
+        return static::orderBy('name')->get()->pluck('display_name', 'id');
     }
 
     public function getActivitylogOptions(): LogOptions

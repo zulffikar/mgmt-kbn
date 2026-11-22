@@ -25,8 +25,8 @@ class SwapRequestsTable
                     ->state(fn (SwapRequest $record) => $record->summary())
                     ->wrap()
                     ->description(fn (SwapRequest $record) => $record->message ? "“{$record->message}”" : null),
-                TextColumn::make('requester.name')->label('From'),
-                TextColumn::make('recipient.name')->label('To'),
+                TextColumn::make('requester.display_name')->label('From'),
+                TextColumn::make('recipient.display_name')->label('To'),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (SwapStatus $state) => match ($state) {

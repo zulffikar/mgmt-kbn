@@ -2,6 +2,129 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Fix: activity log error after the egg change
+
+- **Problem:** `/admin/activity-logs` failed with "Failed to open stream ... EggDistributionItem.php". Old log
+  entries still pointed at the removed `EggDistributionItem` class, and the page eager-loaded every entry's record.
+- **Fix:** the page no longer loads the record (it only shows the type name and id, which are stored in the entry);
+  one regression test covers an entry whose class no longer exists.
+- **Verification:** 76 tests pass; putting the eager load back makes the new test fail. The page opens in Chrome.
+- **Lesson:** removing a model that was logged leaves entries in the log; the log must not depend on the class.
+
+## 2026-11-22 WIB — One-family egg distributions and "Pak" title
+
+- **What changed:**
+  - **Egg distribution** is now one record per family: date, family, total eggs, notes. The
+    equal split, "Split equally" button, repeater and `egg_distribution_items` table are gone.
+    New migration `2026_11_22_190000_simplify_egg_distributions` adds `user_id` and `quantity`
+    to `egg_distributions`, turns each old family line into its own record (nothing is lost),
+    and drops the items table. `EggDistributionItem` and `equalSplit()` removed.
+  - Eggs list shows date, family, total, notes, with filters (family, "My family only", date);
+    the detail page, Excel export (one row per distribution), dashboard card and
+    "Your family received" were adapted. The stock card no longer mentions an equal split.
+  - **Title before names:** `User::display_name` (for example "Pak Zul"), configured by
+    `config/kebun.php` (`MEMBER_TITLE`, default `Pak`, in `.env` and the server template).
+    Stored names are unchanged; no database change. Used in dropdowns, tables, filters,
+    emails and notifications, exports, and Filament's own welcome card and user menu
+    (`HasName`). A name that already starts with the title is not doubled; empty turns it off.
+  - Tests: `EggDistributionTest` rewritten (6), egg export test rewritten, `MemberTitleTest` (4).
+- **Why:** user asked for the egg form with only date, family, total eggs, notes and no equal
+  split, and for "Pak" before member names, switched on through `.env` or config only.
+- **Decisions:**
+  - Changed the data model rather than hiding a one-line list in the old form: a one-item
+    "round" would only add confusion.
+  - Family dropdown lists active members, plus the record's own family when editing.
+  - The stored name stays "Zul"; the title is only added when shown, so it can be turned off or
+    changed (for example "Bu") without touching data. Login and Members form still use the plain name.
+  - The avatar shows initials of the display name ("PZ").
+- **Verification:** `php artisan test` passed 75 tests; removing the stock check failed 2 tests
+  and removing the title from `display_name` failed 7. In Chrome at 390 px as Zul: the form
+  shows exactly four fields with "In stock: 5 eggs"; the dropdown lists "Pak Achan" … "Pak Zul";
+  a record for Pak Awan (3 eggs) saved and appeared in the list, stock fell from 5 to 2. That
+  test record was then deleted. Not re-checked in the browser: the export file, the swap and
+  report screens with the title (covered by tests).
+- **Next:** commit; hosting questions still open.
+
+## 2026-11-22 WIB — Deploy guide rewritten as an agent runbook
+
+- **What changed:**
+  - `docs/deploy.md` is now a runbook for an AI agent working on the VPS: YAML frontmatter
+    (audience, target, status, what to ask the human first, and hard rules), then numbered
+    steps with a **Verify** block each, a smoke-test list, release and rollback, and a
+    troubleshooting table.
+  - The Caddyfile, systemd queue unit, cron line, and `.env` template moved from `deploy/`
+    into the document; those four files were deleted. `deploy/deploy.sh` stays in the repo
+    because it changes with every release and is the tested part.
+  - `deploy.sh`'s missing-`.env` message now points to the document.
+- **Why:** user wants only a Markdown document with frontmatter: an agent on the server will
+  follow it, so no separate setup artifacts are needed.
+- **Decisions:**
+  - Kept `deploy.sh` rather than inlining it: it is pulled with every release, so the server
+    never has a stale copy, and it was exercised end to end.
+  - The agent never chooses the admin password: the human runs `app:install` themselves, so
+    the password does not pass through the chat. The generated backup password is handed
+    over once, because backups cannot be opened without it.
+  - SSH hardening is only recommended, never done by the agent, since a mistake locks everyone out.
+- **Bugs found while checking the document:**
+  - The `.env` verify step used `grep '=$'`, which flags `APP_KEY` as empty because base64 keys
+    end in `=`; replaced by a per-key check.
+  - The `.env` helper broke on passwords containing `"`, `\` or `${...}`; it now escapes them.
+  - Caddy runs as user `caddy`, which cannot reach PHP-FPM's `www-data` socket; the runbook adds
+    `caddy` to group `www-data` (a classic 502 otherwise).
+- **Verification:** the frontmatter parses as YAML; all 17 shell blocks pass `bash -n`; the
+  Caddyfile, service, and cron blocks are byte-identical to the files tested earlier; the `.env`
+  template, filled in with the helper, parses with the app's own dotenv parser and four
+  awkward passwords round-trip exactly; the verify loop reports an empty template and passes a
+  filled one.
+- **Not verified:** none of the system steps (apt packages, Caddy install and config, systemd,
+  cron, permissions, Gmail) has run on a real server, and `caddy validate` was not available
+  here.
+- **Next:** the hosting decisions (domain, provider, Gmail, real member emails), then let the
+  agent follow the runbook on a real server and correct whatever differs.
+
+## 2026-11-22 WIB — app:install and deploy script
+
+- **What changed:**
+  - Committed the QR code, duty pop-up, and hosting plan (`a0f2020`, local only).
+  - `app:install` (`InstallApp`): sets up a fresh installation: roles, member permissions,
+    permission rows for every screen, tasks, default settings, and the first admin (prompted,
+    or `--name/--email/--password`; password at least 12 characters). Idempotent: never
+    touches existing members, roles, tasks, or settings; creates no second admin. In
+    production it warns about a localhost `APP_URL` and an empty `BACKUP_ARCHIVE_PASSWORD`.
+  - `BaselineData` service shared by `app:install` and the demo `DatabaseSeeder`, which is
+    now local-only and **throws in production**.
+  - `deploy/deploy.sh` (backup, maintenance mode, update code, `composer install --no-dev`,
+    Filament assets, migrate, caches, `queue:restart`, `/up` check; rollback with
+    `deploy.sh <commit>`), `deploy/Caddyfile`, `deploy/mgmt-kbn-queue.service`,
+    `deploy/mgmt-kbn.cron`, `deploy/env.production.example`, and `docs/deploy.md`.
+  - `/` now redirects to `/admin` instead of the Laravel welcome page.
+  - `tests/Feature/InstallAppTest.php` (6 tests).
+- **Why:** blockers 1 and 4 in `docs/hosting-plan.md`; user asked to build them.
+- **Decisions:**
+  - On failure the site stays in maintenance mode and the script prints how to go back,
+    rather than serving a half-updated app. A migration that already ran is not undone.
+  - The script refuses a dirty tree, non-production `.env`, or `APP_DEBUG=true`.
+  - First deploy (no `vendor/`) skips backup and maintenance mode, since nothing exists yet.
+  - No unattended server-setup script: root-level commands I cannot test here are written as
+    a guide (`docs/deploy.md`) instead of a script that might half-run.
+- **Bugs found by testing:**
+  - First deploy failed before dependencies existed (`artisan down` needs `vendor/`); fixed.
+  - My new install tests passed alone but failed in the full suite: the test database is
+    seeded once per run, so they now empty it inside their own transaction.
+  - `db:seed` itself refuses in production, so the seeder-guard test calls the seeder directly.
+- **Verification:** `php artisan test` passed 69 tests; disabling the admin-exists check, the
+  password rule, or the seeder guard each made a test fail. `app:install` was run on a new
+  empty MariaDB database (weak password refused; admin created; second run a no-op; login
+  works; 115 permission rows; no demo data). `deploy.sh` was run from a bare origin into a
+  fresh clone against MariaDB: refusal outside production, first deploy, deploy with backup,
+  a release with a migration and route, a broken migration (site 503, rollback hint printed),
+  rollback, and a dirty tree (refused, site untouched). A web server (`artisan serve`) served
+  `/up` for the health check.
+- **Not verified:** Caddy, PHP-FPM, systemd, and cron files (no Caddy or systemd service here);
+  file permissions between `deploy` and `www-data`; Gmail SMTP; a real server at all.
+- **Next:** user answers the hosting questions (domain, provider, email service, real member
+  emails, offsite backup target); then a dry run on a real server.
+
 ## 2026-11-22 WIB — QR code for the coop and duty pop-up
 
 - **What changed:**

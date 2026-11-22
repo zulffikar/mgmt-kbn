@@ -7,6 +7,7 @@ use App\Filament\Exports\ShiftExporter;
 use App\Filament\Resources\ShiftReports\ShiftReportResource;
 use App\Models\ScheduleMonth;
 use App\Models\Shift;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ExportAction;
@@ -43,11 +44,11 @@ class ShiftsTable
                     ->badge()
                     ->color(fn (ShiftSession $state) => $state === ShiftSession::Morning ? 'warning' : 'info')
                     ->description(fn (Shift $record) => substr($record->starts_at, 0, 5).'–'.substr($record->ends_at, 0, 5)),
-                TextColumn::make('assignedUser.name')
+                TextColumn::make('assignedUser.display_name')
                     ->label('Member')
                     ->weight('bold')
                     ->description(fn (Shift $record) => $record->report && $record->report->performed_by_id !== $record->assigned_user_id
-                        ? 'Covered by '.$record->report->performedBy->name
+                        ? 'Covered by '.$record->report->performedBy->display_name
                         : null),
                 TextColumn::make('status')
                     ->state(fn (Shift $record) => $record->status())
@@ -65,7 +66,7 @@ class ShiftsTable
                     ->default(fn () => ScheduleMonth::where('month', now()->startOfMonth()->toDateString())->value('id')),
                 SelectFilter::make('assigned_user_id')
                     ->label('Member')
-                    ->relationship('assignedUser', 'name'),
+                    ->options(fn () => User::options()),
                 SelectFilter::make('session')
                     ->options(ShiftSession::class),
                 Filter::make('upcoming')

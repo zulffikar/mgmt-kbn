@@ -27,12 +27,12 @@ class ShiftExporter extends Exporter
                 ->state(fn (Shift $record) => $record->session->getLabel()),
             ExportColumn::make('assigned')
                 ->label('Assigned member')
-                ->state(fn (Shift $record) => $record->assignedUser->name),
+                ->state(fn (Shift $record) => $record->assignedUser->display_name),
             ExportColumn::make('status')
                 ->state(fn (Shift $record) => $record->status()->getLabel()),
             ExportColumn::make('done_by')
                 ->label('Done by')
-                ->state(fn (Shift $record) => $record->report?->performedBy->name),
+                ->state(fn (Shift $record) => $record->report?->performedBy->display_name),
             ExportColumn::make('eggs')
                 ->state(fn (Shift $record) => $record->report?->eggs_collected),
         ];

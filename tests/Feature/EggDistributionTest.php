@@ -37,68 +37,104 @@ class EggDistributionTest extends TestCase
         }
     }
 
-    public function test_the_form_starts_with_an_equal_split_and_the_remainder_stays_in_stock(): void
+    private function family(string $name): User
+    {
+        return User::where('name', $name)->firstOrFail();
+    }
+
+    public function test_an_admin_records_eggs_for_one_family_and_stock_goes_down(): void
     {
         $this->actingAs($this->admin);
 
-        $items = Livewire::test(CreateEggDistribution::class)->get('data.items');
-        $this->assertCount(10, $items);
-        $this->assertSame([2], collect($items)->pluck('quantity')->unique()->values()->all());
-
         Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $this->family('Awan')->id, 'quantity' => 7, 'notes' => 'Weekly share'])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->assertSame(5, EggDistribution::stock());
-        $this->assertSame($this->admin->id, EggDistribution::first()->created_by_id);
+        $record = EggDistribution::sole();
+        $this->assertSame($this->family('Awan')->id, $record->user_id);
+        $this->assertSame(7, $record->quantity);
+        $this->assertSame('Weekly share', $record->notes);
+        $this->assertSame($this->admin->id, $record->created_by_id);
+        $this->assertSame(18, EggDistribution::stock());
     }
 
-    public function test_a_distribution_cannot_exceed_the_stock(): void
+    public function test_a_family_can_receive_eggs_more_than_once(): void
     {
         $this->actingAs($this->admin);
-        $members = User::orderBy('name')->take(2)->pluck('id');
+
+        foreach ([5, 6] as $eggs) {
+            Livewire::test(CreateEggDistribution::class)
+                ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $this->family('Dito')->id, 'quantity' => $eggs])
+                ->call('create')
+                ->assertHasNoFormErrors();
+        }
+
+        $this->assertSame(11, EggDistribution::where('user_id', $this->family('Dito')->id)->sum('quantity'));
+        $this->assertSame(14, EggDistribution::stock());
+    }
+
+    public function test_a_distribution_cannot_exceed_the_stock_and_the_whole_stock_is_allowed(): void
+    {
+        $this->actingAs($this->admin);
+        $awan = $this->family('Awan')->id;
 
         Livewire::test(CreateEggDistribution::class)
-            ->set('data.items', [
-                'a' => ['user_id' => $members[0], 'quantity' => 20],
-                'b' => ['user_id' => $members[1], 'quantity' => 6],
-            ])
+            ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $awan, 'quantity' => 26])
             ->call('create')
-            ->assertHasFormErrors(['items']);
-
+            ->assertHasFormErrors(['quantity']);
         $this->assertSame(0, EggDistribution::count());
+
+        Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $awan, 'quantity' => 25])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertSame(0, EggDistribution::stock());
     }
 
-    public function test_editing_a_distribution_counts_its_own_eggs_as_available(): void
+    public function test_date_family_and_eggs_are_required_and_the_date_cannot_be_in_the_future(): void
     {
         $this->actingAs($this->admin);
-        Livewire::test(CreateEggDistribution::class)->call('create')->assertHasNoFormErrors();
-        $distribution = EggDistribution::first();
 
-        // 20 given out, 5 in stock: one family may get all 25 on edit, but not 26.
-        $component = Livewire::test(EditEggDistribution::class, ['record' => $distribution->getRouteKey()]);
-        $key = array_key_first($component->get('data.items'));
+        Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => null, 'user_id' => null, 'quantity' => null])
+            ->call('create')
+            ->assertHasFormErrors(['distributed_on', 'user_id', 'quantity']);
 
-        $component->set('data.items', [$key => ['user_id' => $this->admin->id, 'quantity' => 26]])
-            ->call('save')
-            ->assertHasFormErrors(['items']);
+        Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => '2026-11-23', 'user_id' => $this->family('Awan')->id, 'quantity' => 0])
+            ->call('create')
+            ->assertHasFormErrors(['distributed_on', 'quantity']);
+    }
 
-        $component->set('data.items', [$key => ['user_id' => $this->admin->id, 'quantity' => 25]])
-            ->call('save')
-            ->assertHasNoFormErrors();
+    public function test_editing_a_record_counts_its_own_eggs_as_available(): void
+    {
+        $this->actingAs($this->admin);
+        $record = EggDistribution::create([
+            'distributed_on' => '2026-11-22', 'user_id' => $this->family('Awan')->id, 'quantity' => 20, 'created_by_id' => $this->admin->id,
+        ]); // 5 eggs left in stock
+
+        // 25 is the 20 it holds plus the 5 in stock; 26 is one too many.
+        Livewire::test(EditEggDistribution::class, ['record' => $record->getRouteKey()])
+            ->fillForm(['quantity' => 26])->call('save')->assertHasFormErrors(['quantity']);
+
+        Livewire::test(EditEggDistribution::class, ['record' => $record->getRouteKey()])
+            ->fillForm(['quantity' => 25])->call('save')->assertHasNoFormErrors();
 
         $this->assertSame(0, EggDistribution::stock());
     }
 
-    public function test_members_can_see_distributions_but_not_create_them(): void
+    public function test_members_see_every_record_but_cannot_create_one(): void
     {
-        $this->actingAs($this->admin);
-        Livewire::test(CreateEggDistribution::class)->call('create');
+        EggDistribution::create(['distributed_on' => '2026-11-22', 'user_id' => $this->family('Dito')->id, 'quantity' => 4, 'created_by_id' => $this->admin->id]);
+        EggDistribution::create(['distributed_on' => '2026-11-22', 'user_id' => $this->family('Awan')->id, 'quantity' => 3, 'created_by_id' => $this->admin->id]);
 
-        $awan = User::where('name', 'Awan')->firstOrFail();
-        $this->actingAs($awan);
+        $this->actingAs($this->family('Awan'));
 
-        Livewire::test(ListEggDistributions::class)->assertCountTableRecords(1);
+        Livewire::test(ListEggDistributions::class)
+            ->assertCountTableRecords(2)
+            ->filterTable('mine')
+            ->assertCountTableRecords(1);
         $this->get(CreateEggDistribution::getUrl())->assertForbidden();
     }
 }

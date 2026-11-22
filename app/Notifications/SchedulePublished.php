@@ -26,7 +26,7 @@ class SchedulePublished extends Notification implements ShouldQueue
     {
         $mail = (new MailMessage)
             ->subject('Your schedule for '.$this->month->month->format('F Y'))
-            ->greeting("Hi {$notifiable->name},")
+            ->greeting("Hi {$notifiable->display_name},")
             ->line('The schedule for '.$this->month->month->format('F Y').' is published. Your shifts:');
 
         foreach ($this->shifts($notifiable) as $shift) {

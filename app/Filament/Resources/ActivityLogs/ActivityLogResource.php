@@ -62,14 +62,14 @@ class ActivityLogResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['causer', 'subject']);
+        return parent::getEloquentQuery()->with('causer');
     }
 
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
             TextEntry::make('created_at')->label('When')->dateTime('D, j M Y H:i:s'),
-            TextEntry::make('causer.name')->label('Who')->placeholder('System'),
+            TextEntry::make('causer.display_name')->label('Who')->placeholder('System'),
             TextEntry::make('description')->label('What')->formatStateUsing(fn (Activity $record) => self::what($record)),
             TextEntry::make('changes')
                 ->label('Changes')
@@ -87,7 +87,7 @@ class ActivityLogResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label('When')->dateTime('j M H:i'),
-                TextColumn::make('causer.name')->label('Who')->placeholder('System'),
+                TextColumn::make('causer.display_name')->label('Who')->placeholder('System'),
                 TextColumn::make('what')
                     ->label('What')
                     ->state(fn (Activity $record) => self::what($record))
@@ -99,7 +99,7 @@ class ActivityLogResource extends Resource
                     ->label('Record type')
                     ->options(fn () => Activity::query()->whereNotNull('subject_type')->distinct()->pluck('subject_type')
                         ->mapWithKeys(fn (string $type) => [$type => class_basename($type)])),
-                SelectFilter::make('causer_id')->label('Who')->options(fn () => User::orderBy('name')->pluck('name', 'id')),
+                SelectFilter::make('causer_id')->label('Who')->options(fn () => User::options()),
                 SelectFilter::make('event')->options(['created' => 'Created', 'updated' => 'Updated', 'deleted' => 'Deleted']),
             ])
             ->recordActions([ViewAction::make()]);
