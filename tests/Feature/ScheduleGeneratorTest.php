@@ -65,7 +65,7 @@ class ScheduleGeneratorTest extends TestCase
         // Morning and Evening each differ by at most one shift between members.
         foreach (['morning', 'evening'] as $session) {
             $counts = $shifts->where('session.value', $session)->countBy('assigned_user_id');
-            $this->assertCount(User::where('is_active', true)->count(), $counts, "Someone has no {$session} shift");
+            $this->assertCount(User::onSchedule()->count(), $counts, "Someone has no {$session} shift");
             $this->assertLessThanOrEqual(1, $counts->max() - $counts->min(), "Uneven {$session} shifts");
         }
     }

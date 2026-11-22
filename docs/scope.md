@@ -67,6 +67,14 @@ Awan, Achan, Rizal, Truong, Ferandy, Yusuf, Zul, Dito, Hernu, Gomet.
   assigned in the app.
 - The November 2026 schedule is seeded from `docs/data/schedule-2026-11.csv`.
 
+## Admin without shifts
+
+Each member has an **On the duty schedule** switch (Admin → Members; on by default). When
+it is off the person never gets generated shifts and cannot be asked to swap one, but keeps
+every other right of their role. The seeded admin **Muflih** (`muflih@kebunkomunal.com`) is
+set this way: a manager with no daily duty. Turning the switch on later puts the person into
+the next generated schedule. Existing schedules are not changed.
+
 ## Phase 1 modules
 
 ### 1. Shifts

@@ -9,6 +9,7 @@ use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,7 +20,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasName
 {
@@ -37,6 +38,7 @@ class User extends Authenticatable implements FilamentUser, HasName
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'on_schedule' => 'boolean',
         ];
     }
 
@@ -62,6 +64,12 @@ class User extends Authenticatable implements FilamentUser, HasName
             $admin ? config('filament-shield.super_admin.name') : null,
             config('filament-shield.panel_user.name'),
         ]));
+    }
+
+    /** Active members who get daily shifts. Members with on_schedule off (for example an admin who only manages) are left out. */
+    public function scopeOnSchedule(Builder $query): void
+    {
+        $query->where('is_active', true)->where('on_schedule', true);
     }
 
     public function shifts(): HasMany
@@ -94,6 +102,6 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['name', 'email', 'is_active'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['name', 'email', 'is_active', 'on_schedule'])->logOnlyDirty();
     }
 }

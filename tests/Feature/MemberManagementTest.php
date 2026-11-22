@@ -6,6 +6,8 @@ use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Shift;
+use App\Models\SwapRequest;
 use App\Models\User;
 use App\Services\ScheduleGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -124,8 +126,38 @@ class MemberManagementTest extends TestCase
 
         $this->actingAs($this->user('Zul'));
         Livewire::test(ListUsers::class)
-            ->assertCountTableRecords(9)
+            ->assertCountTableRecords(10)
             ->removeTableFilter('is_active')
-            ->assertCountTableRecords(10);
+            ->assertCountTableRecords(11);
+    }
+
+    public function test_a_member_off_the_duty_schedule_gets_no_generated_shifts_and_cannot_be_asked_to_swap(): void
+    {
+        $zul = $this->user('Zul');
+        $muflih = $this->user('Muflih');
+        $this->assertTrue($muflih->isAdmin());
+        $this->assertFalse($muflih->on_schedule);
+
+        $december = app(ScheduleGenerator::class)->generate(Carbon::parse('2026-12-01'))->shifts()->get();
+        $this->assertSame(0, $december->where('assigned_user_id', $muflih->id)->count());
+        $this->assertSame(62, $december->count());
+        $this->assertSame(10, $december->pluck('assigned_user_id')->unique()->count());
+
+        $this->expectException(\RuntimeException::class);
+        SwapRequest::ask($zul, Shift::where('assigned_user_id', $zul->id)->whereDate('date', '>=', today())->first(), $muflih);
+    }
+
+    public function test_the_duty_schedule_switch_can_be_changed_in_the_member_form(): void
+    {
+        $this->actingAs($this->user('Zul'));
+        $awan = $this->user('Awan');
+
+        Livewire::test(EditUser::class, ['record' => $awan->getRouteKey()])
+            ->assertSet('data.on_schedule', true)
+            ->fillForm(['on_schedule' => false])->call('save')->assertHasNoFormErrors();
+        $this->assertFalse($awan->refresh()->on_schedule);
+
+        $this->assertSame(0, User::onSchedule()->where('name', 'Awan')->count());
+        $this->assertSame(9, User::onSchedule()->count());
     }
 }

@@ -114,4 +114,17 @@ class ShiftScheduleTest extends TestCase
 
         $this->assertSame($awan->id, $shift->refresh()->assigned_user_id);
     }
+
+    public function test_the_seeded_november_schedule_is_exactly_the_original_csv(): void
+    {
+        $rows = array_map('str_getcsv', file(base_path('docs/data/schedule-2026-11.csv'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+        array_shift($rows);
+
+        $this->assertCount(30, $rows);
+        $this->assertSame(60, Shift::count());
+        foreach ($rows as [$date, $morning, $evening]) {
+            $this->assertSame($morning, $this->shift($date, 'morning')->assignedUser->name, "{$date} morning");
+            $this->assertSame($evening, $this->shift($date, 'evening')->assignedUser->name, "{$date} evening");
+        }
+    }
 }

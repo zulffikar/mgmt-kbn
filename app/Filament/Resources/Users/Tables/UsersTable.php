@@ -28,6 +28,7 @@ class UsersTable
                     ->state(fn (User $record) => $record->isAdmin() ? 'Admin' : 'Member')
                     ->badge()
                     ->color(fn (string $state) => $state === 'Admin' ? 'warning' : 'gray'),
+                IconColumn::make('on_schedule')->label('On schedule')->boolean(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])
             ->filters([

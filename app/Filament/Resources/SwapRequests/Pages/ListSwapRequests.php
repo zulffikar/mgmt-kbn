@@ -41,7 +41,7 @@ class ListSwapRequests extends ListRecords
                         ->required(),
                     Select::make('recipient_id')
                         ->label('Ask')
-                        ->options(fn () => User::where('is_active', true)->whereKeyNot(auth()->id())->orderBy('name')->get()->pluck('display_name', 'id'))
+                        ->options(fn () => User::onSchedule()->whereKeyNot(auth()->id())->orderBy('name')->get()->pluck('display_name', 'id'))
                         ->live()
                         ->afterStateUpdated(fn ($set) => $set('in_return_id', null))
                         ->required(),

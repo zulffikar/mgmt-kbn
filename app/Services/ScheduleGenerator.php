@@ -66,7 +66,7 @@ class ScheduleGenerator
             throw new RuntimeException($month->format('F Y').' is already published. Unpublish it first to regenerate.');
         }
 
-        $members = User::where('is_active', true)->orderBy('id')->pluck('id')->all();
+        $members = User::onSchedule()->orderBy('id')->pluck('id')->all();
         $plan = $this->plan($month, $members);
         $times = collect(ShiftSession::cases())->mapWithKeys(fn (ShiftSession $session) => [
             $session->value => Setting::get("shift.{$session->value}", array_combine(['start', 'end'], $session->defaultTimes())),

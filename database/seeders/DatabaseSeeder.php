@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
 
     private const ADMINS = ['Zul'];
 
+    /** An admin who manages the app but never gets daily shifts. */
+    private const MANAGER = 'Muflih';
+
     public function run(): void
     {
         // Local development only: it creates members with a known password.
@@ -36,6 +39,12 @@ class DatabaseSeeder extends Seeder
 
             return [$name => $user];
         });
+
+        $manager = User::firstOrCreate(
+            ['email' => strtolower(self::MANAGER).'@kebunkomunal.com'],
+            ['name' => self::MANAGER, 'password' => env('SEED_PASSWORD', 'password'), 'on_schedule' => false],
+        );
+        $manager->syncRoles([$admin, $member]);
 
         $this->seedScheduleFromCsv(database_path('../docs/data/schedule-2026-11.csv'), $users->all());
     }

@@ -2,6 +2,43 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Admin Muflih and the "on the duty schedule" setting
+
+- **What changed:**
+  - New `users.on_schedule` (default true; migration `2026_11_22_200000`), `User::onSchedule()` scope
+    (active and on schedule), an **On the duty schedule** switch in the Member form and a column in
+    the Members list, and it is recorded in the activity log.
+  - `ScheduleGenerator` uses the scope, so members with it off get no generated shifts. Swap requests
+    can no longer be sent to them (dropdown and `SwapRequest::ask()`).
+  - Seeder adds **Muflih** (`muflih@kebunkomunal.com`, password `password` locally): admin, `on_schedule` off.
+    The original November schedule still comes only from the CSV (still 60 shifts, 10 members).
+  - Tests: member form switch, generator excludes Muflih (0 of 62 December shifts, 10 other members
+    all present), swap to Muflih refused; two existing tests updated for 11 users.
+- **Why:** user asked to add an admin who has no daily schedule.
+- **Decisions:**
+  - A per-member switch instead of a hard-coded name list, so it can be changed in the app for
+    anyone and survives into production.
+  - Muflih stays active, so he can still be chosen as the family for an egg distribution and is
+    included in "Family" dropdowns; admins can still reassign a shift to him by hand.
+- **Production:** `app:install` is unchanged. Add Muflih (or anyone) under Members with the switch off.
+- **Verification:** `php artisan test` passed 79 tests; making the generator ignore the switch failed 4.
+  In Chrome at 390 px: Muflih logs in, sees Members, and gets no duty pop-up.
+
+## 2026-11-22 WIB — Seeder check and reset to the original November schedule
+
+- **Question:** do migrations and a seeder exist for a fresh start, and is the schedule the original one?
+- **Finding:** yes. 14 migrations build the schema (Laravel, Filament, permissions, activity log, then the
+  phase 1 tables, `reminded_at`, and the one-family egg change). `DatabaseSeeder` (local demo only) loads
+  10 members (Zul admin, password `password`), roles, tasks, settings, and November 2026 from
+  `docs/data/schedule-2026-11.csv`. Production uses `app:install` instead (no demo data).
+- **Problem:** the local database had drifted from the CSV in 3 shifts (23 Nov morning, 27 Nov morning,
+  28 Nov evening) from my swap simulations, plus 3 swap requests, 2 test reports, and a published December draft.
+- **What changed:** took a database backup, proved `migrate:fresh --seed` on a scratch database gives
+  60 shifts with 0 differences from the CSV, dropped it, then ran `migrate:fresh --seed` on the local database.
+  New test: the seeded November schedule equals the CSV row by row.
+- **Effect:** local data is back to the clean start: no reports, swaps, egg records, or December schedule.
+- **Next:** generate and publish December from Monthly schedules when needed.
+
 ## 2026-11-22 WIB — Fix: activity log error after the egg change
 
 - **Problem:** `/admin/activity-logs` failed with "Failed to open stream ... EggDistributionItem.php". Old log

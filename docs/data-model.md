@@ -5,7 +5,7 @@ Migration: `database/migrations/2026_11_22_161000_create_phase1_tables.php`
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `users` | Members (one per family); also logins and egg recipients | `name`, `email`, `is_active`; roles `admin` / `member` via spatie/permission |
+| `users` | Members (one per family); also logins and egg recipients | `name`, `email`, `is_active`, `on_schedule` (false = never gets generated shifts); roles `admin` / `member` via spatie/permission |
 | `tasks` | Task master list; every active task applies to every shift | `name`, `sort`, `is_active` |
 | `schedule_months` | One schedule per month | `month` (1st of month, unique), `status` (draft, published), `published_at` |
 | `shifts` | One row per date and session | `date`, `session` (morning, evening), `starts_at`, `ends_at`, `assigned_user_id`; unique (`date`, `session`) |

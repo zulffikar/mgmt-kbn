@@ -35,6 +35,10 @@ class UserForm
                             ->helperText('Admins manage schedules, eggs, tasks, settings, and members. Admins also have shifts like everyone else.')
                             ->dehydrated(false)
                             ->rules([self::keepAnAdmin('remove admin access from')]),
+                        Toggle::make('on_schedule')
+                            ->label('On the duty schedule')
+                            ->helperText('Off for someone who never gets daily shifts, such as an admin who only manages. They are left out of newly generated schedules and cannot be asked to swap.')
+                            ->default(true),
                         Toggle::make('is_active')
                             ->label('Active')
                             ->helperText('Inactive members cannot log in and are left out of new schedules and egg splits. Their past shifts and reports stay.')

@@ -73,7 +73,7 @@ class SwapRequest extends Model
     {
         match (true) {
             $shift->assigned_user_id !== $requester->id => throw new RuntimeException('You can only offer your own shifts.'),
-            $recipient->is($requester) || ! $recipient->is_active => throw new RuntimeException('Choose another active member.'),
+            $recipient->is($requester) || ! $recipient->is_active || ! $recipient->on_schedule => throw new RuntimeException('Choose another member who is on the schedule.'),
             $inReturn && $inReturn->assigned_user_id !== $recipient->id => throw new RuntimeException("That shift is not {$recipient->display_name}'s."),
             default => null,
         };
