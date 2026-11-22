@@ -38,6 +38,15 @@ shared among member families.
 Members, egg recipients (one per family), and logins are the same `users`
 table.
 
+Admins manage them under **Members**: add a member (name, email, initial
+password, admin toggle), change an email or password, grant or remove admin
+access, and deactivate a member. Members are never deleted, because shifts and
+reports refer to them. An admin cannot remove their own admin access or
+deactivate themselves. Inactive members cannot log in and are left out of newly
+generated schedules and egg splits. Their past shifts and reports stay.
+Adding or deactivating a member does not change a schedule that is already
+generated; reassign shifts by hand or regenerate the draft.
+
 ## Phases
 
 - **Phase 1 (current focus):** daily tasks and shift reports, monthly

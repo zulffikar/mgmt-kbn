@@ -2,6 +2,32 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Member management
+
+- **What changed:**
+  - Committed settings, tasks, and dashboard cards (`a07bcfd`, local only).
+  - **Members** resource (`UserResource`, `/admin/users`, admin only via a
+    Shield policy): list (active by default, search, role badge), create, and
+    edit with name, email, password (optional on edit), Admin toggle, and
+    Active toggle.
+  - `User::setAdmin()` keeps the `member` role and adds or removes `admin`.
+  - `tests/Feature/MemberManagementTest.php` (6 tests).
+- **Why:** user asked for member management (add members, set admins).
+- **Decisions:**
+  - No delete: shifts, reports, and egg rounds refer to members.
+  - An admin cannot remove their own admin access or deactivate themselves.
+    No separate last-admin check: only an active admin can edit members, so
+    at least one always remains. (A first version of that check was redundant
+    and its test could not fail; removed.)
+  - New members are not added to an already generated schedule automatically.
+    They appear in the next generated month and the next egg split.
+  - The new password is set by the admin; there is no invite email yet.
+- **Verification:** `php artisan test` passed 44 tests; removing the
+  self-protection rule failed 1. Checked the Members list and edit form in
+  Chrome at 390 px as Zul.
+- **Next:** backup page and a real backup run (needs `mysqldump`), a password
+  reset / invite flow, profile page so members can change their own password.
+
 ## 2026-11-22 WIB — Settings screen, tasks, dashboard cards
 
 - **What changed:**

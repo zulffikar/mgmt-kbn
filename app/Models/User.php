@@ -47,6 +47,15 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasRole(config('filament-shield.super_admin.name'));
     }
 
+    /** Gives or takes the admin role; every member keeps the member role. */
+    public function setAdmin(bool $admin): void
+    {
+        $this->syncRoles(array_filter([
+            $admin ? config('filament-shield.super_admin.name') : null,
+            config('filament-shield.panel_user.name'),
+        ]));
+    }
+
     public function shifts(): HasMany
     {
         return $this->hasMany(Shift::class, 'assigned_user_id');
