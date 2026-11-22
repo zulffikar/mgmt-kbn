@@ -162,6 +162,20 @@ the queue, and arrives as a download link in the notifications bell:
 
 Admins also have a read-only **Activity log** (who changed what, when).
 
+### QR code at the coop and duty pop-up
+
+- Admins open **Admin → QR code** to print a poster (or download the SVG) to
+  put up at the coop. The code holds only the app's address
+  (`<APP_URL>/kandang`), never a password or token, so it is safe on a wall
+  and one printed copy keeps working. It cannot log anyone in by itself,
+  because a printed code cannot tell who scanned it.
+- A member signs in once on their phone; **Remember me is ticked by default**
+  and sessions last 7 days of inactivity (`SESSION_LIFETIME=10080`) plus a long
+  remember cookie. After that, scanning opens the dashboard directly.
+- When a member opens the dashboard and has a shift today without a report, a
+  pop-up shows the shift (time, status), the tasks, and a **Fill report**
+  button. It shows once per shift per login session.
+
 ### Account (every member)
 
 - **Forgot password:** link on the login page; the member gets an email with a

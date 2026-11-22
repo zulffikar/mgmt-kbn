@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Filament\Resources\Shifts\Tables\ShiftsTable;
+use App\Models\Shift;
+use Filament\Actions\Action;
+use Filament\Pages\Dashboard as BaseDashboard;
+use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
+
+/**
+ * The dashboard, with a pop-up that tells a member about their shifts today.
+ * Opening the app (for example by scanning the QR code at the coop) lands here.
+ */
+class Dashboard extends BaseDashboard
+{
+    private const SEEN_KEY = 'duty_popup_seen';
+
+    public function mount(): void
+    {
+        // Once per shift and login session, so it does not nag on every page load.
+        $unseen = $this->dutyShifts()->reject(fn (Shift $shift) => in_array($shift->id, session(self::SEEN_KEY, [])));
+
+        if ($unseen->isNotEmpty()) {
+            session()->put(self::SEEN_KEY, [...session(self::SEEN_KEY, []), ...$unseen->pluck('id')]);
+            $this->mountAction('dutyToday');
+        }
+    }
+
+    /** My shifts today that still have no report. */
+    private function dutyShifts(): Collection
+    {
+        return Shift::openForChanges()
+            ->whereDate('date', today())
+            ->where('assigned_user_id', auth()->id())
+            ->whereDoesntHave('report')
+            ->chronological()
+            ->get();
+    }
+
+    public function dutyTodayAction(): Action
+    {
+        $shifts = $this->dutyShifts();
+        $reportable = $shifts->first(fn (Shift $shift) => ShiftsTable::reportUrl($shift) !== null);
+
+        return Action::make('dutyToday')
+            ->modalHeading('You are on duty today')
+            ->modalIcon('heroicon-o-bell-alert')
+            ->modalDescription(new HtmlString(
+                $shifts->map(fn (Shift $shift) => '<strong>'.e($shift->session->getLabel()).' shift</strong>, '
+                    .substr($shift->starts_at, 0, 5).'–'.substr($shift->ends_at, 0, 5)
+                    .' ('.e($shift->status()->getLabel()).')')
+                    ->join('<br>')
+                .'<br><br>Water the plants, feed and water the chickens, and fill in the report with the eggs collected.'
+            ))
+            ->modalSubmitAction($reportable
+                ? fn (Action $action) => $action->label('Fill report')->url(ShiftsTable::reportUrl($reportable))
+                : false)
+            ->modalCancelActionLabel($reportable ? 'Later' : 'OK')
+            ->modalWidth('md');
+    }
+}

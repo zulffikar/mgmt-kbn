@@ -2,6 +2,71 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — QR code for the coop and duty pop-up
+
+- **What changed:**
+  - `/kandang` redirects to `/admin` (login page, or the dashboard when signed
+    in). The QR code encodes that address.
+  - **Admin → QR code** page (`QrCode`), printable A5 poster
+    (`/qr/poster`) and SVG download (`/qr/download`), admin only;
+    `QrCodeController` renders the SVG with `bacon/bacon-qr-code`.
+  - Custom `Login` page with **Remember me ticked by default**;
+    `SESSION_LIFETIME` raised from 120 to 10080 minutes.
+  - Custom `Dashboard` page: a pop-up "You are on duty today" for members
+    with an unreported shift today, with a Fill report button (hidden when
+    the shift has not started), once per shift per session.
+  - `tests/Feature/QrAndDutyPopupTest.php` (10 tests).
+- **Why:** user plans to print a QR code for the coop so members scan it,
+  get logged in automatically, and see a pop-up when they have duty.
+- **Decisions:**
+  - **The QR code does not log anyone in.** A printed code is identical for
+    everyone, so a login token in it would let anyone who scans it into the
+    account. Instead it holds only the address; the phone stays signed in via
+    "Remember me" and a long session, so after the first login scanning is
+    effectively automatic.
+  - Pop-up once per shift and session, so it does not nag on every page load.
+  - The QR page warns when opened from localhost, because phones cannot reach
+    it and a printed code would be useless.
+- **Verification:** `php artisan test` passed 63 tests; removing the
+  "no report yet" or "published months only" conditions made tests fail. The
+  generated SVG was rendered in headless Chrome and decoded with OpenCV: it
+  returns the exact address. In Chrome at 390 px: `/kandang` landed on the
+  login page with Remember me ticked; logging in as Truong showed the pop-up
+  with Fill report; the admin QR page and poster rendered (the QR was first
+  oversized on phones; fixed).
+- **Not verified:** scanning with a real phone camera and a second device
+  (the dev server only listens on this machine's localhost), and how long
+  a given phone browser keeps the cookie (iOS Safari can clear site data
+  after prolonged inactivity).
+- **A test caught as risky:** one test had no real assertion and its name
+  promised a draft-month case it did not cover; split into two tests.
+- **Next:** try it on a real phone over the local network, then production
+  hosting (`APP_URL`, print the poster from the live site).
+
+## 2026-11-22 WIB — Production hosting plan
+
+- **What changed:**
+  - Committed password reset and profile (`92b5fe8`, local only).
+  - Added `docs/hosting-plan.md`: requirements, three hosting options,
+    recommended layout, production `.env`, setup and deploy steps, decisions
+    needed from the user, and blockers in the app. No code changed.
+- **Why:** user asked to plan production hosting.
+- **Decisions:**
+  - Recommended one small VPS with direct installs (Caddy, PHP-FPM, MariaDB,
+    systemd queue worker, cron) over podman containers or shared hosting. The
+    queue worker and the cron are hard requirements, and shared hosting often
+    cannot keep a worker running.
+  - Did not compare provider prices.
+- **Finding:** `DatabaseSeeder` is unsafe for production: default password
+  `password`, placeholder emails, the November CSV, and `syncRoles` resets
+  roles on every run. Plan is a one-time `app:install` command (roles, tasks,
+  settings, first admin) and keeping the seeder for local use only.
+- **Verification:** checked the facts the plan relies on in the repo (`/up`
+  health route, scheduler and queue usage, seeder behavior, nothing secret or
+  generated tracked by git). Not verified: provider specifics.
+- **Next:** user answers section 6 of the plan; then build `app:install`, the
+  deploy script, and server config files.
+
 ## 2026-11-22 WIB — Password reset and profile page
 
 - **What changed:**
