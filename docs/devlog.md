@@ -2,6 +2,41 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Backups page
+
+- **What changed:**
+  - Committed member management (`82033fc`, local only).
+  - **Backups** page (`Backups`, admin only): latest backup with an age
+    warning, list of all zips (newest first, size, time), Download, and
+    "Back up now" (queued `backup:run`). Refreshes every 10 seconds.
+  - `config/backup.php`: excluded `.git`, logs, temp, and Excel exports;
+    only failures are emailed (to `BACKUP_NOTIFY_EMAIL`).
+  - Local `mysqldump` workaround: `scripts/podman-dump/` runs `mariadb-dump`
+    inside `mcci-db`; wired through `DB_DUMP_BINARY_PATH` in
+    `config/database.php` (`dump` option).
+  - `docs/backup.md` with settings, restore steps, and limits.
+  - `tests/Feature/BackupsPageTest.php` (4 tests).
+- **Why:** user asked for the backup page; this also closed the known gap
+  that `backup:run` failed locally.
+- **Decisions:**
+  - No restore button: overwriting the live database stays a deliberate
+    server step (documented).
+  - Download only serves files that the page lists, so a path cannot be
+    chosen freely.
+  - The zip includes `.env`; `BACKUP_ARCHIVE_PASSWORD` should be set in
+    production.
+  - Times are shown in the app time zone (first version showed UTC).
+- **Bugs found:** timestamps were UTC (7 hours behind); fixed and covered by
+  a test. The queue worker I started earlier had died, so "Back up now"
+  waited in the queue until I restarted it.
+- **Verification:** `php artisan test` passed 48 tests; removing the
+  download check failed 1, and dropping the time-zone fix failed 1. A real
+  `backup:run` produced a zip with the SQL dump (the `shifts` table present)
+  and 300 app files, and "Back up now" from Chrome ran through the queue
+  worker. Page checked at 390 px.
+- **Next:** copy backups off the machine (second disk), password reset and
+  profile page, production hosting.
+
 ## 2026-11-22 WIB — Member management
 
 - **What changed:**

@@ -162,6 +162,12 @@ the queue, and arrives as a download link in the notifications bell:
 
 Admins also have a read-only **Activity log** (who changed what, when).
 
+### Backups (admin only)
+
+Automatic daily backup of the database and files (spatie/laravel-backup), with a
+**Backups** page to see the list, download a zip, and start a backup now.
+Failures are emailed. Details and restore steps: `docs/backup.md`.
+
 ### 9. Settings (admin only)
 
 - **Settings page:** start and end time and reminder time for each session,

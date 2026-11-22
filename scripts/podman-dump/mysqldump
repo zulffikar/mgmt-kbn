@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Local development only: this machine has no mysqldump, so run it inside the
+# podman MariaDB container instead. spatie/laravel-backup calls this script as
+# `mysqldump --defaults-extra-file=<file> ... <database>` and redirects stdout.
+# Enable it with DB_DUMP_BINARY_PATH=<absolute path of this folder> in .env.
+set -euo pipefail
+
+creds=""
+args=()
+for arg in "$@"; do
+    case "$arg" in
+        --defaults-extra-file=*) creds="${arg#--defaults-extra-file=}"; args+=("--defaults-extra-file=/dev/stdin") ;;
+        *) args+=("$arg") ;;
+    esac
+done
+
+# The credentials file lives on the host, so pass it in through stdin.
+exec podman exec -i "${DB_DUMP_CONTAINER:-mcci-db}" mariadb-dump "${args[@]}" < "$creds"
