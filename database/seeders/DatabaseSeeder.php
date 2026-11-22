@@ -5,13 +5,10 @@ namespace Database\Seeders;
 use App\Enums\ScheduleStatus;
 use App\Enums\ShiftSession;
 use App\Models\ScheduleMonth;
-use App\Models\Setting;
-use App\Models\Task;
 use App\Models\User;
+use App\Services\BaselineData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,22 +17,14 @@ class DatabaseSeeder extends Seeder
 
     private const ADMINS = ['Zul'];
 
-    private const MEMBER_PERMISSIONS = [
-        'ViewAny:Shift', 'View:Shift',
-        'ViewAny:ShiftReport', 'View:ShiftReport', 'Create:ShiftReport', 'Update:ShiftReport',
-        'ViewAny:EggDistribution', 'View:EggDistribution',
-        'ViewAny:SwapRequest', 'View:SwapRequest',
-    ];
-
     public function run(): void
     {
-        $admin = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name'), 'guard_name' => 'web']);
-        $member = Role::firstOrCreate(['name' => config('filament-shield.panel_user.name'), 'guard_name' => 'web']);
+        // Local development only: it creates members with a known password.
+        if (app()->isProduction()) {
+            throw new \RuntimeException('The demo seeder must not run in production. Use `php artisan app:install`.');
+        }
 
-        // Admin has every permission through Shield's super-admin gate. Members can view
-        // the schedule and fill in or correct any shift report (anyone may cover a shift).
-        $member->syncPermissions(collect(self::MEMBER_PERMISSIONS)
-            ->map(fn (string $name) => Permission::findOrCreate($name, 'web')));
+        ['admin' => $admin, 'member' => $member] = BaselineData::install();
 
         // Placeholder emails, to be replaced with real addresses in the app.
         $users = collect(self::MEMBERS)->mapWithKeys(function (string $name) use ($admin, $member) {
@@ -47,17 +36,6 @@ class DatabaseSeeder extends Seeder
 
             return [$name => $user];
         });
-
-        foreach (['Menyiram Tanaman', 'Memberi Makan dan Minum Ayam'] as $i => $name) {
-            Task::firstOrCreate(['name' => $name], ['sort' => $i + 1]);
-        }
-
-        foreach (ShiftSession::cases() as $session) {
-            [$start, $end] = $session->defaultTimes();
-            Setting::firstOrCreate(['key' => "shift.{$session->value}"], ['value' => ['start' => $start, 'end' => $end]]);
-            Setting::firstOrCreate(['key' => "reminder.{$session->value}"], ['value' => $session->defaultReminderTime()]);
-        }
-        Setting::firstOrCreate(['key' => 'schedule.generate_day'], ['value' => 25]);
 
         $this->seedScheduleFromCsv(database_path('../docs/data/schedule-2026-11.csv'), $users->all());
     }

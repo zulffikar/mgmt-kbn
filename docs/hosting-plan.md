@@ -1,7 +1,7 @@
 # Production hosting plan
 
-Status: **proposal, waiting for the decisions in section 6.** Nothing here is
-set up yet.
+Status: **proposal, waiting for the decisions in section 6.** Nothing is set up on a
+server yet. The app side is ready: see `docs/deploy.md`.
 
 ## 1. What the app needs
 
@@ -115,14 +115,8 @@ the backup job, and the age warning on the Backups page.
 
 ## 7. Blockers to fix in the app before go-live
 
-1. **The seeder is not safe for production.** It creates all members with
-   password `password` and placeholder emails, loads the November schedule,
-   and re-running it resets roles (it would remove admin access from anyone
-   except Zul). Plan: replace the production path with a one-time
-   `app:install` command that creates the roles, tasks, and settings, plus the
-   first admin from a prompt (name, real email, strong password); admins then
-   add the other members under Members, and each member sets their own password
-   with "Forgot password". The seeder stays for local development only.
+1. ~~The seeder is not safe for production.~~ **Done:** `php artisan app:install` sets up
+   roles, tasks, settings, and the first admin; the demo seeder refuses to run in production.
 2. **The schedule for the go-live month:** a fresh server has no schedule.
    An admin generates it from Monthly schedules and publishes it (publishing
    emails every member), or the next draft appears on the 25th.
@@ -130,8 +124,9 @@ the backup job, and the age warning on the Backups page.
    schedule emails point to `localhost`. The QR code poster uses the address
    of the page it was opened from, so **print the poster only from the live
    site**, never from localhost (the QR page warns about this).
-4. **A deploy script and the server config files** (Caddyfile, systemd unit,
-   cron line) written into `deploy/` after you choose the provider.
+4. ~~A deploy script and the server config files.~~ **Done:** `docs/deploy.md` is a step-by-step
+   runbook written for an agent on the server (config files inline), and `deploy/deploy.sh`
+   does each release. Tested locally; the system steps are not yet run on a real server.
 
 ## 8. Rough order of work
 

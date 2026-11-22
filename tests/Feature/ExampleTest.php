@@ -8,12 +8,12 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * The root address has no page of its own.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_home_page_sends_visitors_to_the_login_or_dashboard(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertRedirect('/admin');
     }
 }
