@@ -162,6 +162,14 @@ the queue, and arrives as a download link in the notifications bell:
 
 Admins also have a read-only **Activity log** (who changed what, when).
 
+### Account (every member)
+
+- **Forgot password:** link on the login page; the member gets an email with a
+  reset link (needs the queue worker). Unknown emails get no email and no hint.
+- **Profile** (user menu, top right): change own name, email, and password.
+  Changing the email or password asks for the current password. Roles cannot be
+  changed here; admins manage them under Members.
+
 ### Backups (admin only)
 
 Automatic daily backup of the database and files (spatie/laravel-backup), with a

@@ -2,6 +2,35 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Password reset and profile page
+
+- **What changed:**
+  - Committed the backups page (`88db2d6`, local only).
+  - Enabled Filament's built-in password reset (`->passwordReset()`) and
+    profile page (`->profile(isSimple: false)`, inside the normal layout so
+    the bottom nav stays) in `AdminPanelProvider`. No custom code.
+  - `tests/Feature/PasswordAndProfileTest.php` (5 tests).
+- **Why:** user asked for password reset and a profile page.
+- **Decisions:**
+  - Used Filament's built-ins instead of building our own: they already
+    handle tokens, throttling, and not revealing whether an email exists.
+  - Kept Filament's rule that changing the email or password needs the
+    current password, so a stolen session cannot redirect reset emails.
+  - Email changes take effect at once; no verification email, because
+    placeholder addresses (`@kebunkomunal.com`) are replaced with real ones.
+    Admins can still change any member's email under Members.
+- **Verification:** `php artisan test` passed 53 tests (a first test version
+  expected email changes without the current password; fixed to match
+  Filament). End to end in Chrome with the queue worker: requested a reset for
+  Awan, read the email in MailHog (link on the right host), set a new
+  password, logged in with it, then changed it back to `password` on the
+  profile page.
+- **Notes:** reset emails are queued, so they need the worker. Links use the
+  request's host, so production needs `APP_URL` set correctly for any link made
+  outside a request (reminders, schedule emails).
+- **Next:** copy backups off the machine, production hosting, member
+  invitation email, UI polish.
+
 ## 2026-11-22 WIB — Backups page
 
 - **What changed:**

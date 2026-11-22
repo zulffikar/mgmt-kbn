@@ -29,6 +29,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->passwordReset()
+            // Members change their own name, email, and password here (user menu).
+            ->profile(isSimple: false)
             ->colors([
                 'primary' => Color::Amber,
             ])
