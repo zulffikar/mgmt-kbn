@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Setting;
+use App\Models\SwapRequest;
 use Illuminate\Support\Facades\Schedule;
 
 // Daily backup of the database and files, then prune old backups.
@@ -12,3 +13,7 @@ Schedule::command('backup:run')->daily()->at('01:30');
 Schedule::command('shifts:generate')
     ->dailyAt('06:00')
     ->when(fn () => today()->day === (int) Setting::get('schedule.generate_day', 25));
+
+// Shift reminders (times from settings) and swap requests whose shift has started.
+Schedule::command('shifts:remind')->everyFifteenMinutes();
+Schedule::call(fn () => SwapRequest::expireStale())->name('swaps:expire')->everyFifteenMinutes();

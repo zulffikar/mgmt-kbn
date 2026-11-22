@@ -2,6 +2,45 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Email reminders and schedule swaps
+
+- **What changed:**
+  - Committed the generator (`8fb8ccf`, local only).
+  - Notifications (mail + in-app, queued): `SchedulePublished` (each member's
+    shifts), `ShiftReminder`, `SwapRequested`, `SwapRequestUpdated`.
+  - `ScheduleMonth::publish()` publishes and emails each member; the Publish
+    action uses it.
+  - `shifts:remind` (every 15 minutes) sends each reminder once, tracked by
+    new `shifts.reminded_at`; reassigning a shift clears it. Reminder times
+    are settings `reminder.morning` (19:00 the day before) and
+    `reminder.evening` (09:00 the same day).
+  - Swaps (`SwapRequestResource`, `/admin/swap-requests`): "Request a swap"
+    (my shift, who to ask, optional shift in return, message); Accept /
+    Decline for the recipient, Cancel for the requester; badge in the nav
+    shows requests waiting for you. Members see only their own requests,
+    admins see all. Logic lives in `SwapRequest::ask/accept/decline/cancel`.
+  - Pending requests expire when either shift starts (`SwapRequest::expireStale()`,
+    scheduled every 15 minutes).
+  - `tests/Feature/SwapAndReminderTest.php` (11 tests).
+- **Why:** user asked for email reminders and schedule swaps.
+- **Decisions:**
+  - Accept only works while both shifts still belong to the original owners;
+    otherwise the request is cancelled and the schedule stays as is.
+  - One open request per shift; only shifts that have not started in
+    published months can be offered.
+  - No admin approval, as agreed.
+- **Bug found by tests:** a stale request was marked cancelled inside the
+  transaction and then threw, so the rollback undid the status. The check now
+  reports after commit.
+- **Verification:** `php artisan test` passed 28 tests. With a queue worker,
+  publishing December sent 10 emails and a swap request sent 1, all visible in
+  MailHog. The Swaps page was checked in Chrome at 390 px as Ferandy.
+- **Local test state:** December 2026 is published, and one pending swap
+  (Hernu asks Ferandy to take 24 Nov morning) exists. A queue worker is
+  running (`php artisan queue:work`); emails are queued and need one.
+- **Next:** Excel export, activity log viewer, backup page, and a reminder
+  settings screen.
+
 ## 2026-11-22 WIB — Monthly schedule generator
 
 - **What changed:**

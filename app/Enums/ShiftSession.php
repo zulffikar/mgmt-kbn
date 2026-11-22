@@ -17,6 +17,15 @@ enum ShiftSession: string implements HasLabel
         };
     }
 
+    /** Default reminder time: the day before for Morning, the same day for Evening. */
+    public function defaultReminderTime(): string
+    {
+        return match ($this) {
+            self::Morning => '19:00',
+            self::Evening => '09:00',
+        };
+    }
+
     /** Default [start, end] times; overridable in settings. */
     public function defaultTimes(): array
     {

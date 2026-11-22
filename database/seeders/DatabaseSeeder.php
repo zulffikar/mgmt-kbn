@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         'ViewAny:Shift', 'View:Shift',
         'ViewAny:ShiftReport', 'View:ShiftReport', 'Create:ShiftReport', 'Update:ShiftReport',
         'ViewAny:EggDistribution', 'View:EggDistribution',
+        'ViewAny:SwapRequest', 'View:SwapRequest',
     ];
 
     public function run(): void
@@ -54,6 +55,7 @@ class DatabaseSeeder extends Seeder
         foreach (ShiftSession::cases() as $session) {
             [$start, $end] = $session->defaultTimes();
             Setting::firstOrCreate(['key' => "shift.{$session->value}"], ['value' => ['start' => $start, 'end' => $end]]);
+            Setting::firstOrCreate(['key' => "reminder.{$session->value}"], ['value' => $session->defaultReminderTime()]);
         }
         Setting::firstOrCreate(['key' => 'schedule.generate_day'], ['value' => 25]);
 

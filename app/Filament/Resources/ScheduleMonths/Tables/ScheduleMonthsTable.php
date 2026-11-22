@@ -44,12 +44,9 @@ class ScheduleMonthsTable
                 Action::make('publish')
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->requiresConfirmation()
-                    ->modalDescription('Members will be able to see this month\'s schedule.')
+                    ->modalDescription('Members will be able to see this month\'s schedule, and each member gets an email with their shifts.')
                     ->visible(fn (ScheduleMonth $record) => $record->status === ScheduleStatus::Draft)
-                    ->action(fn (ScheduleMonth $record) => $record->update([
-                        'status' => ScheduleStatus::Published,
-                        'published_at' => now(),
-                    ])),
+                    ->action(fn (ScheduleMonth $record) => $record->publish()),
                 Action::make('regenerate')
                     ->icon(Heroicon::OutlinedArrowPath)
                     ->color('gray')

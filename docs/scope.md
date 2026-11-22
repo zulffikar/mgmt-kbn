@@ -115,8 +115,11 @@ dashboard.
 ### 5. Reminders and notifications
 
 - On publish: each member gets an email with their schedule for the month.
-- Before each shift: email reminder (the evening before for Morning, the
-  same morning for Evening; times configurable).
+- Before each shift: email reminder, sent once per shift by `php artisan
+  shifts:remind` (every 15 minutes). Morning shifts are reminded the evening
+  before at 19:00, Evening shifts the same day at 09:00 (settings
+  `reminder.morning` / `reminder.evening`). A reassigned or swapped shift is
+  reminded again for its new member.
 - In-app Filament notifications mirror the emails.
 
 ### 6. Schedule swaps
@@ -124,6 +127,8 @@ dashboard.
 - A member picks one of their shifts and asks a specific member to take it,
   optionally offering to take one of the other member's shifts in return.
 - The invited member is notified (email + in-app) and accepts or declines.
+  If the schedule changed in the meantime (for example an admin reassigned the
+  shift), accepting cancels the request instead.
   **No admin approval**: on accept, the assignments swap immediately and both
   members are notified.
 - Requests expire if not answered before the shift starts.

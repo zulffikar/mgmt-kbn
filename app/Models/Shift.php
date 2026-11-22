@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ScheduleStatus;
 use App\Enums\ShiftSession;
 use App\Enums\ShiftStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,7 +24,18 @@ class Shift extends Model
         return [
             'date' => 'date',
             'session' => ShiftSession::class,
+            'reminded_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A reassigned (or swapped) shift needs a fresh reminder for its new member.
+        static::saving(function (Shift $shift) {
+            if ($shift->exists && $shift->isDirty('assigned_user_id')) {
+                $shift->reminded_at = null;
+            }
+        });
     }
 
     public function scheduleMonth(): BelongsTo
@@ -49,6 +61,30 @@ class Shift extends Model
     public function endsAt(): Carbon
     {
         return $this->date->copy()->setTimeFromTimeString($this->ends_at);
+    }
+
+    /**
+     * When to remind the assigned member: the evening before a Morning shift,
+     * the same day for an Evening shift (times from settings).
+     */
+    public function remindAt(): Carbon
+    {
+        $time = Setting::get("reminder.{$this->session->value}", $this->session->defaultReminderTime());
+        $day = $this->session === ShiftSession::Morning ? $this->date->copy()->subDay() : $this->date->copy();
+
+        return $day->setTimeFromTimeString($time);
+    }
+
+    public function hasStarted(): bool
+    {
+        return now()->gte($this->startsAt());
+    }
+
+    /** Shifts of published months that have not started yet. */
+    public function scopeOpenForChanges(Builder $query): void
+    {
+        $query->whereDate('date', '>=', today())
+            ->whereHas('scheduleMonth', fn (Builder $q) => $q->where('status', ScheduleStatus::Published));
     }
 
     public function status(): ShiftStatus
