@@ -2,6 +2,32 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-22 WIB — Settings screen, tasks, dashboard cards
+
+- **What changed:**
+  - Committed exports and activity log (`ea2e526`, local only).
+  - **Settings** page (`ManageSettings`, admin only): shift start/end and
+    reminder time per session, and the schedule generation day, stored in the
+    `settings` table that the generator and reminders already read.
+  - **Tasks** resource (admin, Shield policy): add, rename, reorder, and
+    deactivate; no delete, because reports reference tasks.
+  - Dashboard: `TodayShifts` and `MyNextShifts` widgets next to the egg stock
+    cards. `ShiftsTable::reportUrl()` is now public so widgets share it.
+  - `tests/Feature/SettingsAndDashboardTest.php` (5 tests).
+- **Why:** user asked for the settings screen and dashboard cards.
+- **Decisions:**
+  - Changing times does not rewrite existing shifts (each shift stores its
+    own times), matching the scope.
+  - Generation day limited to 1-28 so every month has it.
+  - "My next shifts" lists shifts without a report, so a shift in progress
+    or just ended stays until its report is filled.
+- **Verification:** `php artisan test` passed 38 tests; ignoring the saved
+  reminder time failed 1. In Chrome at 390 px as Zul: dashboard and settings
+  pages checked; the Today table first cut off its action link on phones, fixed
+  by stacking it.
+- **Next:** backup page and a real backup run (needs `mysqldump`), Shield role
+  editing check, member management (add/edit members, set admins).
+
 ## 2026-11-22 WIB — Excel export and activity log
 
 - **What changed:**

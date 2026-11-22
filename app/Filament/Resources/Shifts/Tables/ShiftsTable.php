@@ -98,7 +98,7 @@ class ShiftsTable
     }
 
     /** Reports can be filled in from the start of the shift. */
-    private static function reportUrl(Shift $record): ?string
+    public static function reportUrl(Shift $record): ?string
     {
         return match (true) {
             (bool) $record->report => ShiftReportResource::getUrl('edit', ['record' => $record->report]),

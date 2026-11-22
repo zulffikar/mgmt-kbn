@@ -135,9 +135,10 @@ dashboard.
 
 ### 7. Dashboard
 
-- Today's shifts and their status (done, covered, pending, missed).
-- Egg stock, eggs today/this month, production chart.
-- My next shifts.
+- **Egg stock** cards: eggs in stock (with the equal share per family), eggs
+  collected today and this month, and your family's total.
+- **Today:** both shifts with member, status, and a Fill/View report link.
+- **My next shifts:** your next 5 shifts without a report, with a link to Swaps.
 
 ### 8. Reports and export
 
@@ -152,10 +153,14 @@ the queue, and arrives as a download link in the notifications bell:
 
 Admins also have a read-only **Activity log** (who changed what, when).
 
-### 9. Settings
+### 9. Settings (admin only)
 
-Default shift times, reminder times, schedule generation day, and the task
-master list.
+- **Settings page:** start and end time and reminder time for each session,
+  and the day of the month the next draft is generated. New times apply to
+  newly generated schedules; existing shifts keep theirs.
+- **Tasks:** the task master list (add, rename, reorder, deactivate). Active
+  tasks appear on every new shift report; tasks are deactivated, not deleted,
+  so old reports keep their history.
 
 ## Interface language
 
