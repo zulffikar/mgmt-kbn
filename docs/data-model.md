@@ -15,6 +15,12 @@ Migration: `database/migrations/2026_11_22_161000_create_phase1_tables.php`
 | `swap_requests` | Shift swap or takeover requests | `requester_id`, `requester_shift_id`, `recipient_id`, `recipient_shift_id` (null = takeover), `status` (pending, accepted, declined, cancelled, expired), `responded_at` |
 | `settings` | Key/value settings | `shift.morning`, `shift.evening` (`{start, end}`), `schedule.generate_day` |
 
+## Starting data
+
+`docs/data/members.csv` (name, email, role, on_schedule) and `docs/data/schedule-2026-11.csv`
+are the single source for the starting members and the first month. The demo seeder (local) and
+`php artisan app:load-initial-data` (live) both read them through `App\Services\InitialData`.
+
 ## Derived values
 
 - **Egg stock** = sum of `shift_reports.eggs_collected` − sum of

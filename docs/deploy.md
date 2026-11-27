@@ -15,7 +15,7 @@ ask_the_human_first:
   - domain: the address for the app (for example kebun.example.com). Its DNS A record must already point to this server's IPv4 address.
   - repo_access: is the repository public? If private, which deploy key or token should be used to clone it.
   - mail: the Gmail address that sends emails and a Gmail app password (not the account password). Or another SMTP service's host, port, username, password.
-  - admin: the first admin's name and a real email address. The human types the admin password themselves in step 9 (do not choose it for them).
+  - members: the real email address of every member (name, email, role admin or member, on_schedule 1 or 0), in the format of docs/data/members.csv. Without it the placeholder @kebunkomunal.com addresses are loaded and must be replaced later. Also ask whether to load the November 2026 schedule (see step 9). The human types the admin password themselves in step 9 (do not choose it for them).
   - backup_email: where failed-backup alerts go (usually the admin's email).
 rules:
   - Do the steps in order. Run the "Verify" commands of each step. Stop and report on a failed verification instead of improvising around it.
@@ -257,25 +257,48 @@ cause, run it again (it is safe to repeat).
 **Verify:** `sudo -u deploy bash -c "cd '$APP_DIR' && php artisan migrate:status | tail -3"`
 shows every migration as `Ran`.
 
-## 9. First admin
+## 9. Starting data (members and first schedule)
 
-Only the first admin is created. Everyone else is added later in the app under Members.
+Two commands exist. Both only ever *add* what is missing, never change existing data, and are
+safe to run again. Neither sends any email.
 
-Preferred: ask the human to run this themselves in a terminal, so the password never passes
-through this chat:
+- `app:load-initial-data` (**preferred**): roles, tasks, default settings, **all members** from
+  a CSV (`name,email,role,on_schedule`; the repo's `docs/data/members.csv` has the 11 local
+  members: Zul and Muflih as admins, Muflih with `on_schedule` 0) and the **November 2026
+  schedule** from `docs/data/schedule-2026-11.csv`, published. Admins get the password the
+  human types; every other member gets a random password nobody knows and sets their own with
+  "Forgot password" (needs working email, step 11), or an admin sets one under Members.
+- `app:install`: roles, tasks, settings, and a single first admin. Use it instead when the human
+  wants to add every member by hand in the app.
+
+The repo's member file has placeholder emails (`@kebunkomunal.com`). Never edit tracked files
+on the server. For real addresses, ask the human for a CSV in the same format, save it
+**outside** the repo (for example `/home/deploy/members.csv`, mode 600), and pass it with
+`--members`.
+
+The schedule is loaded as published, so past days of that month show as "Missed" on the
+dashboard. If the month is mostly over, pass `--no-schedule` and let an admin generate the next
+month under Admin → Monthly schedules instead.
+
+Ask the human to run this themselves in a terminal, so the password never passes through this
+chat:
 
 ```bash
-sudo -u deploy bash -c "cd '$APP_DIR' && php artisan app:install"
+sudo -u deploy bash -c "cd '$APP_DIR' && php artisan app:load-initial-data --members=/home/deploy/members.csv"
+# or, with the repo's own list:   php artisan app:load-initial-data
+# or only a first admin:          php artisan app:install
 ```
 
-It prompts for the name, a real email address, and a password of at least 12 characters. If
-the human cannot, generate a password, run the command with `--name`, `--email`, and
-`--password`, give the password to the human once, and tell them to change it on the Profile
-page after the first login.
+It prompts for a password of at least 12 characters for the new admins (`app:install` asks for
+the name and a real email too). If the human cannot, generate a password, run the command with
+`--admin-password` (or `--name`, `--email`, `--password` for `app:install`), give the password
+to the human once, and tell them to change it on the Profile page after the first login.
 
-**Verify:** the output says `Admin created` (or `An admin already exists`). Running it again
-is harmless. Read its warnings: an `APP_URL` or `BACKUP_ARCHIVE_PASSWORD` warning means step 7
-was not completed.
+**Verify:** the output says `Members: N created` and the schedule line (or `An admin already
+exists`). Running it again is harmless. Read its warnings. `app:install` also warns when
+`APP_URL` or `BACKUP_ARCHIVE_PASSWORD` is not set (step 7 was not completed); run it once
+after loading the data (it changes nothing) to get those checks:
+`sudo -u deploy bash -c "cd '$APP_DIR' && php artisan app:install --no-interaction"`.
 
 ## 10. Web server, queue worker, scheduler
 
@@ -386,7 +409,7 @@ Then ask the human to do the parts only they can:
 4. **Admin → QR code:** open it **from the live address**, print the poster, and scan it with a
    phone. (The QR holds the address of the page it was opened from, so never print it from
    localhost.)
-5. Add the real members with their real email addresses.
+5. Confirm every member has a real email address under Admin → Members, then ask each one to use "Forgot password" on the login page.
 
 **Final report to the human.** Give them: the app address; what was installed; that
 `BACKUP_ARCHIVE_PASSWORD` is in `$APP_DIR/.env` and must **also be saved in a password manager**,

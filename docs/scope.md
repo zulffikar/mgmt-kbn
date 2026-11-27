@@ -67,6 +67,14 @@ Awan, Achan, Rizal, Truong, Ferandy, Yusuf, Zul, Dito, Hernu, Gomet.
   assigned in the app.
 - The November 2026 schedule is seeded from `docs/data/schedule-2026-11.csv`.
 
+## Starting data
+
+Members and the first schedule come from `docs/data/members.csv` and
+`docs/data/schedule-2026-11.csv`. Locally, `migrate:fresh --seed` loads them with the password
+`password`. On a live server, `php artisan app:load-initial-data` loads the same data with no
+demo password (admins get the one typed in, everyone else a random one they replace with
+"Forgot password"); see `docs/deploy.md` step 9.
+
 ## Admin without shifts
 
 Each member has an **On the duty schedule** switch (Admin → Members; on by default). When

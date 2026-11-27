@@ -2,6 +2,37 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-27 WIB — Starting data for the live server
+
+- **Question:** do migrations and a seeder exist to put the local data on live?
+- **Finding:** migrations yes (15; `migrate --force` builds the whole schema). The old seeder was
+  local only (known password, hard-coded names) and refuses to run in production, and
+  `app:install` creates only one admin, so there was no safe way to load the 11 members and the
+  first schedule on live.
+- **What changed:**
+  - `docs/data/members.csv` (name, email, role, on_schedule): the 11 local members.
+  - `App\Services\InitialData`: reads and validates the members and schedule CSV files, creates
+    only what is missing (members matched by email; existing members keep password, roles, and
+    settings; a month that already exists is left alone). Used by both the seeder and the command.
+  - `php artisan app:load-initial-data` (`--members=`, `--schedule=`, `--no-schedule`, `--draft`,
+    `--admin-password=`): baseline, members, and the November 2026 schedule. Admins get the password
+    typed in; other members a random one nobody knows. Sends no emails; warns about placeholder emails.
+  - `DatabaseSeeder` now uses `InitialData` (same local result as before: 11 users, 60 shifts).
+  - `docs/deploy.md` step 9, `docs/scope.md`, `docs/data-model.md` updated.
+  - Tests: `LoadInitialDataTest` (7).
+- **Decisions:**
+  - A command instead of making the seeder production-safe, so the demo seeder can keep refusing
+    production and a mistake cannot create members with a known password on live.
+  - Non-admin members get random passwords. They use "Forgot password" (needs working email), or an admin sets one.
+  - Real emails go in a CSV kept outside the repo; tracked files are never edited on the server.
+  - Schedule is published by default; `--draft` / `--no-schedule` exist because past days of the month show as Missed.
+- **Verification:** `php artisan test` passed 86 tests; making the loader overwrite roles on a re-run
+  failed a test. On a scratch MariaDB database in production mode: `migrate`, `app:load-initial-data`
+  (11 members, 60 shifts, 0 differences from the CSV, Zul's password works, Awan's is not `password`),
+  a second run changed nothing, and `app:install` afterwards reported the existing admin. The scratch
+  database was dropped.
+- **Not verified:** a run on a real server.
+
 ## 2026-11-22 WIB — Admin Muflih and the "on the duty schedule" setting
 
 - **What changed:**
