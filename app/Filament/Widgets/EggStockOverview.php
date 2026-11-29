@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\EggAdjustment;
 use App\Models\EggDistribution;
 use App\Models\ShiftReport;
 use Filament\Widgets\StatsOverviewWidget;
@@ -18,11 +19,12 @@ class EggStockOverview extends StatsOverviewWidget
         $collectedToday = ShiftReport::whereHas('shift', fn ($q) => $q->whereDate('date', today()))->sum('eggs_collected');
         $collectedThisMonth = ShiftReport::whereHas('shift', fn ($q) => $q->whereBetween('date', $month))->sum('eggs_collected');
         $stock = EggDistribution::stock();
+        $adjusted = (int) EggAdjustment::sum('quantity');
         $myTotal = EggDistribution::where('user_id', auth()->id())->sum('quantity');
 
         return [
             Stat::make('Eggs in stock', $stock)
-                ->description('Collected minus given out')
+                ->description($adjusted === 0 ? 'Collected minus given out' : 'Includes '.($adjusted > 0 ? '+' : '').$adjusted.' from adjustments')
                 ->color('warning'),
             Stat::make('Collected today', $collectedToday)
                 ->description($collectedThisMonth.' this month'),

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\ShiftSession;
+use App\Filament\Actions\MarkShiftDoneAction;
 use App\Filament\Resources\Shifts\Tables\ShiftsTable;
 use App\Models\Shift;
 use Filament\Actions\Action;
@@ -45,6 +46,7 @@ class TodayShifts extends TableWidget
             ])
             ->recordUrl(fn (Shift $record) => ShiftsTable::reportUrl($record))
             ->recordActions([
+                MarkShiftDoneAction::make(),
                 Action::make('report')
                     ->label(fn (Shift $record) => $record->report ? 'View report' : 'Fill report')
                     ->icon(Heroicon::OutlinedPencilSquare)

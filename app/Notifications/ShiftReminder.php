@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\Shift;
 use App\Models\Task;
+use App\Notifications\Concerns\RespectsEmailPreference;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -14,14 +15,9 @@ use Illuminate\Notifications\Notification;
 
 class ShiftReminder extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RespectsEmailPreference;
 
     public function __construct(public Shift $shift) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     private function when(): string
     {

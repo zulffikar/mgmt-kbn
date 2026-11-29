@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Actions\OnboardingAction;
 use App\Filament\Resources\Shifts\Tables\ShiftsTable;
 use App\Models\Shift;
 use Filament\Actions\Action;
@@ -17,8 +18,18 @@ class Dashboard extends BaseDashboard
 {
     private const SEEN_KEY = 'duty_popup_seen';
 
+    private const ONBOARDING_SEEN_KEY = 'onboarding_shown';
+
     public function mount(): void
     {
+        // First visit: set up the account before anything else. It shows once per login session.
+        if (OnboardingAction::isDue(auth()->user()) && ! session(self::ONBOARDING_SEEN_KEY)) {
+            session()->put(self::ONBOARDING_SEEN_KEY, true);
+            $this->mountAction('onboarding');
+
+            return;
+        }
+
         // Once per shift and login session, so it does not nag on every page load.
         $unseen = $this->dutyShifts()->reject(fn (Shift $shift) => in_array($shift->id, session(self::SEEN_KEY, [])));
 
@@ -37,6 +48,11 @@ class Dashboard extends BaseDashboard
             ->whereDoesntHave('report')
             ->chronological()
             ->get();
+    }
+
+    public function onboardingAction(): Action
+    {
+        return OnboardingAction::make();
     }
 
     public function dutyTodayAction(): Action

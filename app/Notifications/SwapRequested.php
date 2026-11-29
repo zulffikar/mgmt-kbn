@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\SwapRequests\SwapRequestResource;
 use App\Models\SwapRequest;
+use App\Notifications\Concerns\RespectsEmailPreference;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -14,14 +15,9 @@ use Illuminate\Notifications\Notification;
 /** Sent to the member who is asked to take over or swap a shift. */
 class SwapRequested extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RespectsEmailPreference;
 
     public function __construct(public SwapRequest $swap) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     public function toMail(object $notifiable): MailMessage
     {

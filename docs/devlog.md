@@ -2,6 +2,41 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-30 05:45 WIB — Phone layout, first-login pop-up, email trial, Mark as done, Adjust stock
+
+- **Request:** force the mobile view; propose a mobile design (Create Shift Report first); a
+  first-login pop-up for everyone (real email, new password, email on/off); trial the email
+  notifications; generate December; admin "Mark as done"; adjust the egg total.
+- **What changed:**
+  - Phone layout always on (`FORCE_MOBILE_VIEW`, default true → `config/kebun.php` `force_mobile`;
+    `resources/views/filament/mobile-only.blade.php` through a `panels::head.end` hook).
+  - Migrations `2026_11_30_090000` (`users.email_notifications`, `users.onboarded_at`) and
+    `2026_11_30_090100` (`egg_adjustments`).
+  - `OnboardingAction` (opened from `Dashboard::mount()`, once per login session; refuses
+    placeholder-domain emails, duplicates, and an unchanged password; sends an `EmailCheck` mail).
+    Custom `EditProfile` page adds the "Send me emails" switch.
+  - All notifications use `RespectsEmailPreference` (`User::notificationChannels()`): emails off
+    means bell only. New `EggsReceived` (to the family when an egg record is created) and `EmailCheck`.
+  - `MarkShiftDoneAction` (admin; Schedule table and dashboard Today list).
+  - `EggAdjustment`, `AdjustEggStockAction` ("Adjust stock", admin) and `EggAdjustmentsList` footer on
+    the Eggs page; `EggDistribution::stock()` = collected + adjustments − distributed.
+  - Docs: `scope.md`, `data-model.md`, `.env.example`, `deploy.md` env template.
+  - December 2026 generated as a **draft** (62 shifts) with `php artisan shifts:generate 2026-12`.
+- **Decisions:**
+  - December stays a draft: publishing emails every member, so the admin does that deliberately.
+  - Mark as done ticks every active task (admin can still add eggs and a note) rather than asking per task.
+  - Adjustments are separate signed rows, not edits to reports, so the history of why stock changed is kept.
+  - The mobile redesign is a draft only (artifact "Mobile member screens"); nothing is built until approved.
+- **Verification:** `php artisan test` passed (101 tests); mutation checks failed the tests when the
+  email-channel logic, stock adjustment, or same-password rule was broken. In a 390px browser:
+  onboarding pop-up (placeholder email rejected; valid save showed the toast, kept the session, and
+  delivered a MailHog mail), Adjust stock (stock 5, "Includes +5 from adjustments"), and the Mark as
+  done modal opened (its saving is covered by tests, not clicked through). Email trial with real
+  records and the queue worker: 6 mails in MailHog (check, eggs, reminder, swap declined, swap request,
+  December schedule), 0 failed jobs, and an opted-out member got only the bell. Trial data removed.
+- **Not verified:** a run on a real server; real mail delivery (only MailHog).
+- **Next steps:** user picks a direction on the mobile draft, then build it; publish December when ready.
+
 ## 2026-11-27 WIB — Starting data for the live server
 
 - **Question:** do migrations and a seeder exist to put the local data on live?

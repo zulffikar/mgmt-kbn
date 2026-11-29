@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shifts\Tables;
 
 use App\Enums\ShiftSession;
+use App\Filament\Actions\MarkShiftDoneAction;
 use App\Filament\Exports\ShiftExporter;
 use App\Filament\Resources\ShiftReports\ShiftReportResource;
 use App\Models\ScheduleMonth;
@@ -94,6 +95,7 @@ class ShiftsTable
                     ->color(fn (Shift $record) => $record->report ? 'gray' : 'primary')
                     ->url(fn (Shift $record) => self::reportUrl($record))
                     ->visible(fn (Shift $record) => self::reportUrl($record) !== null),
+                MarkShiftDoneAction::make(),
                 EditAction::make()->label('Reassign'),
             ]);
     }

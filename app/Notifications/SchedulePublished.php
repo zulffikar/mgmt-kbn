@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\ScheduleMonth;
+use App\Notifications\Concerns\RespectsEmailPreference;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -13,14 +14,9 @@ use Illuminate\Notifications\Notification;
 
 class SchedulePublished extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RespectsEmailPreference;
 
     public function __construct(public ScheduleMonth $month) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     public function toMail(object $notifiable): MailMessage
     {

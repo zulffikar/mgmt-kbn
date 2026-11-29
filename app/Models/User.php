@@ -20,7 +20,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasName
 {
@@ -39,6 +39,8 @@ class User extends Authenticatable implements FilamentUser, HasName
             'password' => 'hashed',
             'is_active' => 'boolean',
             'on_schedule' => 'boolean',
+            'email_notifications' => 'boolean',
+            'onboarded_at' => 'datetime',
         ];
     }
 
@@ -55,6 +57,18 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function isAdmin(): bool
     {
         return $this->hasRole(config('filament-shield.super_admin.name'));
+    }
+
+    /** Whether the first-login pop-up (real email, own password, email choice) is finished. */
+    public function isOnboarded(): bool
+    {
+        return $this->onboarded_at !== null;
+    }
+
+    /** Channels for a notification: email only when the member left it on; the in-app bell always. */
+    public function notificationChannels(): array
+    {
+        return $this->email_notifications ? ['mail', 'database'] : ['database'];
     }
 
     /** Gives or takes the admin role; every member keeps the member role. */
@@ -102,6 +116,6 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['name', 'email', 'is_active', 'on_schedule'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['name', 'email', 'is_active', 'on_schedule', 'email_notifications'])->logOnlyDirty();
     }
 }

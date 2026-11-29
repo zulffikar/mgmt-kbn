@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\EggDistributions\Pages;
 
 use App\Filament\Resources\EggDistributions\EggDistributionResource;
+use App\Notifications\EggsReceived;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -20,6 +21,11 @@ class CreateEggDistribution extends CreateRecord
     protected function getCreateFormAction(): Action
     {
         return parent::getCreateFormAction()->label('Distribute');
+    }
+
+    protected function afterCreate(): void
+    {
+        $this->record->user->notify(new EggsReceived($this->record));
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

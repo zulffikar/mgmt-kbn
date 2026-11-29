@@ -25,6 +25,7 @@ class QrAndDutyPopupTest extends TestCase
 
         // 22 Nov 2026: Truong has the Morning shift (05:00-08:00), Gomet the Evening one (16:00-18:00).
         $this->travelTo('2026-11-22 16:30:00');
+        User::query()->update(['onboarded_at' => now()]); // the first-login pop-up is tested elsewhere
     }
 
     private function user(string $name): User

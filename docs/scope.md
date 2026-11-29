@@ -110,11 +110,19 @@ the next generated schedule. Existing schedules are not changed.
 A shift with no report after its end time shows as **missed** on the
 dashboard.
 
+**Mark as done (admin):** when a shift has started and has no report, an admin
+can mark it done from the Schedule screen or the dashboard's Today list. It
+creates a report with every active task ticked, who handled it, and optionally
+the eggs and a note, so the shift stops showing as pending or missed.
+
 ### 3. Eggs: production, stock, and distribution
 
 - Production comes from shift reports; totals are accumulated per day, month,
   and all time.
-- Stock = eggs collected − distributed.
+- Stock = eggs collected + adjustments − distributed.
+- **Adjust stock (admin):** a signed correction with a reason and a date, for
+  broken or lost eggs (remove) or eggs missed in a report (add). Corrections are
+  listed under the Eggs page so the stock can always be explained.
 - The admin records each hand-over by hand with four fields: **date, family,
   total eggs, notes**. There is no automatic equal split; the admin decides how
   many eggs each family gets and when. A family can receive eggs many times.
@@ -145,7 +153,10 @@ dashboard.
   before at 19:00, Evening shifts the same day at 09:00 (settings
   `reminder.morning` / `reminder.evening`). A reassigned or swapped shift is
   reminded again for its new member.
-- In-app Filament notifications mirror the emails.
+- In-app Filament notifications mirror the emails. A member who turns
+  **Send me emails** off (first-login pop-up or Profile) gets the bell only.
+- Eggs recorded for a family notify that family (email + bell). A test email is
+  sent when a member sets up their account, to confirm the address works.
 
 ### 6. Schedule swaps
 
@@ -196,6 +207,10 @@ Admins also have a read-only **Activity log** (who changed what, when).
 
 - **Forgot password:** link on the login page; the member gets an email with a
   reset link (needs the queue worker). Unknown emails get no email and no hint.
+- **First-login pop-up:** every member who has not set up their account is asked,
+  once per login session, for a real email (a `@kebunkomunal.com` placeholder, an
+  address already in use, or an unchanged password is refused), a new password,
+  and whether to receive emails. "Later" dismisses it until the next login.
 - **Profile** (user menu, top right): change own name, email, and password.
   Changing the email or password asks for the current password. Roles cannot be
   changed here; admins manage them under Members.
@@ -222,6 +237,14 @@ is a display setting only: names are stored as typed and the title is added when
 shown (screens, dropdowns, emails, exports). Change or turn it off with
 `MEMBER_TITLE` in `.env` (empty means plain names; a name that already starts with
 the title is not doubled). No database change is involved.
+
+## Mobile layout
+
+The app is used on phones, so the phone layout is always on, also on a laptop or
+desktop (one narrow centred column, bottom navigation, sidebar as a drawer behind
+More). `FORCE_MOBILE_VIEW=false` brings back the normal wide layout. A mobile-first
+redesign of the member screens (starting with Create Shift Report) is drafted and
+waiting for approval.
 
 ## Interface language
 

@@ -8,4 +8,16 @@ return [
     */
     'member_title' => env('MEMBER_TITLE', 'Pak'),
 
+    /*
+    | Addresses that only stand in for a real one (the seeded members). The first-login pop-up
+    | asks for a real address and refuses these.
+    */
+    'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'kebunkomunal.com'),
+
+    /*
+    | Always show the phone layout (one narrow column, bottom navigation, sidebar as a drawer),
+    | also on a laptop or desktop. Set FORCE_MOBILE_VIEW=false to get the normal wide layout back.
+    */
+    'force_mobile' => (bool) env('FORCE_MOBILE_VIEW', true),
+
 ];

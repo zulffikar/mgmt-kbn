@@ -29,10 +29,10 @@ class EggDistribution extends Model
         return $this->belongsTo(User::class, 'created_by_id');
     }
 
-    /** Eggs collected minus eggs distributed. */
+    /** Eggs collected, plus adjustments (signed), minus eggs distributed. */
     public static function stock(): int
     {
-        return (int) ShiftReport::sum('eggs_collected') - (int) static::sum('quantity');
+        return (int) ShiftReport::sum('eggs_collected') + (int) EggAdjustment::sum('quantity') - (int) static::sum('quantity');
     }
 
     /** Eggs a record may hold: the current stock plus what the record already holds (when editing). */

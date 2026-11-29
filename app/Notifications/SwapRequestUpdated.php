@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Enums\SwapStatus;
 use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\SwapRequest;
+use App\Notifications\Concerns\RespectsEmailPreference;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -15,14 +16,9 @@ use Illuminate\Notifications\Notification;
 /** Tells the other member that a swap request was accepted, declined, cancelled, or expired. */
 class SwapRequestUpdated extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, RespectsEmailPreference;
 
     public function __construct(public SwapRequest $swap) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     private function title(): string
     {
