@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\ScheduleStatus;
 use App\Enums\SwapStatus;
+use App\Filament\Resources\Shifts\Pages\ListShifts;
 use App\Filament\Resources\SwapRequests\Pages\ListSwapRequests;
 use App\Models\ScheduleMonth;
 use App\Models\Shift;
@@ -46,6 +47,41 @@ class SwapAndReminderTest extends TestCase
     private function ask(?Shift $inReturn = null): SwapRequest
     {
         return SwapRequest::ask($this->member('Hernu'), $this->shift('2026-11-24', 'morning'), $this->member('Ferandy'), $inReturn, 'Family event');
+    }
+
+    public function test_a_member_can_ask_for_a_swap_from_a_row_on_the_schedule(): void
+    {
+        $hernu = $this->member('Hernu');
+        $ferandy = $this->member('Ferandy');
+        $mine = $this->shift('2026-11-24', 'morning');
+        $notMine = $this->shift('2026-11-24', 'evening');
+        $this->actingAs($hernu);
+
+        Livewire::test(ListShifts::class, ['tableFilters' => ['mine' => ['isActive' => false]]])
+            ->assertTableActionVisible('swap', $mine)
+            ->assertTableActionHidden('swap', $notMine)
+            ->callTableAction('swap', $mine, ['recipient_id' => $ferandy->id]);
+
+        $swap = SwapRequest::sole();
+        $this->assertSame($mine->id, $swap->requester_shift_id);
+        $this->assertSame($ferandy->id, $swap->recipient_id);
+        Notification::assertSentTo($ferandy, SwapRequested::class);
+    }
+
+    public function test_swaps_read_from_the_viewers_side(): void
+    {
+        $this->ask($this->shift('2026-11-24', 'evening'));
+
+        $this->actingAs($this->member('Ferandy'));
+        Livewire::test(ListSwapRequests::class)
+            ->assertSeeText('Pak Hernu asks you to take Tue, 24 Nov · Morning')
+            // Ferandy's own evening shift goes to Hernu, so it is not "you take".
+            ->assertSeeText('In return Pak Hernu takes your Tue, 24 Nov · Evening');
+
+        $this->actingAs($this->member('Hernu'));
+        Livewire::test(ListSwapRequests::class)
+            ->assertSeeText('You asked Pak Ferandy to take Tue, 24 Nov · Morning')
+            ->assertSeeText('In return you take Tue, 24 Nov · Evening');
     }
 
     public function test_asking_notifies_the_recipient_and_changes_nothing_until_accepted(): void

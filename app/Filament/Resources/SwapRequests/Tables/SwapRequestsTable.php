@@ -18,15 +18,19 @@ class SwapRequestsTable
     {
         return $table
             ->stackedOnMobile()
-            ->defaultSort('id', 'desc')
+            // Requests waiting for my answer come first, like an inbox.
+            ->defaultSort(fn ($query) => $query
+                ->orderByRaw('(recipient_id = ? and status = ?) desc', [auth()->id(), SwapStatus::Pending->value])
+                ->orderByDesc('id'))
             ->columns([
                 TextColumn::make('request')
                     ->label('Request')
-                    ->state(fn (SwapRequest $record) => $record->summary())
+                    ->state(fn (SwapRequest $record) => self::headline($record))
+                    ->weight('bold')
                     ->wrap()
-                    ->description(fn (SwapRequest $record) => $record->message ? "“{$record->message}”" : null),
-                TextColumn::make('requester.display_name')->label('From'),
-                TextColumn::make('recipient.display_name')->label('To'),
+                    ->description(fn (SwapRequest $record) => self::detail($record)),
+                TextColumn::make('requester.display_name')->label('From')->visible(fn () => auth()->user()?->isAdmin()),
+                TextColumn::make('recipient.display_name')->label('To')->visible(fn () => auth()->user()?->isAdmin()),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (SwapStatus $state) => match ($state) {
@@ -51,6 +55,36 @@ class SwapRequestsTable
                     ->visible(fn (SwapRequest $r) => $r->status === SwapStatus::Pending && $r->requester_id === auth()->id())
                     ->action(fn (SwapRequest $r) => self::run(fn () => $r->cancel(), 'Request cancelled')),
             ]);
+    }
+
+    /** Reads from the viewer's side: "Pak Hernu asks you to take …", "You asked Pak Ferandy …". */
+    private static function headline(SwapRequest $r): string
+    {
+        return match (true) {
+            $r->recipient_id === auth()->id() => "{$r->requester->display_name} asks you to take {$r->requesterShift->label()}",
+            $r->requester_id === auth()->id() => "You asked {$r->recipient->display_name} to take {$r->requesterShift->label()}",
+            default => $r->summary(),
+        };
+    }
+
+    private static function detail(SwapRequest $r): ?string
+    {
+        $mine = $r->recipient_id === auth()->id() || $r->requester_id === auth()->id();
+        $parts = [];
+
+        if ($mine && $r->recipientShift) {
+            // recipientShift belongs to the recipient and goes to the requester.
+            $parts[] = $r->recipient_id === auth()->id()
+                ? "In return {$r->requester->display_name} takes your {$r->recipientShift->label()}"
+                : "In return you take {$r->recipientShift->label()}";
+        } elseif ($mine) {
+            $parts[] = 'No shift in return';
+        }
+        if ($r->message) {
+            $parts[] = "“{$r->message}”";
+        }
+
+        return $parts ? implode(' · ', $parts) : null;
     }
 
     private static function respond(string $name, string $label, Heroicon $icon, string $color, ?string $description, \Closure $do): Action

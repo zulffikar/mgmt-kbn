@@ -12,14 +12,14 @@ use Illuminate\Http\Response;
 /**
  * The QR code printed for the coop. It only holds the address of the app (never a
  * password or token): scanning opens the login page, or the dashboard when the
- * phone is already signed in.
+ * phone is already signed in (the root address redirects to /admin).
  */
 class QrCodeController extends Controller
 {
-    /** The address in the QR code. A fixed short path, so the printed code never has to change. */
+    /** The address in the QR code: the app's real domain (QR_URL), so the printed code never has to change. */
     public static function target(): string
     {
-        return url('/kandang');
+        return config('kebun.qr_url');
     }
 
     public static function svg(?string $target = null): string

@@ -2,6 +2,51 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-30 07:30 WIB — Server update note, commit and push
+
+- **Question:** does the live server need a guide for the recent changes, or only a pull?
+- **Finding:** more than a pull (two new migrations, optional new `.env` keys), but `deploy/deploy.sh` already
+  does all of it. Added a short "Release of 2026-11-30" note to `docs/deploy.md` section 12 instead of a new guide.
+- **Committed and pushed** the mobile member screens and the QR code change to `main`.
+
+## 2026-11-30 07:10 WIB — QR code points at kk.kebunkomunal.com
+
+- **Request:** make the QR code point to `kk.kebunkomunal.com` instead of the address of the page it is opened from.
+- **What changed:** `QrCodeController::target()` now returns `config('kebun.qr_url')` (`QR_URL` in `.env`,
+  default `https://kk.kebunkomunal.com`). Removed the "opened from localhost" warning on Admin → QR code
+  (no longer relevant). `.env.example`, `docs/deploy.md` (template, step 4, troubleshooting) and `docs/scope.md` updated.
+- **Decisions:** the code holds the bare domain; `/` redirects to `/admin`, so scanning still lands on login or the
+  dashboard. `/kandang` still works for anything printed earlier. A fixed config value instead of the request host
+  so the poster is identical whether printed locally or live.
+- **Verification:** `php artisan test` passed (107 tests, 1 new). Rendered the SVG to PNG and decoded it with OpenCV: `https://kk.kebunkomunal.com`.
+- **Not verified:** the domain itself (DNS and HTTPS on the server) is not set up yet, so a phone scan cannot reach it until the deploy is done.
+
+## 2026-11-30 06:30 WIB — Mobile-first member screens
+
+- **Request:** build the proposed mobile design, starting with Create Shift Report.
+- **What changed:**
+  - Shift report form rebuilt (`ShiftReportForm`, `CreateShiftReport`, views in
+    `resources/views/filament/reports/`): shift banner, "Different shift?" collapsed, big task rows,
+    egg stepper (typeable), note chips, "Someone else did this shift?" collapsed, fixed Submit bar above
+    the bottom navigation. The default shift is the member's latest started shift without a report
+    (`ShiftReportForm::defaultShiftId()`), or the `?shift=` link.
+  - `RequestSwapAction` shared by the Swaps page and a new **Swap** button on each own row of Schedule.
+  - Swaps table reads from the viewer's side and puts requests waiting for me first.
+  - Schedule opens on "My shifts only" for members.
+  - Dashboard order: Today, My next shifts, eggs; Welcome card removed. Egg stats show the family total first.
+- **Decisions:**
+  - Kept the Filament form and its validation instead of a custom page, so saving and rules are unchanged.
+  - No task summary line in the submit bar (the draft had one); it needs custom JS for little value.
+  - Home "Now" big button not built: the Today list already has Fill report.
+- **Verification:** `php artisan test` passed (106 tests, 5 new: default shift, no default shift, schedule
+  "mine" default, Swap row action, swap wording). In a 390px browser: report form (ticking, stepper, chip,
+  submit saved shift/eggs/tasks/note correctly, test report deleted), Swaps inbox, Schedule with Swap
+  button, dashboard order. A screenshot showed the recipient wording was wrong ("you take" for the
+  recipient's own shift); fixed and covered by a test. Test swaps removed, December set back to draft.
+- **Not verified:** the Swap modal was not clicked through in a browser (covered by tests); Eggs and
+  Profile were reordered or left as they were, not redesigned.
+- **Next steps:** user review on a phone; publish December when ready.
+
 ## 2026-11-30 05:45 WIB — Phone layout, first-login pop-up, email trial, Mark as done, Adjust stock
 
 - **Request:** force the mobile view; propose a mobile design (Create Shift Report first); a

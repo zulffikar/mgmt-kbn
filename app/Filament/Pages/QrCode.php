@@ -40,12 +40,6 @@ class QrCode extends Page
         return new HtmlString(QrCodeController::svg());
     }
 
-    /** A phone cannot open localhost, so a code made from that address would be useless. */
-    public function isLocalAddress(): bool
-    {
-        return in_array(parse_url($this->getTarget(), PHP_URL_HOST), ['localhost', '127.0.0.1', '::1'], true);
-    }
-
     protected function getHeaderActions(): array
     {
         return [

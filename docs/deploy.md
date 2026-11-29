@@ -180,6 +180,7 @@ DB_PASSWORD=
 MEMBER_TITLE=Pak
 FORCE_MOBILE_VIEW=true
 PLACEHOLDER_EMAIL_DOMAIN=kebunkomunal.com
+QR_URL=https://kk.kebunkomunal.com
 
 SESSION_DRIVER=database
 SESSION_LIFETIME=10080
@@ -408,9 +409,8 @@ Then ask the human to do the parts only they can:
    try **Forgot password** (proves the queue worker and email together).
 3. **Admin → Monthly schedules → Generate schedule**, review it, and publish
    (publishing emails every member).
-4. **Admin → QR code:** open it **from the live address**, print the poster, and scan it with a
-   phone. (The QR holds the address of the page it was opened from, so never print it from
-   localhost.)
+4. **Admin → QR code:** print the poster and scan it with a phone. The QR holds `QR_URL`
+   (default `https://kk.kebunkomunal.com`); set `QR_URL` in `.env` if the live domain differs.
 5. Confirm every member has a real email address under Admin → Members, then ask each one to use "Forgot password" on the login page.
 
 **Final report to the human.** Give them: the app address; what was installed; that
@@ -440,6 +440,23 @@ command to go back. Do not run `php artisan up` until the cause is understood.
 - **Exit code 2** means the code deployed but `/up` did not answer: check Caddy, PHP-FPM, and
   `storage/logs/`.
 
+### Release of 2026-11-30 (phone layout, first-login pop-up, QR code, swaps)
+
+Nothing extra to do beyond the release command above. It runs two new migrations
+(`users.email_notifications` and `users.onboarded_at`, and the `egg_adjustments` table), which are
+additive and safe on live data. Things to know:
+
+- **New `.env` keys are optional.** `FORCE_MOBILE_VIEW` (default `true`), `PLACEHOLDER_EMAIL_DOMAIN`
+  (default `kebunkomunal.com`), and `QR_URL` (default `https://kk.kebunkomunal.com`). Add `QR_URL` only
+  if the live domain is different. The template in section 7 lists them.
+- **Every member sees a "Set up your account" pop-up at their next login** (real email, new password,
+  email on/off). "Later" skips it. It sends a test email, so the mail settings must work first
+  (section 11, test 1). Tell members to expect it.
+- **The QR code** (Admin → QR code) now always holds `QR_URL`. Print the poster after the domain
+  answers on HTTPS.
+- **Verify:** `sudo -u deploy bash -c "cd '$APP_DIR' && php artisan migrate:status | tail -3"` shows
+  `Ran`, and the queue worker is running (`systemctl is-active mgmt-kbn-queue`).
+
 ## 13. Troubleshooting and open items
 
 | Symptom | Likely cause and fix |
@@ -449,7 +466,7 @@ command to go back. Do not run `php artisan up` until the cause is understood.
 | Emails never arrive | `systemctl status mgmt-kbn-queue`, `journalctl -u mgmt-kbn-queue -n 50`, `php artisan queue:failed`; then check the Gmail app password and `MAIL_*`. |
 | Reminders or backups never run | Cron is not running the scheduler: `journalctl -u cron`, check `/etc/cron.d/mgmt-kbn` is root-owned, mode 644, and has no stray characters. |
 | `Backup failed` mentioning `mysqldump` | `command -v mysqldump` is empty: link it as in step 2. |
-| Reset links or QR code point to the wrong address | `APP_URL` in `.env` is wrong. Fix it, then run the release command again (it rebuilds the config cache). |
+| Reset links point to the wrong address, or the QR code to the wrong domain | `APP_URL` (links) or `QR_URL` (QR code) in `.env` is wrong. Fix it, then run the release command again (it rebuilds the config cache). |
 | A change to `.env` has no effect | Config is cached. Run the release command (or `php artisan optimize:clear && php artisan optimize` as `deploy`). |
 
 Still open after setup (tell the human):

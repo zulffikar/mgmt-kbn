@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Shifts\Tables;
 
 use App\Enums\ShiftSession;
 use App\Filament\Actions\MarkShiftDoneAction;
+use App\Filament\Actions\RequestSwapAction;
 use App\Filament\Exports\ShiftExporter;
 use App\Filament\Resources\ShiftReports\ShiftReportResource;
 use App\Models\ScheduleMonth;
@@ -78,6 +79,8 @@ class ShiftsTable
                 Filter::make('mine')
                     ->label('My shifts only')
                     ->toggle()
+                    // Members open on their own shifts; admins and the egg/month filters show everyone.
+                    ->default(fn () => ! auth()->user()?->isAdmin())
                     ->query(fn (Builder $query) => $query->where('assigned_user_id', auth()->id())),
             ])
             ->headerActions([
@@ -95,6 +98,7 @@ class ShiftsTable
                     ->color(fn (Shift $record) => $record->report ? 'gray' : 'primary')
                     ->url(fn (Shift $record) => self::reportUrl($record))
                     ->visible(fn (Shift $record) => self::reportUrl($record) !== null),
+                RequestSwapAction::forRow(),
                 MarkShiftDoneAction::make(),
                 EditAction::make()->label('Reassign'),
             ]);

@@ -15,6 +15,12 @@ return [
     'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'kebunkomunal.com'),
 
     /*
+    | The address inside the printed QR code. It is fixed on purpose (not taken from the page
+    | the admin happens to open), so the code is the same whether it is printed locally or live.
+    */
+    'qr_url' => env('QR_URL', 'https://kk.kebunkomunal.com'),
+
+    /*
     | Always show the phone layout (one narrow column, bottom navigation, sidebar as a drawer),
     | also on a laptop or desktop. Set FORCE_MOBILE_VIEW=false to get the normal wide layout back.
     */

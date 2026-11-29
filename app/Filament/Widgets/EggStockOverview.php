@@ -10,7 +10,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class EggStockOverview extends StatsOverviewWidget
 {
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 3;
 
     protected function getStats(): array
     {
@@ -22,14 +22,15 @@ class EggStockOverview extends StatsOverviewWidget
         $adjusted = (int) EggAdjustment::sum('quantity');
         $myTotal = EggDistribution::where('user_id', auth()->id())->sum('quantity');
 
+        // The family total comes first: it is the one number most members come for.
         return [
+            Stat::make('Your family received', $myTotal)
+                ->description('All time'),
             Stat::make('Eggs in stock', $stock)
                 ->description($adjusted === 0 ? 'Collected minus given out' : 'Includes '.($adjusted > 0 ? '+' : '').$adjusted.' from adjustments')
                 ->color('warning'),
             Stat::make('Collected today', $collectedToday)
                 ->description($collectedThisMonth.' this month'),
-            Stat::make('Your family received', $myTotal)
-                ->description('All time'),
         ];
     }
 }

@@ -64,6 +64,43 @@ class ShiftScheduleTest extends TestCase
         $this->assertSame(ShiftStatus::Covered, $shift->status());
     }
 
+    public function test_the_report_form_opens_on_my_latest_started_shift_without_a_report(): void
+    {
+        // Gomet has the 22 Nov evening shift, which is in progress now.
+        $gomet = $this->member('Gomet');
+        $this->actingAs($gomet);
+
+        Livewire::test(CreateShiftReport::class)
+            ->assertFormSet(['shift_id' => $this->shift('2026-11-22', 'evening')->id, 'performed_by_id' => $gomet->id]);
+
+        // With a link (dashboard or pop-up) the linked shift wins.
+        $other = $this->shift('2026-11-22', 'morning');
+        Livewire::withQueryParams(['shift' => $other->id])->test(CreateShiftReport::class)
+            ->assertFormSet(['shift_id' => $other->id]);
+    }
+
+    public function test_the_report_form_has_no_default_shift_when_none_of_mine_is_waiting(): void
+    {
+        $this->actingAs($this->member('Muflih')); // the admin who is not on the duty schedule has no shifts
+
+        Livewire::test(CreateShiftReport::class)->assertFormSet(['shift_id' => null]);
+    }
+
+    public function test_members_open_the_schedule_on_their_own_shifts_and_admins_see_everyone(): void
+    {
+        $gomet = $this->member('Gomet');
+        $this->actingAs($gomet);
+        $mine = Shift::where('assigned_user_id', $gomet->id)->whereDate('date', '>=', '2026-11-22')->get();
+        $others = Shift::where('assigned_user_id', '!=', $gomet->id)->whereDate('date', '>=', '2026-11-22')->get();
+
+        Livewire::test(ListShifts::class)
+            ->assertCanSeeTableRecords($mine)
+            ->assertCanNotSeeTableRecords($others);
+
+        $this->actingAs($this->member('Zul'));
+        Livewire::test(ListShifts::class)->assertCanSeeTableRecords($others->take(3));
+    }
+
     public function test_a_shift_can_only_have_one_report(): void
     {
         $zul = $this->member('Zul');

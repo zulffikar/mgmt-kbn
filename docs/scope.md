@@ -98,6 +98,12 @@ the next generated schedule. Existing schedules are not changed.
   sometimes cover for each other without telling anyone. The report records
   who actually did the shift; when that differs from the assigned member, the
   shift shows as "covered by <name>".
+- The form is one phone screen. It opens on the member's latest started shift
+  that has no report (or the shift in the link from the dashboard, pop-up, or
+  schedule); "Different shift?" and "Someone else did this shift?" are collapsed.
+  Tasks are large tap rows, eggs have a − / + stepper (the number can be typed),
+  note chips (Sick, Died, Repair, Low feed) start a note, and Submit stays above
+  the bottom navigation.
 - Task checklist. Every active task applies to every shift (Morning and
   Evening). Tasks come from a master list so new ones can be added later
   without code changes. Initial tasks:
@@ -162,6 +168,8 @@ the eggs and a note, so the shift stops showing as pending or missed.
 
 - A member picks one of their shifts and asks a specific member to take it,
   optionally offering to take one of the other member's shifts in return.
+- A member can also tap **Swap** on one of their own rows on the Schedule screen.
+  The Swaps screen reads like an inbox: requests waiting for me first, worded from my side.
 - The invited member is notified (email + in-app) and accepts or declines.
   If the schedule changed in the meantime (for example an admin reassigned the
   shift), accepting cancels the request instead.
@@ -193,7 +201,7 @@ Admins also have a read-only **Activity log** (who changed what, when).
 
 - Admins open **Admin → QR code** to print a poster (or download the SVG) to
   put up at the coop. The code holds only the app's address
-  (`<APP_URL>/kandang`), never a password or token, so it is safe on a wall
+  (`QR_URL`, default `https://kk.kebunkomunal.com`, the same wherever the page is opened), never a password or token, so it is safe on a wall
   and one printed copy keeps working. It cannot log anyone in by itself,
   because a printed code cannot tell who scanned it.
 - A member signs in once on their phone; **Remember me is ticked by default**
@@ -242,9 +250,13 @@ the title is not doubled). No database change is involved.
 
 The app is used on phones, so the phone layout is always on, also on a laptop or
 desktop (one narrow centred column, bottom navigation, sidebar as a drawer behind
-More). `FORCE_MOBILE_VIEW=false` brings back the normal wide layout. A mobile-first
-redesign of the member screens (starting with Create Shift Report) is drafted and
-waiting for approval.
+More). `FORCE_MOBILE_VIEW=false` brings back the normal wide layout.
+
+Member screens follow the mobile design draft: the Shift report is one screen (see
+Shift report), Schedule opens on "My shifts only" for members (admins see everyone),
+Swaps is an inbox, and the dashboard shows Today, then My next shifts, then the egg
+numbers (your family's total first). The Welcome card was removed; the user menu
+is in the top bar.
 
 ## Interface language
 

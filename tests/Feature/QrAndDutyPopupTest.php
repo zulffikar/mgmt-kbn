@@ -6,6 +6,7 @@ use App\Enums\ScheduleStatus;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Login;
 use App\Filament\Pages\QrCode;
+use App\Http\Controllers\QrCodeController;
 use App\Models\ScheduleMonth;
 use App\Models\Shift;
 use App\Models\User;
@@ -117,10 +118,22 @@ class QrAndDutyPopupTest extends TestCase
         $this->get(route('qr.download'))->assertForbidden();
     }
 
+    public function test_the_qr_code_points_at_the_configured_domain_not_at_the_page_it_was_opened_from(): void
+    {
+        $this->actingAs($this->user('Zul'));
+
+        $this->assertSame('https://kk.kebunkomunal.com', QrCodeController::target());
+        $this->get(QrCode::getUrl())->assertOk()->assertSee('https://kk.kebunkomunal.com');
+
+        config(['kebun.qr_url' => 'https://example.org']);
+        $this->assertSame('https://example.org', QrCodeController::target());
+        $this->assertNotSame(QrCodeController::svg('https://kk.kebunkomunal.com'), QrCodeController::svg());
+    }
+
     public function test_admins_get_a_qr_code_that_holds_just_the_app_address(): void
     {
         $this->actingAs($this->user('Zul'));
-        $this->get(QrCode::getUrl())->assertOk()->assertSee('/kandang')->assertSee('<svg', escape: false);
+        $this->get(QrCode::getUrl())->assertOk()->assertSee('https://kk.kebunkomunal.com')->assertSee('<svg', escape: false);
         $this->get(route('qr.poster'))->assertOk()->assertSee('Remember me');
 
         $svg = $this->get(route('qr.download'))->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->getContent();

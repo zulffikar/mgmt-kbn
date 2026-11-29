@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class TodayShifts extends TableWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 1;
 
     protected int|string|array $columnSpan = 'full';
 
