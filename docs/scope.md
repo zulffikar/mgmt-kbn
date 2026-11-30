@@ -26,6 +26,7 @@ shared among member families.
 - Database: MariaDB 10.11 in the existing podman container `mcci-db`
   (port 3306), with a new database `mgmt_kbn`.
 - Email: the existing podman container `mailhog` (SMTP 1025, web UI 8025).
+- The app and queue worker run in podman too: see `docs/local-podman.md`.
 - Production hosting: to be decided later.
 
 ## Users and roles

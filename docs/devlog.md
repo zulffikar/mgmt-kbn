@@ -2,6 +2,27 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-30 11:30 WIB — Local podman run, Gmail test, delivery summary
+
+- **Request:** run `git pull`, start the app with podman, test email through Gmail, and write notes for the recent work.
+- **What changed:** new `docs/local-podman.md` (the image, the two containers, everyday commands, and how to try real
+  email without storing a password); `docs/scope.md` points to it. No application code changed in this entry.
+- **What was done (no repo change):**
+  - `git pull origin main` was up to date each time (the repo is only pushed from this machine).
+  - Built `localhost/kbn-php83` (PHP 8.3 CLI plus `pdo_mysql`, `intl`, `zip`, `gd`, `bcmath`, `exif`, `pcntl`) and started
+    `kbn-web` (port 8010) and `kbn-queue` with `--restart unless-stopped`. From inside the container: 11 users, 122 shifts,
+    a test mail reached MailHog.
+  - Sent one test email through Gmail SMTP (port 587) with the settings passed on the command line only. Gmail accepted it;
+    delivery to the inbox was not seen from here.
+- **Decisions:**
+  - The Containerfile is described in the doc instead of added to the repo: it is a local-machine convenience, and the
+    server uses the plain PHP stack from `docs/deploy.md`.
+  - The Gmail app password was never written to `.env` or the repo. It was shared in chat, so it should be revoked.
+- **Delivery state:** everything up to the member guide page is on `main` (`0f1be1f` mobile screens and QR, `7b3012d`
+  compact lists, `a89fd09` CC and guide page). Server release: add `MAIL_CC_ADDRESS` to `.env`, then run `deploy/deploy.sh`.
+- **Open items:** DNS and HTTPS for `kk.kebunkomunal.com` (the QR code and `/panduan` cannot be reached from a phone
+  until then); December is still a draft (publishing emails every member); members should set up their account at first login.
+
 ## 2026-11-30 10:40 WIB — Member guide as a web page
 
 - **Request:** make the user guide available as HTML, as an independent page or with a library.
