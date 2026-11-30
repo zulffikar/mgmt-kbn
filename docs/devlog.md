@@ -2,6 +2,30 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-30 09:10 WIB — Compact member lists
+
+- **Request:** make the pages members use compact, with no blank space (starting with Schedule);
+  preview first, then build. The preview was the artifact "Compact member screens".
+- **What changed:**
+  - `ShiftRow` (one compact line per shift) used by Schedule, Today, and My next shifts. Schedule has
+    Mine / Everyone tabs (`ListShifts::getTabs()`), replacing the "My shifts only" filter, and opens on the
+    month of the member's next shift (`ShiftsTable::defaultMonthId()`). Pagination and filter chips are
+    gone from Schedule; admin row actions moved into a menu.
+  - Eggs: three small stat tiles in one row, one line per distribution, adjustments list hidden while empty.
+  - Swaps: no labels, large Accept / Decline / Cancel buttons, status badge only outside the Pending view.
+  - `resources/views/filament/compact-rows.blade.php` (always loaded) puts row actions beside the row on
+    phones and shrinks the empty-state and stat tiles.
+- **Decisions:**
+  - Used Filament's own `Split` / `Stack` layout plus a small CSS file, not custom Blade tables, so saving,
+    filters, and permissions are unchanged.
+  - Kept the month, session, and member filters behind the funnel (admins use them).
+- **Verification:** `php artisan test` passed (108 tests, 1 new: Schedule opens on the next shift's month;
+  it fails with the old default). Checked in a 390px browser as a member and an admin: Schedule, Dashboard,
+  Eggs, Swaps. Test swaps and egg records were removed and December set back to draft.
+- **Not verified:** the Everyone tab as a member, and "Mark as done" from the new row menu in a browser
+  (covered by tests).
+- **Next:** the member user guide (plan approved to follow).
+
 ## 2026-11-30 07:30 WIB — Server update note, commit and push
 
 - **Question:** does the live server need a guide for the recent changes, or only a pull?

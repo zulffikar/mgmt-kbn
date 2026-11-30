@@ -57,7 +57,8 @@ class SwapAndReminderTest extends TestCase
         $notMine = $this->shift('2026-11-24', 'evening');
         $this->actingAs($hernu);
 
-        Livewire::test(ListShifts::class, ['tableFilters' => ['mine' => ['isActive' => false]]])
+        Livewire::test(ListShifts::class, ['tableFilters' => ['upcoming' => ['isActive' => false]]])
+            ->set('activeTab', 'everyone')
             ->assertTableActionVisible('swap', $mine)
             ->assertTableActionHidden('swap', $notMine)
             ->callTableAction('swap', $mine, ['recipient_id' => $ferandy->id]);

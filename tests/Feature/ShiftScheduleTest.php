@@ -101,6 +101,21 @@ class ShiftScheduleTest extends TestCase
         Livewire::test(ListShifts::class)->assertCanSeeTableRecords($others->take(3));
     }
 
+    public function test_the_schedule_opens_on_the_month_of_my_next_shift(): void
+    {
+        // Gomet has no shifts left in November, only one in a published December.
+        $gomet = $this->member('Gomet');
+        Shift::where('assigned_user_id', $gomet->id)->whereDate('date', '>=', '2026-11-22')
+            ->update(['assigned_user_id' => $this->member('Zul')->id]);
+        $december = ScheduleMonth::create(['month' => '2026-12-01', 'status' => ScheduleStatus::Published]);
+        $december->shifts()->create(['date' => '2026-12-03', 'session' => 'morning', 'starts_at' => '05:00', 'ends_at' => '08:00', 'assigned_user_id' => $gomet->id]);
+
+        $this->actingAs($gomet);
+        Livewire::test(ListShifts::class)
+            ->assertSet('tableFilters.schedule_month_id.value', $december->id)
+            ->assertCountTableRecords(1);
+    }
+
     public function test_a_shift_can_only_have_one_report(): void
     {
         $zul = $this->member('Zul');

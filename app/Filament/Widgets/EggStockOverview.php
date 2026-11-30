@@ -12,6 +12,8 @@ class EggStockOverview extends StatsOverviewWidget
 {
     protected static ?int $sort = 3;
 
+    protected int|array|null $columns = ['default' => 3];
+
     protected function getStats(): array
     {
         $month = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
@@ -22,14 +24,14 @@ class EggStockOverview extends StatsOverviewWidget
         $adjusted = (int) EggAdjustment::sum('quantity');
         $myTotal = EggDistribution::where('user_id', auth()->id())->sum('quantity');
 
-        // The family total comes first: it is the one number most members come for.
+        // Three small tiles in one row; the family total comes first, the one number most members come for.
         return [
-            Stat::make('Your family received', $myTotal)
-                ->description('All time'),
-            Stat::make('Eggs in stock', $stock)
-                ->description($adjusted === 0 ? 'Collected minus given out' : 'Includes '.($adjusted > 0 ? '+' : '').$adjusted.' from adjustments')
+            Stat::make('Your family', $myTotal)
+                ->description('all time'),
+            Stat::make('In stock', $stock)
+                ->description($adjusted === 0 ? 'eggs' : ($adjusted > 0 ? '+' : '').$adjusted.' adjusted')
                 ->color('warning'),
-            Stat::make('Collected today', $collectedToday)
+            Stat::make('Today', $collectedToday)
                 ->description($collectedThisMonth.' this month'),
         ];
     }

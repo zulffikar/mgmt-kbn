@@ -57,7 +57,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => config('kebun.force_mobile') ? view('filament.mobile-only') : '')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.compact-rows').(config('kebun.force_mobile') ? view('filament.mobile-only') : ''))
             ->databaseNotifications()
             ->plugins([
                 FilamentShieldPlugin::make(),

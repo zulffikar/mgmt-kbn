@@ -16,6 +16,12 @@ class EggAdjustmentsList extends TableWidget
 
     protected int|string|array $columnSpan = 'full';
 
+    /** Nothing to explain until the first adjustment. */
+    public static function canView(): bool
+    {
+        return EggAdjustment::query()->exists();
+    }
+
     public function table(Table $table): Table
     {
         return $table

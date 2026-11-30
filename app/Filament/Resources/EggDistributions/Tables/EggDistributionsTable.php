@@ -3,13 +3,19 @@
 namespace App\Filament\Resources\EggDistributions\Tables;
 
 use App\Filament\Exports\EggDistributionExporter;
+use App\Models\EggDistribution;
 use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Actions\ExportAction;
 use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
+use Filament\Tables\Columns\Layout\Split;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -20,22 +26,29 @@ class EggDistributionsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->stackedOnMobile()
             ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
             ->defaultSort('distributed_on', 'desc')
+            ->paginationPageOptions([25])
+            ->hiddenFilterIndicators()
             ->columns([
-                TextColumn::make('distributed_on')
-                    ->label('Date')
-                    ->date('D, j M Y')
-                    ->weight('bold'),
-                TextColumn::make('user.display_name')
-                    ->label('Family'),
-                TextColumn::make('quantity')
-                    ->label('Total eggs')
-                    ->suffix(' eggs'),
-                TextColumn::make('notes')
-                    ->limit(40)
-                    ->placeholder('—'),
+                Split::make([
+                    Stack::make([
+                        TextColumn::make('distributed_on')->date('j')->size(TextSize::Large)->weight(FontWeight::Medium)->alignCenter(),
+                        TextColumn::make('month')
+                            ->state(fn (EggDistribution $record) => $record->distributed_on->format('M'))
+                            ->size(TextSize::ExtraSmall)
+                            ->color('gray')
+                            ->alignCenter(),
+                    ])->grow(false)->extraAttributes(['style' => 'width: 2.5rem; flex: none;']),
+                    Stack::make([
+                        TextColumn::make('user.display_name')->weight(FontWeight::Medium)
+                            ->description(fn (EggDistribution $record) => $record->notes ?: null),
+                    ]),
+                    TextColumn::make('quantity')
+                        ->formatStateUsing(fn (int $state) => $state.' '.($state === 1 ? 'egg' : 'eggs'))
+                        ->weight(FontWeight::Medium)
+                        ->grow(false),
+                ]),
             ])
             ->headerActions([
                 ExportAction::make()
@@ -57,9 +70,10 @@ class EggDistributionsTable
                         ->when($data['from'], fn (Builder $q, $date) => $q->whereDate('distributed_on', '>=', $date))
                         ->when($data['until'], fn (Builder $q, $date) => $q->whereDate('distributed_on', '<=', $date))),
             ])
+            ->recordActionsPosition(RecordActionsPosition::AfterColumns)
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->iconButton(),
+                EditAction::make()->iconButton(),
             ]);
     }
 }

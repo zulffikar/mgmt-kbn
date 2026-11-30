@@ -253,10 +253,21 @@ desktop (one narrow centred column, bottom navigation, sidebar as a drawer behin
 More). `FORCE_MOBILE_VIEW=false` brings back the normal wide layout.
 
 Member screens follow the mobile design draft: the Shift report is one screen (see
-Shift report), Schedule opens on "My shifts only" for members (admins see everyone),
-Swaps is an inbox, and the dashboard shows Today, then My next shifts, then the egg
-numbers (your family's total first). The Welcome card was removed; the user menu
+Shift report), Swaps is an inbox, and the dashboard shows Today, then My next shifts, then
+the egg numbers (your family's total first). The Welcome card was removed; the user menu
 is in the top bar.
+
+Lists are compact: one line per record, with the action beside it instead of under it.
+- **Schedule:** day number and weekday, session with its time, a badge only when it matters
+  (Today, Tomorrow, In progress, Done, Covered, Missed; "Upcoming" is implied), and a Swap
+  button on the member's own rows. A **Mine / Everyone** switch replaces the "My shifts only"
+  filter; members open on Mine, admins on Everyone. The list opens on the month of the
+  member's next shift, so on the last day of a month it shows the next month. Admin actions
+  (Mark as done, Reassign) sit behind a menu on each row.
+- **Eggs:** the three numbers are small tiles in one row; each distribution is one line
+  (day, family and notes, eggs). The Stock adjustments list only appears once there is one.
+- **Swaps:** a request shows its text and large Accept / Decline (or Cancel) buttons; the
+  status badge is shown only when the list is not the default Pending view.
 
 ## Interface language
 

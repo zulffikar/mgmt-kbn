@@ -6,7 +6,9 @@ use App\Enums\SwapStatus;
 use App\Models\SwapRequest;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Size;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -17,29 +19,30 @@ class SwapRequestsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->stackedOnMobile()
             // Requests waiting for my answer come first, like an inbox.
+            ->paginationPageOptions([25])
+            ->hiddenFilterIndicators()
             ->defaultSort(fn ($query) => $query
                 ->orderByRaw('(recipient_id = ? and status = ?) desc', [auth()->id(), SwapStatus::Pending->value])
                 ->orderByDesc('id'))
             ->columns([
-                TextColumn::make('request')
-                    ->label('Request')
-                    ->state(fn (SwapRequest $record) => self::headline($record))
-                    ->weight('bold')
-                    ->wrap()
-                    ->description(fn (SwapRequest $record) => self::detail($record)),
-                TextColumn::make('requester.display_name')->label('From')->visible(fn () => auth()->user()?->isAdmin()),
-                TextColumn::make('recipient.display_name')->label('To')->visible(fn () => auth()->user()?->isAdmin()),
-                TextColumn::make('status')
-                    ->badge()
-                    ->color(fn (SwapStatus $state) => match ($state) {
-                        SwapStatus::Accepted => 'success',
-                        SwapStatus::Pending => 'warning',
-                        SwapStatus::Declined => 'danger',
-                        default => 'gray',
-                    }),
-                TextColumn::make('created_at')->label('Sent')->since(),
+                Stack::make([
+                    TextColumn::make('request')
+                        ->state(fn (SwapRequest $record) => self::headline($record))
+                        ->weight('bold')
+                        ->wrap()
+                        ->description(fn (SwapRequest $record) => self::detail($record)),
+                    // A request waiting for an answer is the default view, so only the other states get a badge.
+                    TextColumn::make('status')
+                        ->badge()
+                        ->visible(fn ($livewire) => data_get($livewire->tableFilters, 'status.value') !== SwapStatus::Pending->value)
+                        ->color(fn (SwapStatus $state) => match ($state) {
+                            SwapStatus::Accepted => 'success',
+                            SwapStatus::Pending => 'warning',
+                            SwapStatus::Declined => 'danger',
+                            default => 'gray',
+                        }),
+                ]),
             ])
             ->filters([
                 SelectFilter::make('status')->options(SwapStatus::class)->default(SwapStatus::Pending->value),
@@ -51,6 +54,9 @@ class SwapRequestsTable
                     ->label('Cancel request')
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('gray')
+                    ->button()
+                    ->outlined()
+                    ->size(Size::Small)
                     ->requiresConfirmation()
                     ->visible(fn (SwapRequest $r) => $r->status === SwapStatus::Pending && $r->requester_id === auth()->id())
                     ->action(fn (SwapRequest $r) => self::run(fn () => $r->cancel(), 'Request cancelled')),
@@ -93,6 +99,8 @@ class SwapRequestsTable
             ->label($label)
             ->icon($icon)
             ->color($color)
+            ->button()
+            ->size(Size::Small)
             ->requiresConfirmation()
             ->modalDescription(fn (SwapRequest $r) => $r->summary().($description ? ". {$description}" : ''))
             ->visible(fn (SwapRequest $r) => $r->status === SwapStatus::Pending && $r->recipient_id === auth()->id())

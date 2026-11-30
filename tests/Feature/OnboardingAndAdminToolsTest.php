@@ -229,6 +229,7 @@ class OnboardingAndAdminToolsTest extends TestCase
     {
         $this->actingAs($this->user('Awan'));
         Livewire::test(ListShifts::class, ['tableFilters' => ['upcoming' => ['isActive' => false]]])
+            ->set('activeTab', 'everyone')
             ->assertTableActionHidden('markDone', $this->shift('2026-11-22', 'morning'));
 
         $this->actingAs($this->user('Zul'));
