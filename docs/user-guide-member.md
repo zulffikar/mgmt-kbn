@@ -1,0 +1,219 @@
+# Panduan Anggota — Kebun Komunal
+
+Panduan singkat untuk anggota yang bertugas di kebun dan kandang ayam. Aplikasi dipakai dari
+HP. Nama tombol dan menu di aplikasi memakai bahasa Inggris, jadi di panduan ini ditulis
+dalam tanda kutip, misalnya "Submit report".
+
+Panduan ini juga bisa dibuka di HP lewat alamat `/panduan` (misalnya
+`https://kk.kebunkomunal.com/panduan`), tanpa perlu masuk.
+
+**Ringkasnya:** scan QR di kandang, masuk, lalu isi laporan setelah selesai bertugas.
+Kalau berhalangan, tukar jadwal dengan anggota lain lewat "Swap".
+
+## Isi
+
+1. [Masuk pertama kali](#1-masuk-pertama-kali)
+2. [Mengisi laporan tugas](#2-mengisi-laporan-tugas)
+3. [Melihat jadwal](#3-melihat-jadwal)
+4. [Tukar jadwal](#4-tukar-jadwal)
+5. [Telur](#5-telur)
+6. [Profil dan notifikasi email](#6-profil-dan-notifikasi-email)
+7. [Pertanyaan yang sering muncul](#7-pertanyaan-yang-sering-muncul)
+
+---
+
+## 1. Masuk pertama kali
+
+**Cara tercepat:** scan QR code yang ditempel di kandang. QR akan membuka aplikasi di
+`https://kk.kebunkomunal.com`. QR hanya berisi alamat aplikasi, bukan kata sandi, jadi tetap
+perlu masuk sekali.
+
+![Halaman masuk](images/user-guide/01-login.png)
+
+1. Isi **Email address** dan **Password** yang diberikan admin, lalu tekan **Sign in**.
+2. Biarkan **Remember me** tercentang. HP akan tetap masuk selama berbulan-bulan, jadi
+   scan QR berikutnya langsung membuka aplikasi.
+3. Kalau hari ini Anda punya tugas yang belum dilaporkan, muncul jendela kecil berisi
+   jadwal Anda dengan tombol untuk mengisi laporan.
+
+### Pengaturan akun (muncul sekali saat pertama masuk)
+
+![Jendela pengaturan akun](images/user-guide/02-onboarding.png)
+
+Isi:
+
+- **Your email address:** email asli Anda. Alamat berakhiran `@kebunkomunal.com` adalah
+  alamat sementara dan ditolak. Jadwal, pengingat, dan permintaan tukar jadwal dikirim ke
+  email ini.
+- **New password** dan **Confirm new password:** kata sandi baru milik Anda sendiri. Tidak
+  boleh sama dengan kata sandi lama.
+- **Send me emails:** nyalakan kalau mau menerima email. Bisa diubah kapan saja di halaman
+  Profil.
+
+Tekan **Save**. Aplikasi mengirim satu email percobaan ke alamat Anda. Kalau ingin mengisinya
+nanti, tekan **Later**; jendela ini muncul lagi saat Anda masuk berikutnya.
+
+### Menaruh aplikasi di layar utama HP
+
+- **Android (Chrome):** menu titik tiga, lalu **Add to Home screen**.
+- **iPhone (Safari):** tombol Bagikan, lalu **Add to Home Screen**.
+
+---
+
+## 2. Mengisi laporan tugas
+
+Setiap sesi (Pagi 05.00–08.00 dan Sore 16.00–18.00) mengerjakan dua tugas: **Menyiram
+Tanaman** dan **Memberi Makan dan Minum Ayam**. Setelah selesai, isi laporan.
+
+Buka dari **Dashboard** (tombol **Fill report** pada sesi Anda), dari jendela tugas saat
+scan QR, atau dari menu **Reports** di bawah. Dashboard menampilkan sesi hari ini
+("Today"), lalu jadwal Anda berikutnya ("My next shifts").
+
+![Dashboard](images/user-guide/03-dashboard.png)
+
+![Formulir laporan](images/user-guide/04-report.png)
+
+1. **Cek kartu kuning di atas.** Isinya sesi, tanggal, jam, dan "yours" kalau itu jadwal
+   Anda. Formulir otomatis memilih sesi terakhir Anda yang belum dilaporkan.
+2. **Centang kedua tugas** dengan menyentuh barisnya.
+3. **Hitung telur.** Tekan **+** atau **−**, atau sentuh angkanya lalu ketik jumlah
+   (misalnya 14).
+4. **Catatan (boleh dikosongkan).** Tekan tombol cepat **Sick** (ayam sakit), **Died** (ayam
+   mati), **Repair** (perlu perbaikan), atau **Low feed** (pakan hampir habis). Kalimatnya
+   masuk ke kolom catatan, lalu tambahkan keterangan sendiri, misalnya "ayam nomor 3 lemas".
+5. Tekan **Submit report**. Tombol ini selalu terlihat di atas menu bawah.
+
+### Kalau laporan itu untuk sesi lain
+
+- **"Different shift?"**: buka bagian ini untuk memilih sesi yang lain.
+- **"Someone else did this shift?"**: buka bagian ini kalau yang bertugas ternyata orang
+  lain, lalu pilih namanya di **Done by**. Di jadwal, sesi itu tercatat "covered by" nama
+  tersebut. Siapa pun boleh mengisi laporan untuk sesi mana pun, misalnya saat saling
+  menggantikan tanpa sempat memberi tahu.
+
+Satu sesi hanya punya satu laporan. Kalau salah isi, buka laporannya lewat **Reports** dan
+perbaiki.
+
+Admin juga bisa menandai sesi selesai ("Mark as done") kalau admin yang mengerjakannya.
+
+---
+
+## 3. Melihat jadwal
+
+Buka **Schedule** di menu bawah.
+
+![Jadwal saya](images/user-guide/05-schedule.png)
+
+- **Mine** menampilkan jadwal Anda saja; **Everyone** menampilkan jadwal semua anggota.
+- Setiap baris adalah satu sesi: tanggal, ikon matahari (Morning) atau bulan (Evening), jam,
+  dan keterangan. Lencana kecil hanya muncul bila perlu: **Today**, **Tomorrow**,
+  **In progress**, **Done**, **Covered** (dikerjakan orang lain), atau **Missed** (belum ada
+  laporan sampai sesi berakhir).
+- Daftar langsung terbuka di bulan jadwal Anda berikutnya. Untuk bulan lain, atau
+  menyaring berdasarkan anggota dan sesi, sentuh ikon corong.
+- Tombol **Swap** di baris Anda dipakai untuk [tukar jadwal](#4-tukar-jadwal).
+
+Jadwal dibuat setiap bulan secara bergantian dan adil, supaya semua orang mendapat pagi dan
+sore. Jadwal bulan baru dikirim ke email Anda saat admin menerbitkannya. Pengingat dikirim
+**malam sebelumnya pukul 19.00** untuk sesi Pagi, dan **pukul 09.00 hari itu** untuk sesi Sore.
+
+---
+
+## 4. Tukar jadwal
+
+Tidak bisa bertugas? Minta anggota lain mengambil sesi Anda. Tidak perlu persetujuan admin;
+cukup anggota yang diminta menerima.
+
+### Meminta tukar
+
+![Jendela tukar jadwal](images/user-guide/06-swap-modal.png)
+
+1. Di **Schedule**, tekan **Swap** pada sesi Anda. (Atau buka **Swaps**, tekan
+   **Request a swap**, lalu pilih sesinya di **Your shift**.)
+2. **Ask:** pilih anggota yang diminta.
+3. **Their shift you take in return** (boleh kosong): pilih sesi anggota itu yang akan Anda
+   ambil sebagai gantinya. Kalau dikosongkan, dia hanya mengambil sesi Anda.
+4. **Message** (boleh kosong): tulis alasan singkat.
+5. Tekan **Send request**. Anggota itu mendapat email dan notifikasi di aplikasi. Jadwal
+   **belum berubah** sampai dia menerima.
+
+Hanya sesi yang belum mulai yang bisa ditukar. Permintaan yang tidak dijawab sampai sesi
+dimulai kedaluwarsa sendiri. Anda bisa membatalkannya dengan **Cancel request**.
+
+### Menjawab permintaan
+
+![Daftar tukar jadwal](images/user-guide/07-swaps.png)
+
+Menu **Swaps** menampilkan permintaan yang menunggu jawaban Anda paling atas, misalnya
+"Pak Hernu asks you to take …".
+
+- **Accept:** jadwal langsung berubah dan kedua pihak diberi tahu.
+- **Decline:** jadwal tetap, dan peminta diberi tahu.
+
+---
+
+## 5. Telur
+
+Buka **Eggs** (lewat **More** di menu bawah).
+
+![Halaman telur](images/user-guide/08-eggs.png)
+
+- **Your family:** jumlah telur yang diterima keluarga Anda sampai sekarang.
+- **In stock:** telur yang tersedia untuk dibagikan.
+- **Today:** telur yang dikumpulkan hari ini (di bawahnya: jumlah bulan ini).
+- Di bawahnya daftar pembagian telur: tanggal, keluarga, catatan, dan jumlah. Anda bisa
+  melihat semua pembagian. Untuk keluarga sendiri, sentuh ikon corong lalu **My family
+  only**.
+- Daftar **Stock adjustments** muncul bila admin pernah mengoreksi stok, misalnya karena
+  telur pecah atau ada telur yang terlewat dicatat.
+
+Admin mencatat pembagian telur untuk setiap keluarga. Saat telur dicatat untuk keluarga
+Anda, Anda mendapat email dan notifikasi.
+
+---
+
+## 6. Profil dan notifikasi email
+
+Sentuh lingkaran dengan inisial Anda di kanan atas, lalu **Profile**.
+
+![Halaman profil](images/user-guide/09-profile.png)
+
+- Ubah **Name**, **Email address**, dan **New password**. Mengubah email atau kata sandi
+  meminta kata sandi Anda saat ini.
+- **Send me emails:** matikan kalau tidak mau menerima email. Notifikasi tetap muncul di
+  ikon lonceng di aplikasi.
+
+**Lonceng** di kanan atas menampilkan semua pemberitahuan: jadwal baru, pengingat, permintaan
+tukar jadwal dan jawabannya, serta telur yang dicatat untuk keluarga Anda.
+
+**Lupa kata sandi?** Di halaman masuk tekan **Forgot password?**, isi email Anda, lalu ikuti
+tautan di email. Kalau email belum diganti ke alamat asli, minta admin mengatur ulang.
+
+---
+
+## 7. Pertanyaan yang sering muncul
+
+**Saya lupa mengisi laporan kemarin.**
+Isi sekarang: buka **Reports**, lalu pilih sesinya di **Different shift?**. Laporan boleh
+diisi kapan saja setelah sesi dimulai.
+
+**Saya menggantikan teman tanpa sempat tukar jadwal.**
+Isi laporan seperti biasa, lalu di **Someone else did this shift?** pilih nama Anda di
+**Done by**. Sesinya tercatat "covered by" Anda.
+
+**Email tidak masuk.**
+Cek folder spam. Pastikan **Send me emails** menyala di Profil dan email Anda sudah alamat
+asli (bukan `@kebunkomunal.com`). Notifikasi di ikon lonceng tetap ada.
+
+**Tombol Swap tidak ada di sesi saya.**
+Sesi itu sudah mulai, sudah dilaporkan, atau bulannya belum diterbitkan.
+
+**Tukar jadwal ditolak atau tidak dijawab.**
+Tanyakan langsung ke anggota itu, atau minta anggota lain. Kalau mendesak, hubungi admin; admin
+bisa mengganti petugas sesi.
+
+**Salah mengisi jumlah telur.**
+Buka laporannya di **Reports**, ubah jumlahnya, lalu simpan.
+
+**Saya perlu bantuan lain.**
+Hubungi admin kebun.

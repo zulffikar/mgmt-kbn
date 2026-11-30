@@ -2,6 +2,44 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-11-30 10:40 WIB — Member guide as a web page
+
+- **Request:** make the user guide available as HTML, as an independent page or with a library.
+- **What changed:** public route `/panduan` (`UserGuideController`, view `guide.blade.php`) renders
+  `docs/user-guide-member.md` with Laravel's built-in CommonMark (`Str::markdown`, no new package); screenshots are
+  served from `/panduan/gambar/{file}` (PNG file names only). Linked from the login page (render hook) and the user
+  menu ("User guide"). Tests: `UserGuideTest` (4). `docs/scope.md` and the guide itself mention the address.
+- **Decisions:**
+  - Rendered from the Markdown at request time instead of a copied HTML file, so one source cannot drift.
+  - Public (no login): the guide has no secrets, and a member who forgot the password still needs it.
+  - Raw HTML in the Markdown is stripped; the heading ids are set so the contents links work.
+- **Verification:** `php artisan test` passed; in a 390px browser the page shows the text and all 9 screenshots,
+  with no sideways scroll. The login link and user-menu item are covered by a test / not opened in a browser.
+- **Not verified:** the user-menu item in a browser.
+
+## 2026-11-30 10:00 WIB — CC on every email, member user guide in Indonesian
+
+- **Request:** CC all emails to the developer's address for checking and testing; write the member
+  user guide in Bahasa Indonesia.
+- **What changed:**
+  - `MAIL_CC_ADDRESS` (`config/kebun.php` `mail_cc`): a `MessageSending` listener in `AppServiceProvider`
+    adds it as CC on every outgoing email (notifications, password reset, tests), unless that address
+    is already a recipient. `.env.example` has it empty; `docs/deploy.md` template and the local `.env`
+    use `izulffikar@gmail.com`.
+  - `docs/user-guide-member.md` (Bahasa Indonesia) with nine 390px screenshots in `docs/images/user-guide/`.
+  - The Stock adjustments list now uses the same compact row as the other lists.
+  - Tests: `MailCopyTest` (2).
+- **Decisions:**
+  - CC (visible), as asked, so members can see the developer address; BCC would hide it.
+  - One listener instead of editing each notification, so password-reset and future mails are covered too.
+  - The guide is Indonesian because the members read Indonesian; the repo rule (docs in English) was
+    set aside for this file at the user's request. Screenshot labels stay English like the app.
+- **Verification:** `php artisan test` passed (110 tests). Sent a real `EmailCheck` through the queue worker
+  to MailHog: `To: awan@kebunkomunal.com`, `Cc: izulffikar@gmail.com`. Screenshots were taken as Awan with
+  temporary demo data (December briefly published, a swap, egg records), all removed afterwards.
+- **Not verified:** delivery of the CC to Gmail (only MailHog); the guide has not been read by a member.
+- **Next:** commit and push; on the server add `MAIL_CC_ADDRESS` to `.env` and run the release command.
+
 ## 2026-11-30 09:10 WIB — Compact member lists
 
 - **Request:** make the pages members use compact, with no blank space (starting with Schedule);

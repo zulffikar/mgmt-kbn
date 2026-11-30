@@ -181,6 +181,7 @@ MEMBER_TITLE=Pak
 FORCE_MOBILE_VIEW=true
 PLACEHOLDER_EMAIL_DOMAIN=kebunkomunal.com
 QR_URL=https://kk.kebunkomunal.com
+MAIL_CC_ADDRESS=izulffikar@gmail.com
 
 SESSION_DRIVER=database
 SESSION_LIFETIME=10080

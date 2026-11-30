@@ -15,6 +15,12 @@ return [
     'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'kebunkomunal.com'),
 
     /*
+    | Every email the app sends is copied (CC) to this address, for the developer to check and test
+    | delivery. Empty means no copy. Members see this address in the CC line.
+    */
+    'mail_cc' => env('MAIL_CC_ADDRESS'),
+
+    /*
     | The address inside the printed QR code. It is fixed on purpose (not taken from the page
     | the admin happens to open), so the code is the same whether it is printed locally or live.
     */

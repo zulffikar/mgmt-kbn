@@ -161,6 +161,8 @@ the eggs and a note, so the shift stops showing as pending or missed.
   reminded again for its new member.
 - In-app Filament notifications mirror the emails. A member who turns
   **Send me emails** off (first-login pop-up or Profile) gets the bell only.
+- **Developer copy:** every email the app sends is also CC'd to `MAIL_CC_ADDRESS` (unset = no
+  copy), so the developer can check delivery. Members see that address in the CC line.
 - Eggs recorded for a family notify that family (email + bell). A test email is
   sent when a member sets up their account, to confirm the address works.
 
@@ -222,6 +224,13 @@ Admins also have a read-only **Activity log** (who changed what, when).
 - **Profile** (user menu, top right): change own name, email, and password.
   Changing the email or password asks for the current password. Roles cannot be
   changed here; admins manage them under Members.
+
+### User guide (public web page)
+
+- `docs/user-guide-member.md` (Bahasa Indonesia, written for members) is also served as a web page at
+  `/panduan` (`<domain>/panduan`), with no login so members can open it from a link. It is linked from the
+  login page and from the user menu (**User guide**). The page is rendered from the Markdown file, so the file
+  in git stays the only source; the screenshots in `docs/images/user-guide/` are served from `/panduan/gambar/`.
 
 ### Backups (admin only)
 

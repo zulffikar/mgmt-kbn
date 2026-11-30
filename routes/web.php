@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\UserGuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
@@ -12,3 +13,7 @@ Route::prefix('qr')->group(function () {
     Route::get('/poster', [QrCodeController::class, 'poster'])->name('qr.poster');
     Route::get('/download', [QrCodeController::class, 'download'])->name('qr.download');
 });
+
+// Member user guide (Bahasa Indonesia), public. Rendered from docs/user-guide-member.md.
+Route::get('/panduan', [UserGuideController::class, 'show'])->name('guide');
+Route::get('/panduan/gambar/{file}', [UserGuideController::class, 'image'])->name('guide.image');

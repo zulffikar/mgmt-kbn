@@ -3,6 +3,10 @@
 namespace App\Filament\Widgets;
 
 use App\Models\EggAdjustment;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
+use Filament\Tables\Columns\Layout\Split;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -26,19 +30,28 @@ class EggAdjustmentsList extends TableWidget
     {
         return $table
             ->heading('Stock adjustments')
-            ->stackedOnMobile()
             ->query(fn (): Builder => EggAdjustment::query()->with('createdBy')->latest('adjusted_on')->latest('id')->limit(10))
             ->paginated(false)
             ->emptyStateHeading('No adjustments yet')
             ->columns([
-                TextColumn::make('adjusted_on')->label('Date')->date('D, j M Y')->weight('bold'),
-                TextColumn::make('quantity')
-                    ->label('Eggs')
-                    ->formatStateUsing(fn (int $state) => ($state > 0 ? '+' : '').$state)
-                    ->color(fn (int $state) => $state > 0 ? 'success' : 'danger')
-                    ->badge(),
-                TextColumn::make('reason')->wrap(),
-                TextColumn::make('createdBy.display_name')->label('By'),
+                Split::make([
+                    Stack::make([
+                        TextColumn::make('adjusted_on')->date('j')->size(TextSize::Large)->weight(FontWeight::Medium)->alignCenter(),
+                        TextColumn::make('month')
+                            ->state(fn (EggAdjustment $record) => $record->adjusted_on->format('M'))
+                            ->size(TextSize::ExtraSmall)
+                            ->color('gray')
+                            ->alignCenter(),
+                    ])->grow(false)->extraAttributes(['style' => 'width: 2.5rem; flex: none;']),
+                    TextColumn::make('reason')
+                        ->wrap()
+                        ->description(fn (EggAdjustment $record) => 'by '.$record->createdBy?->display_name),
+                    TextColumn::make('quantity')
+                        ->formatStateUsing(fn (int $state) => ($state > 0 ? '+' : '').$state)
+                        ->color(fn (int $state) => $state > 0 ? 'success' : 'danger')
+                        ->badge()
+                        ->grow(false),
+                ]),
             ]);
     }
 }
