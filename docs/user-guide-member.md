@@ -51,7 +51,8 @@ Isi:
   Profil.
 
 Tekan **Save**. Aplikasi mengirim satu email percobaan ke alamat Anda. Kalau ingin mengisinya
-nanti, tekan **Later**; jendela ini muncul lagi saat Anda masuk berikutnya.
+nanti, tekan **Later**. Selama akun belum diatur, kotak kuning **Set up your account** tetap ada di
+bagian atas Dashboard; tekan **Set up** untuk membuka jendela yang sama.
 
 ### Menaruh aplikasi di layar utama HP
 

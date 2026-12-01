@@ -2,6 +2,19 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-01 13:00 WIB — Dashboard banner to finish the account set-up
+
+- **Question:** does the set-up reminder appear only at login? Members with "Remember me" stay signed in.
+- **Finding:** it opens from `Dashboard::mount()`, once per session (`onboarding_shown`), never on other pages, and
+  "Later" hides it for the rest of that session. Sessions last 7 days, so a remembered phone could go days without it.
+- **What changed:** `AccountSetupBanner` widget at the top of the dashboard, shown while the member is not set up
+  (`onboarded_at` empty) or still has a placeholder email. Its **Set up** button dispatches `open-account-setup`, which
+  `Dashboard` turns into the same form. Pop-up text, `docs/scope.md`, and the guide updated.
+- **Decisions:** a persistent banner instead of re-showing the pop-up more often, so it never blocks a member who
+  only came to fill a report. Dashboard only, as asked.
+- **Verification:** `php artisan test` passed; new tests for banner visibility, staying after "Later", the button
+  opening the form, and disappearing after saving. In a 390px browser as a member: pop-up, "Later", banner, button opens the form.
+
 ## 2026-12-01 12:00 WIB — Placeholder emails stay silent, Remind button, who received eggs
 
 - **Request:** (1) never send email to members who still have a `@kebunkomunal.com` placeholder address, to avoid

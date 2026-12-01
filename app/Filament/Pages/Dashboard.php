@@ -9,6 +9,7 @@ use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
+use Livewire\Attributes\On;
 
 /**
  * The dashboard, with a pop-up that tells a member about their shifts today.
@@ -48,6 +49,13 @@ class Dashboard extends BaseDashboard
             ->whereDoesntHave('report')
             ->chronological()
             ->get();
+    }
+
+    /** The banner's "Set up" button opens the same set-up form. */
+    #[On('open-account-setup')]
+    public function openAccountSetup(): void
+    {
+        $this->mountAction('onboarding');
     }
 
     public function onboardingAction(): Action

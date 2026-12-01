@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * The pop-up every member sees on their first visit: a real email address, their own password,
- * and whether to receive emails. "Later" closes it for this login; it comes back next time.
+ * and whether to receive emails. "Later" closes it for now; a banner on the dashboard stays until the account is set up.
  */
 class OnboardingAction
 {

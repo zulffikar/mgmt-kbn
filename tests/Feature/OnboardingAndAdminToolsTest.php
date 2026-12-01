@@ -8,6 +8,7 @@ use App\Filament\Pages\EditProfile;
 use App\Filament\Resources\EggDistributions\Pages\CreateEggDistribution;
 use App\Filament\Resources\EggDistributions\Pages\ListEggDistributions;
 use App\Filament\Resources\Shifts\Pages\ListShifts;
+use App\Filament\Widgets\AccountSetupBanner;
 use App\Models\EggAdjustment;
 use App\Models\EggDistribution;
 use App\Models\ScheduleMonth;
@@ -77,10 +78,39 @@ class OnboardingAndAdminToolsTest extends TestCase
     public function test_it_does_not_appear_for_someone_who_already_set_up_their_account(): void
     {
         $awan = $this->user('Awan');
-        $awan->update(['onboarded_at' => now()]);
+        $awan->update(['onboarded_at' => now(), 'email' => 'awan@real.example']);
 
         $this->actingAs($awan);
         Livewire::test(Dashboard::class)->assertActionNotMounted('onboarding')->assertDontSee('Set up your account');
+        Livewire::test(AccountSetupBanner::class)->assertDontSee('Set up your account');
+    }
+
+    public function test_the_dashboard_banner_stays_after_later_until_the_account_is_set_up(): void
+    {
+        $awan = $this->user('Awan');
+        $this->actingAs($awan);
+        session(['onboarding_shown' => true]); // the pop-up was already shown and dismissed with \"Later\"
+
+        // A remembered login never sees the pop-up again, so the banner carries the reminder.
+        $this->assertTrue(AccountSetupBanner::canView());
+        Livewire::test(AccountSetupBanner::class)->assertSee('You are not receiving emails yet');
+        Livewire::test(Dashboard::class)->assertActionNotMounted('onboarding')->assertSeeLivewire(AccountSetupBanner::class);
+
+        // The button on the banner opens the same set-up form.
+        Livewire::test(Dashboard::class)->dispatch('open-account-setup')->assertActionMounted('onboarding');
+
+        $this->openOnboardingForm()->callAction('onboarding', $this->details())->assertHasNoActionErrors();
+        $this->assertFalse(AccountSetupBanner::canView());
+    }
+
+    public function test_the_banner_also_shows_for_a_set_up_member_who_still_has_a_placeholder_email(): void
+    {
+        $awan = $this->user('Awan');
+        $awan->update(['onboarded_at' => now()]); // set up earlier, but the address is still @kebunkomunal.com
+        $this->actingAs($awan);
+
+        $this->assertTrue(AccountSetupBanner::canView());
+        Livewire::test(AccountSetupBanner::class)->assertSee('You are not receiving emails yet');
     }
 
     public function test_saving_it_changes_email_and_password_records_the_choice_and_sends_a_check_email(): void

@@ -235,7 +235,12 @@ Admins also have a read-only **Activity log** (who changed what, when).
 - **First-login pop-up:** every member who has not set up their account is asked,
   once per login session, for a real email (a `@kebunkomunal.com` placeholder, an
   address already in use, or an unchanged password is refused), a new password,
-  and whether to receive emails. "Later" dismisses it until the next login.
+  and whether to receive emails. It opens when the dashboard is opened, once per
+  session, so a phone that stays signed in ("Remember me") may not see it for days.
+  "Later" dismisses it for now.
+- **Set-up banner:** until the account is set up (the pop-up was never saved, or the
+  address is still a placeholder), a banner at the top of the dashboard says so and its
+  **Set up** button opens the same form. It disappears once the form is saved.
 - **Profile** (user menu, top right): change own name, email, and password.
   Changing the email or password asks for the current password. Roles cannot be
   changed here; admins manage them under Members.
