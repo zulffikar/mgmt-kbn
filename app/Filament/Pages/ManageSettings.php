@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\ShiftSession;
+use App\Models\FeedPurchase;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
@@ -42,7 +43,10 @@ class ManageSettings extends Page implements HasSchemas
 
     public function mount(): void
     {
-        $data = ['generate_day' => (int) Setting::get('schedule.generate_day', 25)];
+        $data = [
+            'generate_day' => (int) Setting::get('schedule.generate_day', 25),
+            'feed_warn_days' => FeedPurchase::warnDays(),
+        ];
 
         foreach (ShiftSession::cases() as $session) {
             [$start, $end] = $session->defaultTimes();
@@ -78,6 +82,13 @@ class ManageSettings extends Page implements HasSchemas
                             ->helperText('Day of the month (1–28). New times apply to newly generated schedules; existing shifts keep theirs.')
                             ->numeric()->integer()->minValue(1)->maxValue(28)->required(),
                     ]),
+                Section::make('Chicken feed')
+                    ->schema([
+                        TextInput::make('feed_warn_days')
+                            ->label('Warn the admins when the feed runs out within (days)')
+                            ->helperText('They get a notification once per lot, and a banner on the dashboard.')
+                            ->numeric()->integer()->minValue(1)->maxValue(60)->required(),
+                    ]),
             ])
             ->statePath('data');
     }
@@ -94,6 +105,7 @@ class ManageSettings extends Page implements HasSchemas
             Setting::put("reminder.{$session->value}", $data["{$session->value}_reminder"]);
         }
         Setting::put('schedule.generate_day', (int) $data['generate_day']);
+        Setting::put('feed.warn_days', (int) $data['feed_warn_days']);
 
         Notification::make()->title('Settings saved')->success()->send();
     }

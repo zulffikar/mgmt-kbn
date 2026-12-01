@@ -2,6 +2,59 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-04 10:00 WIB — "What's new" for admins
+
+- **Request:** show the admins a list of updates at login or in the notifications, so they notice changes.
+  Approved: banner only (no pop-up), first content is the December updates, one bell notification per release.
+- **What changed:**
+  - Migration `2026_12_04_090000`: `users.changelog_seen_until`.
+  - `App\Services\Changelog` reads `resources/changelog.md` (6 entries: the December updates so far).
+  - `User::unreadUpdates()` / `markUpdatesRead()`; `setAdmin(true)` marks the history read for a brand-new admin.
+  - `WhatsNew` page (Admin group), `WhatsNewBanner` on the Dashboard, `UpdatesAnnounced` notification (bell only),
+    `updates:announce` (daily 07:30, and in `deploy/deploy.sh`), idempotent through the setting
+    `changelog.announced_until`.
+  - Docs: `scope.md`, `data-model.md`, `deploy.md` release note, and a new rule in `AGENTS.md` (each release adds a
+    changelog entry).
+- **Decisions:**
+  - A text file in the repo instead of a database table: it is edited with the code, so a release and its note
+    ship together, and nothing has to be seeded on live.
+  - The page keeps the "New" chips for the visit that marks them read, then shows them as normal entries.
+  - Members see nothing of this.
+- **Verification:** `php artisan test` passed (158; 11 new in `WhatsNewTest`). The tests found a real bug: the read
+  marker was made in UTC and stored as Jakarta time, 7 hours too early, so the newest entry stayed unread. Fixed by
+  creating it in the app timezone; reverting the fix fails a test. In a 390px browser as an admin: banner on the
+  Dashboard, the page with "New" chips, banner gone after opening the page.
+- **Not verified:** the bell notification in the browser (covered by tests); nothing was run on live.
+  Locally the admin's read marker was reset so the banner shows again.
+
+## 2026-12-03 10:00 WIB — Chicken feed module
+
+- **Request:** record chicken feed purchases to measure how long they last. Proposal approved with changes: no
+  feed type or supplier; price optional; cost per day and per egg only for admins; members only see how long it lasts.
+- **What changed:**
+  - Migration `2026_12_03_090000`: `feed_purchases`. `FeedPurchase` model: status, days used (first and last day
+    both counted), `start()`/`finish()` with date checks and one lot in use at a time, `summary()`, `forecast()`
+    (from kg per day of finished lots), `notifyIfLow()`, `eggsCollected()`.
+  - Feed resource (list, record purchase, edit/delete), `StartFeedAction`, `FinishFeedAction`, `FeedOverview` tiles,
+    `FeedPurchaseExporter` (admin Excel), `FeedLowBanner` on the admin dashboard, `FeedRunningLow` notification
+    (Indonesian), daily `feed:check` at 07:00, and a Settings field for the warning days (`feed.warn_days`).
+  - `FeedPurchasePolicy`: everyone can view the list, only admins change anything.
+  - Docs: `scope.md` (3b), `data-model.md`, the Indonesian guide, `deploy.md` release note.
+- **Decisions:**
+  - Amounts, prices, and notes are not rendered for members at all (checked by tests that look at the page text),
+    rather than hidden with CSS.
+  - The estimate uses kilograms per day, not the average number of days, so a bigger lot is expected to last longer.
+  - A plain policy instead of Shield permissions, so nothing has to be synced on live.
+  - No history is loaded; no invented numbers. The first lot gives no estimate until one has finished.
+- **Verification:** `php artisan test` passed (147 tests; 11 new in `FeedPurchaseTest`). Mutation checks: showing
+  amounts to members, a notification that repeats, an off-by-one in the days, and an estimate that ignores kilograms
+  each fail a test. In a 390px browser as a member (no kg or Rp on the page) and as an admin (tiles, buttons,
+  dashboard banner). A mistake of mine (a password stored without hashing through a bulk update) caused a login 500
+  during testing and was corrected; it was only in the local database.
+- **Not verified:** the record-purchase form, Start using, and Mark finished in a browser (tests only); the Excel
+  export file; nothing was run on live. Local demo feed data was removed.
+- **Next:** commit and push; on live run the release command, then record the first purchase.
+
 ## 2026-12-02 09:00 WIB — Egg batches, with every member listed
 
 - **Request:** on the Eggs page add batches that list the member names (Pak Muflih included), so members

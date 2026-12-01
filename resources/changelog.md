@@ -1,0 +1,41 @@
+# Pembaruan aplikasi
+
+Daftar ini dibaca admin di menu Admin → What's new. Satu entri per pembaruan yang terlihat oleh
+pengguna, ditulis dengan bahasa sehari-hari. Format entri:
+
+    ## 2026-12-03 10:00 Judul pembaruan
+    Link: Buka Feed | /admin/feed-purchases
+    - Satu poin.
+
+Tanggal dan jam (WIB) menentukan apa yang masih baru bagi admin. Baris Link boleh dihilangkan.
+
+## 2026-12-04 09:00 Daftar pembaruan untuk admin
+Link: Buka What's new | /admin/whats-new
+- Admin mendapat banner di Dashboard dan satu notifikasi lonceng setiap ada pembaruan aplikasi.
+- Isi pembaruan dibaca di menu Admin → What's new. Setelah dibuka, banner hilang.
+
+## 2026-12-03 12:00 Catatan pakan ayam
+Link: Buka Feed | /admin/feed-purchases
+- Admin mencatat pembelian pakan (tanggal, kg, harga, catatan), lalu menandai kapan mulai dipakai dan kapan habis.
+- Aplikasi menghitung berapa hari pakan bertahan dan memperkirakan kapan pakan berikutnya habis.
+- Semua anggota melihat berapa lama pakan bertahan. Jumlah kg, harga, biaya per hari, dan biaya per butir telur hanya terlihat oleh admin.
+- Admin mendapat peringatan (banner dan notifikasi) saat pakan diperkirakan habis dalam 5 hari. Batasnya bisa diatur di Settings.
+
+## 2026-12-02 09:00 Batch telur
+Link: Buka Eggs | /admin/egg-distributions
+- Pembagian telur sekarang dicatat per batch (Batch 8, Batch 9, dan seterusnya).
+- Halaman Eggs menampilkan semua anggota, termasuk Pak Muflih, dengan tanda siapa yang sudah menerima telur di batch itu.
+- Admin memulai batch baru dengan tombol Start new batch. Batch lama hanya menampilkan tanggal.
+
+## 2026-12-01 21:30 Email dan notifikasi berbahasa Indonesia
+- Semua email dan notifikasi ke anggota memakai Bahasa Indonesia yang akrab.
+- Email pengingat tugas mengajak membaca Bismillah sebelum memberi pakan dan Alhamdulillah setelah selesai.
+- Tombol dan menu di layar aplikasi masih berbahasa Inggris.
+
+## 2026-12-01 13:00 Banner untuk melengkapi akun
+- Anggota yang belum mengisi email asli dan kata sandi sendiri melihat banner "Set up your account" di Dashboard. Banner ini tetap ada sampai akun diatur.
+
+## 2026-12-01 12:00 Tombol Remind dan email dummy
+Link: Buka Schedule | /admin/schedule
+- Siapa pun bisa mengingatkan petugas yang belum melapor lewat tombol lonceng di Schedule dan Dashboard. Satu sesi bisa diingatkan satu kali per jam.
+- Anggota yang emailnya masih @kebunkomunal.com tidak dikirimi email, hanya notifikasi lonceng.

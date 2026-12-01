@@ -180,6 +180,13 @@ Buka **Eggs** (lewat **More** di menu bawah).
 Admin mencatat pembagian telur untuk setiap keluarga. Saat telur dicatat untuk keluarga
 Anda, Anda mendapat email dan notifikasi.
 
+### Pakan ayam
+
+Buka **Feed** untuk melihat berapa lama setiap pembelian pakan habis. Di sana tertulis pakan yang
+sedang dipakai (hari ke berapa dan perkiraan sisa hari), rata-rata lama habis, dan daftar
+pembelian ("Lasted 16 days"). Jumlah kilogram dan harga hanya terlihat oleh admin. Yang mencatat
+pembelian dan menandai pakan mulai dipakai atau habis adalah admin.
+
 ---
 
 ## 6. Profil dan notifikasi email

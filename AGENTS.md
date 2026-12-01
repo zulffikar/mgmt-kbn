@@ -31,6 +31,12 @@ Keep entries short and factual. Do not rewrite or delete older entries;
 correct them with a new entry instead. When a decision changes the scope,
 update `docs/scope.md` in the same session and mention it in the log entry.
 
+## Updates for admins (required)
+
+Every release with a user-visible change adds an entry at the top of `resources/changelog.md` (format in the
+file header and in `docs/scope.md`, "What's new"). Write it in plain Indonesian for the admins. The entry is
+what they see in the banner, the What's new page, and the bell notification.
+
 ## Conventions
 
 - Timezone: `Asia/Jakarta`. Locale: `id`. Currency, if ever needed: IDR.

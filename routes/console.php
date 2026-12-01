@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\FeedPurchase;
 use App\Models\Setting;
 use App\Models\SwapRequest;
 use Illuminate\Support\Facades\Schedule;
@@ -16,4 +17,8 @@ Schedule::command('shifts:generate')
 
 // Shift reminders (times from settings) and swap requests whose shift has started.
 Schedule::command('shifts:remind')->everyFifteenMinutes();
+// Back-up for deploy.sh: tell the admins about app updates that were not announced yet.
+Schedule::command('updates:announce')->dailyAt('07:30');
+// Tell the admins when the feed in use is about to run out.
+Schedule::call(fn () => FeedPurchase::notifyIfLow())->name('feed:check')->dailyAt('07:00');
 Schedule::call(fn () => SwapRequest::expireStale())->name('swaps:expire')->everyFifteenMinutes();

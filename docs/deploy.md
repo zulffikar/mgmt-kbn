@@ -492,6 +492,23 @@ From Batch 9 on, an admin presses **Start new batch** on the Eggs page.
 Emails and bell notifications to members are now in Indonesian; no setting is needed. The release
 also adds `lang/id.json` (translations of the mail layout).
 
+### Release of 2026-12-03 (chicken feed)
+
+Run the release command. It runs one additive migration (`feed_purchases`). Nothing is needed in `.env`.
+The daily check that warns the admins when the feed runs low (`feed:check`, 07:00) is part of the Laravel
+scheduler, so the cron entry from step 10 must be running (see the "Emails or reminders are not sent"
+checklist). The Feed menu is open to every member; changes and amounts are admin-only, and the screen
+needs no role sync. There is no starting data to load: an admin records the first purchase and presses
+**Start using**.
+
+### Release of 2026-12-04 (What's new for admins)
+
+Run the release command. It runs one additive migration (`users.changelog_seen_until`). Nothing is needed in
+`.env`. `deploy/deploy.sh` now runs `php artisan updates:announce` after the caches are rebuilt, so every admin
+gets one bell notification for the entries in `resources/changelog.md` and sees the banner on the Dashboard;
+the same command also runs daily at 07:30 from the scheduler. Running it twice sends nothing new. Existing
+admins start with nothing read, so they see all entries once.
+
 ## 13. Troubleshooting and open items
 
 ### Emails or reminders are not sent

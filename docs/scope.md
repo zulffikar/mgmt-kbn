@@ -153,6 +153,28 @@ the eggs and a note, so the shift stops showing as pending or missed.
 - **Planned:** a chart of eggs collected against eggs given out per batch. The data is already
   there (batch dates, distribution totals per batch, and reports' eggs per day).
 
+### 3b. Chicken feed
+
+Purpose: measure how long a purchase of feed lasts, so the next purchase can be planned.
+
+- An **admin records a purchase** with four fields: date, amount (kg), total price (optional), and notes
+  (optional; brand or shop can be written here). Feed type and supplier are deliberately not fields.
+- An admin presses **Start using** (the day the first bag was opened) and **Mark finished** (the last day it
+  was used). Only one lot is in use at a time. A lot's length counts both its first and its last day.
+- **What each role sees.** Every member sees how long each lot lasted ("Lasted 16 days"), the lot in use
+  (day N), the average number of days, and the estimate of how many days are left. **Only admins** see
+  kilograms, kg per day, prices, cost per day, cost per egg, and notes, and only admins can record,
+  start, finish, edit, or export. Members never receive that data in the page (it is not rendered, not
+  hidden by CSS).
+- **Estimate.** From the finished lots: kilograms used per day (total kg / total days). The lot in use is
+  expected to last its kilograms / that rate, counted from its first day. No estimate until one lot has finished.
+- **Cost per egg** = price of finished lots / eggs collected in shift reports while they were in use (only lots with a price).
+- **Low feed warning (admins).** When the estimate is within `feed.warn_days` (default 5, **Settings**), a banner
+  shows on the admin dashboard and each admin gets one notification and email per lot (checked daily at 07:00).
+- Permission is not a Shield permission: the list is open to every member and changes are admin-only,
+  decided in `FeedPurchasePolicy`, so no role sync is needed on a live server.
+- Not included: daily feed amounts in shift reports, and kg per chicken (the chicken count is not recorded yet).
+
 ### 4. Monthly schedule generation
 
 - On the **25th** of each month (setting `schedule.generate_day`) the
@@ -265,6 +287,19 @@ Admins also have a read-only **Activity log** (who changed what, when).
   login page and from the user menu (**User guide**). The page is rendered from the Markdown file, so the file
   in git stays the only source; the screenshots in `docs/images/user-guide/` are served from `/panduan/gambar/`.
 
+### What's new (admin only)
+
+Admins are told when the app is updated, so they notice new features. The list lives in
+`resources/changelog.md` (plain Indonesian, one `## YYYY-MM-DD HH:MM Title` entry with bullet points and an
+optional `Link: Label | /path`). Every user-visible release adds an entry there.
+
+- **Banner** on the admin Dashboard while there are entries the admin has not read (banner only, no pop-up).
+- **What's new page** (Admin group) lists every entry, newest first, with a "New" chip on the unread ones.
+  Opening the page marks everything as read.
+- **One bell notification** per release, sent by `updates:announce` (daily 07:30 and at the end of
+  `deploy/deploy.sh`). It only announces entries added since the last run, so it never repeats.
+- A user who becomes admin starts from today: the old history is not news to them. Members never see any of this.
+
 ### Backups (admin only)
 
 Automatic daily backup of the database and files (spatie/laravel-backup), with a
@@ -274,7 +309,7 @@ Failures are emailed. Details and restore steps: `docs/backup.md`.
 ### 9. Settings (admin only)
 
 - **Settings page:** start and end time and reminder time for each session,
-  and the day of the month the next draft is generated. New times apply to
+  the day of the month the next draft is generated, and how many days before the feed runs out the admins are warned. New times apply to
   newly generated schedules; existing shifts keep theirs.
 - **Tasks:** the task master list (add, rename, reorder, deactivate). Active
   tasks appear on every new shift report; tasks are deactivated, not deleted,

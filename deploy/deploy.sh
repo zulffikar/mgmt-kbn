@@ -94,6 +94,9 @@ say "Rebuilding caches"
 "$PHP" artisan filament:optimize --no-interaction
 "$PHP" artisan optimize --no-interaction
 
+say "Telling the admins about new app updates"
+"$PHP" artisan updates:announce --no-interaction
+
 say "Restarting the queue worker (systemd starts it again)"
 "$PHP" artisan queue:restart --no-interaction
 

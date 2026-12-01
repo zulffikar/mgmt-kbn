@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\Changelog;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -16,12 +17,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at', 'changelog_seen_until'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasLocalePreference, HasName
 {
@@ -42,6 +44,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
             'on_schedule' => 'boolean',
             'email_notifications' => 'boolean',
             'onboarded_at' => 'datetime',
+            'changelog_seen_until' => 'datetime',
         ];
     }
 
@@ -94,9 +97,28 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
         return $this->email_notifications && ! $this->hasPlaceholderEmail() ? ['mail', 'database'] : ['database'];
     }
 
+    /** App updates (What's new) this user has not read yet. Only admins are shown them. */
+    public function unreadUpdates(): Collection
+    {
+        return Changelog::entries()->filter(fn (array $entry) => $this->changelog_seen_until === null || $entry['at']->gt($this->changelog_seen_until))->values();
+    }
+
+    /** Marks every update as read. The moment is never before the newest entry, so one dated ahead of the clock is read too. */
+    public function markUpdatesRead(): void
+    {
+        $latest = Changelog::entries()->max(fn (array $entry) => $entry['at']->timestamp);
+
+        $this->forceFill(['changelog_seen_until' => Carbon::createFromTimestamp(max(now()->timestamp, (int) $latest), config('app.timezone'))])->saveQuietly();
+    }
+
     /** Gives or takes the admin role; every member keeps the member role. */
     public function setAdmin(bool $admin): void
     {
+        // A new admin starts from today: the history before they became admin is not news to them.
+        if ($admin && $this->changelog_seen_until === null && ! $this->isAdmin()) {
+            $this->markUpdatesRead();
+        }
+
         $this->syncRoles(array_filter([
             $admin ? config('filament-shield.super_admin.name') : null,
             config('filament-shield.panel_user.name'),

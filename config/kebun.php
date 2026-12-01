@@ -15,6 +15,11 @@ return [
     'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'kebunkomunal.com'),
 
     /*
+    | The list of app updates that the admins read under What's new.
+    */
+    'changelog_path' => resource_path('changelog.md'),
+
+    /*
     | Every email the app sends is copied (CC) to this address, for the developer to check and test
     | delivery. Empty means no copy. Members see this address in the CC line.
     */
