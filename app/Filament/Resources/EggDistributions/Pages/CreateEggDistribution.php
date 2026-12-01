@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\EggDistributions\Pages;
 
 use App\Filament\Resources\EggDistributions\EggDistributionResource;
+use App\Models\EggBatch;
 use App\Notifications\EggsReceived;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
@@ -31,6 +32,7 @@ class CreateEggDistribution extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['created_by_id'] = auth()->id();
+        $data['egg_batch_id'] ??= EggBatch::currentOrStart()->id;
 
         return $data;
     }

@@ -11,7 +11,8 @@ Migration: `database/migrations/2026_11_22_161000_create_phase1_tables.php`
 | `shifts` | One row per date and session | `date`, `session` (morning, evening), `starts_at`, `ends_at`, `assigned_user_id`, `reminded_at` (automatic reminder sent), `manual_reminded_at` (last time someone pressed Remind); unique (`date`, `session`) |
 | `shift_reports` | At most one report per shift | `performed_by_id` (who actually did it), `reported_by_id` (who filled the form), `eggs_collected`, `notes` |
 | `shift_report_task` | Tasks done in a report | `shift_report_id`, `task_id` |
-| `egg_distributions` | Eggs handed to one family on one day | `distributed_on`, `user_id`, `quantity`, `notes`, `created_by_id` |
+| `egg_distributions` | Eggs handed to one family on one day | `distributed_on`, `user_id`, `egg_batch_id` (nullable; the batch), `quantity`, `notes`, `created_by_id` |
+| `egg_batches` | One round of handing out eggs (the highest `number` is running) | `number` (unique), `started_on`, `is_archive` (earlier round, no per-member amounts), `note` |
 | `egg_adjustments` | Signed stock corrections (broken, lost, or missed eggs) | `adjusted_on`, `quantity` (negative removes), `reason`, `created_by_id` |
 | `swap_requests` | Shift swap or takeover requests | `requester_id`, `requester_shift_id`, `recipient_id`, `recipient_shift_id` (null = takeover), `status` (pending, accepted, declined, cancelled, expired), `responded_at` |
 | `settings` | Key/value settings | `shift.morning`, `shift.evening` (`{start, end}`), `schedule.generate_day` |

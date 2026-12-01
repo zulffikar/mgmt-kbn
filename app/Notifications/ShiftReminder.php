@@ -7,6 +7,7 @@ use App\Models\Shift;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\Concerns\RespectsEmailPreference;
+use App\Notifications\Concerns\WritesIndonesian;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -16,42 +17,52 @@ use Illuminate\Notifications\Notification;
 
 class ShiftReminder extends Notification implements ShouldQueue
 {
-    use Queueable, RespectsEmailPreference;
+    use Queueable, RespectsEmailPreference, WritesIndonesian;
 
     /** @param  User|null  $askedBy  the member who pressed Remind; null for the automatic reminder */
     public function __construct(public Shift $shift, public ?User $askedBy = null) {}
 
+    private function day(): string
+    {
+        return $this->shift->date->isToday() ? 'hari ini' : ($this->shift->date->isTomorrow() ? 'besok' : $this->shift->date->translatedFormat('l'));
+    }
+
+    /** For example "Pagi besok, 05.00–08.00". */
     private function when(): string
     {
-        $day = $this->shift->date->isToday() ? 'today' : ($this->shift->date->isTomorrow() ? 'tomorrow' : $this->shift->date->format('l'));
-
-        return $this->shift->session->getLabel().' shift '.$day.', '
-            .substr($this->shift->starts_at, 0, 5).'–'.substr($this->shift->ends_at, 0, 5);
+        return "{$this->shift->session->getLabel()} {$this->day()}, {$this->shift->timeRange()}";
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)
-            ->subject('Reminder: '.$this->when())
-            ->greeting("Hi {$notifiable->display_name},");
+        $mail = $this->friendlyMail($notifiable)
+            ->subject(($this->askedBy ? "{$this->askedBy->display_name} mengingatkan: " : 'Pengingat: ')."tugas {$this->when()}");
 
         if ($this->askedBy) {
-            $mail->line("{$this->askedBy->display_name} asked us to remind you.");
+            $mail->line("{$this->askedBy->display_name} minta kami mengingatkan Bapak.");
+        }
+
+        $mail->line("Sekadar mengingatkan, Bapak kebagian tugas **{$this->shift->session->getLabel()} {$this->day()}** ({$this->shift->date->translatedFormat('l, j F')}), jam {$this->shift->timeRange()}.")
+            ->line('Yang dikerjakan:');
+
+        foreach (Task::active()->pluck('name') as $task) {
+            $mail->line("- {$task}");
         }
 
         return $mail
-            ->line("You're on the {$this->when()} ({$this->shift->date->format('l, j F')}).")
-            ->line('Tasks: '.Task::active()->pluck('name')->join(', ').'.')
-            ->line('Remember to fill in the shift report with the eggs collected.')
-            ->action('Open schedule', ShiftResource::getUrl('index'));
+            ->line('🤲 Sebelum memberi pakan, mulai dengan membaca **Bismillah**.')
+            ->line('🌱 Setelah selesai, ucapkan **Alhamdulillah** sebagai tanda syukur.')
+            ->line('Kalau sudah selesai, jangan lupa isi laporan tugas dan jumlah telurnya ya.')
+            ->action('Buka jadwal', ShiftResource::getUrl('index'));
     }
 
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title(($this->askedBy ? "{$this->askedBy->display_name} reminds you: " : 'Reminder: ').$this->when())
+            ->title(($this->askedBy ? "{$this->askedBy->display_name} mengingatkan: " : 'Pengingat: ')."tugas {$this->when()}")
+            ->body('Mulai dengan Bismillah, tutup dengan Alhamdulillah.')
             ->icon('heroicon-o-bell-alert')
-            ->actions([Action::make('open')->label('Open schedule')->url(ShiftResource::getUrl('index'))])
+            ->actions([Action::make('open')->label('Buka jadwal')->url(ShiftResource::getUrl('index'))])
             ->getDatabaseMessage();
     }
 }

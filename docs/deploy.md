@@ -472,6 +472,26 @@ Run the release command as usual. It runs one new additive migration
   worker, so the worker must be running.
 - Nothing new is needed in `.env`.
 
+### Release of 2026-12-02 (egg batches, Indonesian emails)
+
+Run the release command. It runs one additive migration (`egg_batches`, and `egg_batch_id` on
+`egg_distributions`). Then, **once**, create the batches on the live data. Batch 8 is the running
+round; use the date it really started (here 2026-12-01 is a placeholder), and check the number with
+the human first:
+
+```bash
+sudo -u www-data php artisan eggs:setup-batches --current=8 --started=2026-12-01
+```
+
+It creates Batches 1–7 as archive batches two weeks apart before the start date, creates Batch 8, and
+files every existing distribution that has no batch under Batch 8. Running it again changes nothing.
+Distributions that belong to an earlier round can be moved by an admin by editing the record and
+choosing its batch (only the running batch is offered, so ask the human before moving old records).
+From Batch 9 on, an admin presses **Start new batch** on the Eggs page.
+
+Emails and bell notifications to members are now in Indonesian; no setting is needed. The release
+also adds `lang/id.json` (translations of the mail layout).
+
 ## 13. Troubleshooting and open items
 
 ### Emails or reminders are not sent

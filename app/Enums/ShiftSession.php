@@ -12,8 +12,8 @@ enum ShiftSession: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Morning => 'Morning',
-            self::Evening => 'Evening',
+            self::Morning => __('Morning'),
+            self::Evening => __('Evening'),
         };
     }
 

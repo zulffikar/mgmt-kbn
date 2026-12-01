@@ -2,6 +2,66 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-02 09:00 WIB — Egg batches, with every member listed
+
+- **Request:** on the Eggs page add batches that list the member names (Pak Muflih included), so members
+  see who already received eggs. On live the running batch is 8 and seven earlier rounds happened two weeks
+  apart; the next one (batch 9) uses the real date. Later, a chart of eggs collected against eggs given out.
+  Locally, dummy data is fine.
+- **What changed:**
+  - Migration `2026_12_02_090000`: `egg_batches` (number, started_on, is_archive, note) and nullable
+    `egg_distributions.egg_batch_id`. `EggBatch` model (`current()`, `startNext()`, `roster()`).
+  - `EggBatches` widget on the Eggs page replaces `EggRecipients`: every batch newest first, each with every
+    active member (plus anyone inactive who received eggs in it), a check and the eggs, or "Not yet".
+    Archive batches show only their date and "all received". Open to every member.
+  - `StartEggBatchAction` (admin, "Start new batch", date defaults to today). The distribution form has a
+    Batch field defaulting to the running batch; the first record on an empty installation starts Batch 1.
+    The table, infolist, filter and Excel export show the batch.
+  - `php artisan eggs:setup-batches --current=8 --started=Y-m-d [--interval=14]` for live: creates the earlier
+    batches, the running one, and files unbatched distributions under it; idempotent.
+  - Docs: `scope.md`, `data-model.md`, the Indonesian guide, and a release note in `deploy.md`.
+- **Decisions:**
+  - Earlier rounds are *archive batches* with a date and no per-member amounts: those amounts were never
+    recorded and are not invented. They do not touch the egg stock (stock stays collected + adjustments −
+    distributed), so no wrong totals appear.
+  - Batch dates before the running one are assumed 14 days apart, as asked; they are placeholders, editable in
+    the database.
+  - Pak Muflih is included in the batch lists although he has no shifts: he is a member who receives eggs.
+  - The chart is not built yet; the batch dates and per-batch totals are what it will read.
+- **Verification:** `php artisan test` passed (136 tests; 8 new in `EggBatchTest`: batch dates, idempotent
+  command, refusal of bad input, the list with Muflih and an inactive recipient, Start new batch for admin only,
+  default batch in the form, stock unchanged). Locally ran the setup command (batches 1–8, 2026-08-25 to
+  2026-12-01) and added dummy data: four batch-8 records and a +60 adjustment. Viewed the Eggs page as a member
+  at 390px.
+- **Not verified:** the new distribution form and Start new batch in a browser (covered by tests only); nothing was
+  run on live. The local dummy data is still in the local database.
+- **Next:** run the setup command on live after confirming the batch-8 start date; the chart.
+
+## 2026-12-01 21:30 WIB — Emails and notifications in friendly Indonesian, with Bismillah and Alhamdulillah
+
+- **Request:** use friendly Indonesian for the emails first; the reminder starts with a prayer before feeding and
+  thanks after. The wording was proposed and approved before building ("Bismillah" and "Alhamdulillah").
+- **What changed:**
+  - Rewritten in Indonesian (email and bell text): `ShiftReminder`, `SchedulePublished`, `SwapRequested`,
+    `SwapRequestUpdated`, `EggsReceived`, `EmailCheck`. The reminder says "Sebelum memberi pakan, mulai dengan
+    membaca Bismillah" and "Setelah selesai, ucapkan Alhamdulillah sebagai tanda syukur", and lists the tasks.
+  - `User::preferredLocale()` = `id`, so Laravel builds every notification in Indonesian; `lang/id.json` translates the
+    framework mail layout ("Salam hangat", the "button does not work" note, the footer) and the password reset email.
+  - `WritesIndonesian` trait (greeting, shift text, swap summary); `Shift::longLabel()` and `Shift::timeRange()`;
+    session labels go through `__()` (Morning/Evening stay English on screen, Pagi/Sore in emails).
+  - `AGENTS.md` and `docs/scope.md` (Interface language) updated.
+- **Decisions:**
+  - Locale per recipient, not a global switch, so the English screens are untouched until they are moved too.
+  - The prayer lines are only in the reminder email (and a short line in its bell text), as asked; the report screen
+    was left for later.
+  - Tasks are listed as bullets because two task names contain "dan", which read badly in one sentence.
+- **Verification:** `php artisan test` passed (129 tests; 6 new in `IndonesianEmailTest`, which fail when the locale
+  is not `id`). Sent all six emails through the queue worker to MailHog and viewed the reminder and schedule emails
+  at 480px. Trial swap, eggs, emails and December status were restored afterwards.
+- **Not verified:** the Filament password reset email only by a test of the notification (not clicked through in
+  the browser); how Gmail renders the emoji.
+- **Next:** Indonesian for the screens (menus, buttons, forms), then the prayer lines on the report screen if wanted.
+
 ## 2026-12-01 20:00 WIB — Reminder test in MailHog, "mail not sent" checklist for the server
 
 - **Request:** run the app and test the email reminder (it does not work on live); then instructions to patch the live server.

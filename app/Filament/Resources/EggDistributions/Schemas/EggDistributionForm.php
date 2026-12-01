@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\EggDistributions\Schemas;
 
+use App\Models\EggBatch;
 use App\Models\EggDistribution;
 use App\Models\User;
 use Closure;
@@ -22,6 +23,15 @@ class EggDistributionForm
                     ->default(today())
                     ->maxDate(today())
                     ->required(),
+                Select::make('egg_batch_id')
+                    ->label('Batch')
+                    ->options(fn (?EggDistribution $record) => EggBatch::where('is_archive', false)
+                        ->when($record?->egg_batch_id, fn ($query, $id) => $query->orWhereKey($id))
+                        ->orderByDesc('number')
+                        ->get()
+                        ->mapWithKeys(fn (EggBatch $batch) => [$batch->id => $batch->label().' · '.$batch->started_on->format('j M Y')]))
+                    ->default(fn () => EggBatch::current()?->id)
+                    ->helperText('The running batch is chosen for you.'),
                 Select::make('user_id')
                     ->label('Family')
                     ->options(fn (?EggDistribution $record) => User::where('is_active', true)

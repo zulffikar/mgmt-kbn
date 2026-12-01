@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\EggDistributions\Tables;
 
 use App\Filament\Exports\EggDistributionExporter;
+use App\Models\EggBatch;
 use App\Models\EggDistribution;
 use App\Models\User;
 use Filament\Actions\EditAction;
@@ -26,7 +27,7 @@ class EggDistributionsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'batch']))
             ->defaultSort('distributed_on', 'desc')
             ->paginationPageOptions([25])
             ->hiddenFilterIndicators()
@@ -42,7 +43,7 @@ class EggDistributionsTable
                     ])->grow(false)->extraAttributes(['style' => 'width: 2.5rem; flex: none;']),
                     Stack::make([
                         TextColumn::make('user.display_name')->weight(FontWeight::Medium)
-                            ->description(fn (EggDistribution $record) => $record->notes ?: null),
+                            ->description(fn (EggDistribution $record) => collect([$record->batch?->label(), $record->notes])->filter()->join(' · ') ?: null),
                     ]),
                     TextColumn::make('quantity')
                         ->formatStateUsing(fn (int $state) => $state.' '.($state === 1 ? 'egg' : 'eggs'))
@@ -59,6 +60,7 @@ class EggDistributionsTable
                     ->visible(fn () => auth()->user()?->isAdmin()),
             ])
             ->filters([
+                SelectFilter::make('egg_batch_id')->label('Batch')->options(fn () => EggBatch::orderByDesc('number')->get()->mapWithKeys(fn (EggBatch $b) => [$b->id => $b->label()])),
                 SelectFilter::make('user_id')->label('Family')->options(fn () => User::options()),
                 Filter::make('mine')
                     ->label('My family only')

@@ -158,6 +158,18 @@ class Shift extends Model
         return $this->date->format('D, j M').' · '.$this->session->getLabel();
     }
 
+    /** For example "Rabu, 2 Desember · Pagi" (the day and session follow the current locale). Used in emails. */
+    public function longLabel(): string
+    {
+        return $this->date->translatedFormat('l, j F').' · '.$this->session->getLabel();
+    }
+
+    /** For example "05.00–08.00", the way times are written in Indonesian. */
+    public function timeRange(): string
+    {
+        return str_replace(':', '.', substr($this->starts_at, 0, 5).'–'.substr($this->ends_at, 0, 5));
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logFillable()->logOnlyDirty();

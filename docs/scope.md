@@ -136,9 +136,22 @@ the eggs and a note, so the shift stops showing as pending or missed.
 - The total cannot exceed the eggs in stock.
 - Members see every record (and can filter to their own family) and their
   family's total on the dashboard.
-- **Who received eggs:** a list on the Eggs page, open to every member, with each family on the
-  duty schedule, the eggs it has received in total, and when it last received some. Families
-  with nothing yet come first, so it is clear who is still waiting.
+- **Egg batches:** eggs are handed out in rounds. Each round is a **batch** (Batch 8, Batch 9, ...);
+  the highest number is the one running. Every distribution record belongs to a batch, which the
+  form pre-selects. The Eggs page lists the batches, newest first, open to every member: for each
+  batch it shows **every active member, the admin without shifts (Pak Muflih) included**, with a
+  check and the eggs received, or "Not yet". This replaces the earlier "Who received eggs" list.
+- **Start new batch (admin):** a button on the Eggs page; the start date defaults to today. It
+  finishes the running batch; later records go to the new one. The first batch starts by itself
+  when the first record is made on an installation that has none.
+- **Earlier batches** (from before the app) are *archive batches*: a date and "every member
+  received", without per-member amounts, because those were not recorded. They never change the
+  egg stock, which is only collected + adjustments − distributed.
+- **Setup command:** `php artisan eggs:setup-batches --current=8 --started=YYYY-MM-DD` creates the
+  earlier batches two weeks apart (`--interval=14`), the running batch, and files distributions that
+  have no batch yet under it. Running it again changes nothing that exists.
+- **Planned:** a chart of eggs collected against eggs given out per batch. The data is already
+  there (batch dates, distribution totals per batch, and reports' eggs per day).
 
 ### 4. Monthly schedule generation
 
@@ -300,8 +313,18 @@ Lists are compact: one line per record, with the action beside it instead of und
 
 ## Interface language
 
-The UI is in **English**. Task names are data and can be renamed in the task
+The screens are in **English** for now. Task names are data and can be renamed in the task
 master list.
+
+**Emails and notifications to members are in friendly Indonesian** ("Halo Pak Awan, ...",
+members addressed as "Bapak", times written as 05.00–08.00, days and months in Indonesian).
+`User::preferredLocale()` returns `id`, so every notification (and the in-app bell text) is built
+in Indonesian, and the password reset email uses the translations in `lang/id.json`. The shared
+wording helpers are in `App\Notifications\Concerns\WritesIndonesian`.
+
+The reminder email starts the day's work with a prayer and ends it with thanks: *"Sebelum memberi
+pakan, mulai dengan membaca Bismillah"* and *"Setelah selesai, ucapkan Alhamdulillah sebagai
+tanda syukur"*. Moving the rest of the screens to Indonesian is the next step.
 
 ## Out of scope for v1
 

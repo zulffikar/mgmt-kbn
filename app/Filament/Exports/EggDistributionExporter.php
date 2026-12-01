@@ -16,13 +16,14 @@ class EggDistributionExporter extends Exporter
 
     public static function modifyQuery(Builder $query): Builder
     {
-        return $query->with('user')->reorder('distributed_on')->orderBy('id');
+        return $query->with(['user', 'batch'])->reorder('distributed_on')->orderBy('id');
     }
 
     public static function getColumns(): array
     {
         return [
             ExportColumn::make('date')->state(fn (EggDistribution $record) => $record->distributed_on->toDateString()),
+            ExportColumn::make('batch')->state(fn (EggDistribution $record) => $record->batch?->number),
             ExportColumn::make('family')->state(fn (EggDistribution $record) => $record->user->display_name),
             ExportColumn::make('eggs')->state(fn (EggDistribution $record) => $record->quantity),
             ExportColumn::make('notes'),

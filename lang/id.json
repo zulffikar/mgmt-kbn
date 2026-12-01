@@ -1,0 +1,13 @@
+{
+    "Hello!": "Halo!",
+    "Regards,": "Salam hangat,",
+    "All rights reserved.": "Hak cipta dilindungi.",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Kalau tombol \":actionText\" tidak bisa ditekan, salin alamat di bawah ini ke browser Bapak:",
+    "Reset your password": "Atur ulang kata sandi",
+    "You are receiving this email because we received a password reset request for your account.": "Kami menerima permintaan untuk mengatur ulang kata sandi akun Bapak. Tekan tombol di bawah untuk membuat yang baru.",
+    "Reset Password": "Atur ulang kata sandi",
+    "This password reset link will expire in :count minutes.": "Tautan ini berlaku :count menit.",
+    "If you did not request a password reset, no further action is required.": "Kalau bukan Bapak yang meminta, abaikan saja email ini.",
+    "Morning": "Pagi",
+    "Evening": "Sore"
+}

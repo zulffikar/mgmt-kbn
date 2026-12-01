@@ -8,8 +8,12 @@ population, and member schedules. The scope lives in `docs/scope.md`.
 
 - Chat with the user in English by default, even when the user writes in
   Bahasa Indonesia. Switch only when the user asks.
-- The application UI, code, comments, commit messages, and docs are in
-  English.
+- Code, comments, commit messages, and docs are in English (the member user
+  guide, `docs/user-guide-member.md`, is in Indonesian).
+- The screens are in English for now. Emails and notifications to members are
+  in friendly Indonesian (see `docs/scope.md`, "Interface language"); keep new
+  notifications in that voice and put shared wording in
+  `App\Notifications\Concerns\WritesIndonesian`.
 
 ## Development log (required)
 

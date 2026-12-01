@@ -170,9 +170,10 @@ Buka **Eggs** (lewat **More** di menu bawah).
 - Di bawahnya daftar pembagian telur: tanggal, keluarga, catatan, dan jumlah. Anda bisa
   melihat semua pembagian. Untuk keluarga sendiri, sentuh ikon corong lalu **My family
   only**.
-- **Who received eggs** menampilkan semua keluarga, berapa telur yang sudah diterima, dan
-  kapan terakhir menerima. Keluarga yang belum menerima sama sekali ada paling atas, jadi
-  mudah terlihat siapa yang masih menunggu.
+- **Egg batches** menampilkan setiap putaran pembagian telur (Batch 8, Batch 9, dan seterusnya).
+  Batch yang sedang berjalan terbuka dan memuat semua anggota (termasuk Pak Muflih): yang sudah
+  menerima diberi tanda centang dan jumlah telurnya, yang belum tertulis **Not yet**. Batch lama
+  hanya menunjukkan tanggal dan bahwa semua anggota sudah menerima.
 - Daftar **Stock adjustments** muncul bila admin pernah mengoreksi stok, misalnya karena
   telur pecah atau ada telur yang terlewat dicatat.
 

@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\ScheduleMonth;
 use App\Notifications\Concerns\RespectsEmailPreference;
+use App\Notifications\Concerns\WritesIndonesian;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -14,33 +15,33 @@ use Illuminate\Notifications\Notification;
 
 class SchedulePublished extends Notification implements ShouldQueue
 {
-    use Queueable, RespectsEmailPreference;
+    use Queueable, RespectsEmailPreference, WritesIndonesian;
 
     public function __construct(public ScheduleMonth $month) {}
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)
-            ->subject('Your schedule for '.$this->month->month->format('F Y'))
-            ->greeting("Hi {$notifiable->display_name},")
-            ->line('The schedule for '.$this->month->month->format('F Y').' is published. Your shifts:');
+        $month = $this->month->month->translatedFormat('F Y');
+        $mail = $this->friendlyMail($notifiable)
+            ->subject("Jadwal tugas {$month} sudah keluar")
+            ->line("Jadwal tugas {$month} sudah terbit. Ini giliran Bapak:");
 
         foreach ($this->shifts($notifiable) as $shift) {
-            $mail->line('- '.$shift->label().', '.substr($shift->starts_at, 0, 5).'–'.substr($shift->ends_at, 0, 5));
+            $mail->line('- '.$this->shiftText($shift));
         }
 
         return $mail
-            ->line("Can't make it? Ask another member to swap from the Schedule page.")
-            ->action('Open schedule', ShiftResource::getUrl('index'));
+            ->line('Kalau ada yang berhalangan, tukar jadwal dengan anggota lain lewat halaman Jadwal ya. Tidak perlu izin admin.')
+            ->action('Lihat jadwal', ShiftResource::getUrl('index'));
     }
 
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title('Schedule for '.$this->month->month->format('F Y').' published')
-            ->body('You have '.$this->shifts($notifiable)->count().' shifts this month.')
+            ->title('Jadwal tugas '.$this->month->month->translatedFormat('F Y').' sudah terbit')
+            ->body('Bapak punya '.$this->shifts($notifiable)->count().' giliran bulan ini.')
             ->icon('heroicon-o-calendar-days')
-            ->actions([Action::make('open')->label('Open schedule')->url(ShiftResource::getUrl('index'))])
+            ->actions([Action::make('open')->label('Lihat jadwal')->url(ShiftResource::getUrl('index'))])
             ->getDatabaseMessage();
     }
 

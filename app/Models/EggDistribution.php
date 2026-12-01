@@ -9,7 +9,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /** Eggs handed to one family on one day. A family can receive eggs many times. */
-#[Fillable(['distributed_on', 'user_id', 'quantity', 'notes', 'created_by_id'])]
+#[Fillable(['distributed_on', 'user_id', 'egg_batch_id', 'quantity', 'notes', 'created_by_id'])]
 class EggDistribution extends Model
 {
     use LogsActivity;
@@ -22,6 +22,11 @@ class EggDistribution extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(EggBatch::class, 'egg_batch_id');
     }
 
     public function createdBy(): BelongsTo

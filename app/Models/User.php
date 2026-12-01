@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser, HasName
+class User extends Authenticatable implements FilamentUser, HasLocalePreference, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, LogsActivity, Notifiable;
@@ -63,6 +64,12 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function isOnboarded(): bool
     {
         return $this->onboarded_at !== null;
+    }
+
+    /** Notifications and emails to members are written in Indonesian, whatever language the screens use. */
+    public function preferredLocale(): string
+    {
+        return 'id';
     }
 
     /** Whether an address only stands in for a real one (the seeded @kebunkomunal.com members). Nothing is ever mailed to it. */

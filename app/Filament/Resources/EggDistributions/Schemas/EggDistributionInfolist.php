@@ -13,6 +13,7 @@ class EggDistributionInfolist
             ->components([
                 TextEntry::make('distributed_on')->label('Date')->date('l, j F Y'),
                 TextEntry::make('user.display_name')->label('Family')->weight('bold'),
+                TextEntry::make('batch.number')->label('Batch')->formatStateUsing(fn ($state) => $state ? 'Batch '.$state : '—'),
                 TextEntry::make('quantity')->label('Total eggs')->suffix(' eggs'),
                 TextEntry::make('createdBy.display_name')->label('Recorded by'),
                 TextEntry::make('notes')->placeholder('—'),

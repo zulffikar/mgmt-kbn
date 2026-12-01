@@ -20,9 +20,9 @@ class EmailCheck extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your email works')
-            ->greeting("Hi {$notifiable->display_name},")
-            ->line('This address is now set up for Kebun Komunal. You will get your monthly schedule, shift reminders, swap requests, and egg records here.')
-            ->line('You can turn emails off any time on your Profile page. The bell in the app keeps working either way.');
+            ->subject('Email Bapak sudah terdaftar')
+            ->greeting("Halo {$notifiable->display_name},")
+            ->line('Email ini sekarang terhubung dengan Kebun Komunal. Di sini Bapak akan menerima jadwal bulanan, pengingat tugas, permintaan tukar jadwal, dan kabar telur.')
+            ->line('Tidak mau menerima email? Matikan kapan saja di halaman Profil. Lonceng di aplikasi tetap menyala.');
     }
 }
