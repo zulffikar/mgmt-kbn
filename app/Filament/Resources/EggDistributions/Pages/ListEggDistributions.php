@@ -5,6 +5,7 @@ namespace App\Filament\Resources\EggDistributions\Pages;
 use App\Filament\Actions\AdjustEggStockAction;
 use App\Filament\Resources\EggDistributions\EggDistributionResource;
 use App\Filament\Widgets\EggAdjustmentsList;
+use App\Filament\Widgets\EggRecipients;
 use App\Filament\Widgets\EggStockOverview;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -27,7 +28,7 @@ class ListEggDistributions extends ListRecords
 
     protected function getFooterWidgets(): array
     {
-        return [EggAdjustmentsList::class];
+        return [EggRecipients::class, EggAdjustmentsList::class];
     }
 
     protected function getHeaderActions(): array

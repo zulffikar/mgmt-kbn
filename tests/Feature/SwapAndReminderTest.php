@@ -214,6 +214,67 @@ class SwapAndReminderTest extends TestCase
         $this->ask();
     }
 
+    // ---- manual "Remind" ---------------------------------------------------------------
+
+    public function test_anyone_can_remind_the_member_on_a_shift_and_the_email_says_who_asked(): void
+    {
+        $shift = $this->shift('2026-11-22', 'evening'); // Gomet's, in progress, no report
+        $gomet = $shift->assignedUser;
+        $awan = $this->member('Awan');
+        $this->actingAs($awan);
+
+        Livewire::test(ListShifts::class)
+            ->set('activeTab', 'everyone')
+            ->assertTableActionVisible('remind', $shift)
+            ->callTableAction('remind', $shift);
+
+        Notification::assertSentTo($gomet, ShiftReminder::class, fn (ShiftReminder $n) => $n->askedBy?->is($awan) && $n->shift->is($shift));
+        $this->assertNotNull($shift->refresh()->manual_reminded_at);
+    }
+
+    public function test_a_shift_can_be_reminded_once_an_hour_by_anyone(): void
+    {
+        $shift = $this->shift('2026-11-22', 'evening');
+        $gomet = $shift->assignedUser;
+
+        $this->assertTrue($shift->remind($this->member('Awan')));
+        $this->assertFalse($shift->refresh()->remind($this->member('Hernu')), 'a second person, same hour');
+        Notification::assertSentToTimes($gomet, ShiftReminder::class, 1);
+        $this->assertSame('18:00', $shift->remindableAgainAt()->format('H:i'));
+
+        $this->travel(59)->minutes();
+        $this->assertFalse($shift->refresh()->remind($this->member('Hernu')));
+
+        $this->travel(2)->minutes();
+        $this->assertTrue($shift->refresh()->remind($this->member('Hernu')));
+        Notification::assertSentToTimes($gomet, ShiftReminder::class, 2);
+    }
+
+    public function test_the_remind_button_is_hidden_for_my_own_shift_a_reported_shift_and_a_finished_shift(): void
+    {
+        $mine = $this->shift('2026-11-22', 'evening');
+        $this->actingAs($mine->assignedUser);
+        $list = fn () => Livewire::test(ListShifts::class)->set('activeTab', 'everyone');
+
+        $list()->assertTableActionHidden('remind', $mine);
+
+        $this->actingAs($this->member('Awan'));
+        $mine->report()->create(['performed_by_id' => $mine->assigned_user_id, 'reported_by_id' => $mine->assigned_user_id, 'eggs_collected' => 1]);
+        $list()->assertTableActionHidden('remind', $mine->refresh());
+
+        $ended = $this->shift('2026-11-22', 'morning');
+        $list()->assertTableActionHidden('remind', $ended);
+    }
+
+    public function test_remind_is_disabled_during_the_hour_after_a_reminder(): void
+    {
+        $shift = $this->shift('2026-11-22', 'evening');
+        $this->actingAs($this->member('Awan'));
+        $shift->remind($this->member('Hernu'));
+
+        Livewire::test(ListShifts::class)->set('activeTab', 'everyone')->assertTableActionDisabled('remind', $shift->refresh());
+    }
+
     public function test_reminders_go_out_once_at_the_configured_time(): void
     {
         // 24 Nov morning (Hernu) is reminded on 23 Nov at 19:00; 23 Nov evening (Rizal) on 23 Nov at 09:00.

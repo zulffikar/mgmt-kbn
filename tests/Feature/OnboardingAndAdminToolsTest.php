@@ -21,6 +21,7 @@ use App\Notifications\SchedulePublished;
 use App\Notifications\SwapRequested;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -147,8 +148,9 @@ class OnboardingAndAdminToolsTest extends TestCase
     {
         Notification::fake();
         $off = $this->user('Hernu');
-        $off->update(['email_notifications' => false]);
+        $off->update(['email_notifications' => false, 'email' => 'hernu@real.example']);
         $on = $this->user('Ferandy');
+        $on->update(['email' => 'ferandy@real.example']);
 
         $shift = $this->shift('2026-11-24', 'morning'); // Hernu's
         $swap = SwapRequest::ask($off, $shift, $on);
@@ -163,7 +165,8 @@ class OnboardingAndAdminToolsTest extends TestCase
     public function test_publishing_a_schedule_respects_each_members_email_choice(): void
     {
         Notification::fake();
-        $this->user('Awan')->update(['email_notifications' => false]);
+        $this->user('Awan')->update(['email_notifications' => false, 'email' => 'awan@real.example']);
+        $this->user('Zul')->update(['email' => 'zul@real.example']);
         $month = ScheduleMonth::first();
         $month->update(['status' => 'draft', 'published_at' => null]);
 
@@ -171,6 +174,34 @@ class OnboardingAndAdminToolsTest extends TestCase
 
         Notification::assertSentTo($this->user('Awan'), SchedulePublished::class, fn ($n, array $c) => $c === ['database']);
         Notification::assertSentTo($this->user('Zul'), SchedulePublished::class, fn ($n, array $c) => in_array('mail', $c));
+    }
+
+    public function test_a_placeholder_email_only_gets_the_bell_even_with_emails_on(): void
+    {
+        Notification::fake();
+        $on = $this->user('Ferandy');
+        $on->update(['email' => 'ferandy@real.example']);
+        $placeholder = $this->user('Hernu'); // hernu@kebunkomunal.com, emails on by default
+        $this->assertTrue($placeholder->email_notifications);
+
+        SwapRequest::ask($on, $this->shift('2026-11-24', 'evening'), $placeholder);
+        SwapRequest::ask($placeholder, $this->shift('2026-11-24', 'morning'), $on);
+
+        Notification::assertSentTo($placeholder, SwapRequested::class, fn ($n, array $c) => $c === ['database']);
+        Notification::assertSentTo($on, SwapRequested::class, fn ($n, array $c) => $c === ['mail', 'database']);
+    }
+
+    public function test_mail_to_a_placeholder_address_is_cancelled_so_it_never_bounces(): void
+    {
+        config(['kebun.mail_cc' => 'dev@example.com']);
+        $sent = fn () => Mail::mailer('array')->getSymfonyTransport()->messages()->count();
+        $before = $sent();
+
+        Mail::raw('reset link', fn ($m) => $m->to('awan@KebunKomunal.com')); // password reset and other direct mail
+        $this->assertSame($before, $sent());
+
+        Mail::raw('real', fn ($m) => $m->to('awan@real.example'));
+        $this->assertSame($before + 1, $sent());
     }
 
     public function test_the_profile_page_has_the_email_switch(): void

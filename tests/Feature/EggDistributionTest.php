@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\EggDistributions\Pages\CreateEggDistribution;
 use App\Filament\Resources\EggDistributions\Pages\EditEggDistribution;
 use App\Filament\Resources\EggDistributions\Pages\ListEggDistributions;
+use App\Filament\Widgets\EggRecipients;
 use App\Models\EggDistribution;
 use App\Models\Shift;
 use App\Models\User;
@@ -122,6 +123,24 @@ class EggDistributionTest extends TestCase
             ->fillForm(['quantity' => 25])->call('save')->assertHasNoFormErrors();
 
         $this->assertSame(0, EggDistribution::stock());
+    }
+
+    public function test_everyone_can_see_which_families_received_eggs_and_which_did_not(): void
+    {
+        $zul = User::where('name', 'Zul')->firstOrFail();
+        $awan = User::where('name', 'Awan')->firstOrFail();
+        foreach ([[$awan, 4, '2026-11-10'], [$awan, 3, '2026-11-20'], [$zul, 5, '2026-11-15']] as [$user, $qty, $on]) {
+            EggDistribution::create(['distributed_on' => $on, 'user_id' => $user->id, 'quantity' => $qty, 'created_by_id' => $zul->id]);
+        }
+        $this->actingAs(User::where('name', 'Hernu')->firstOrFail());
+
+        Livewire::test(EggRecipients::class)
+            ->assertSeeTextInOrder(['Pak Achan', 'Nothing received yet']) // nothing received yet comes first
+            ->assertSeeText('7 eggs')
+            ->assertSeeText('Last: Fri, 20 Nov')
+            ->assertSeeText('5 eggs')
+            ->assertDontSeeText('Pak Muflih'); // an admin who is not on the duty schedule has no family
+        Livewire::test(ListEggDistributions::class)->assertSeeLivewire(EggRecipients::class);
     }
 
     public function test_members_see_every_record_but_cannot_create_one(): void

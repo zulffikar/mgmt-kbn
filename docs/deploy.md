@@ -458,6 +458,18 @@ additive and safe on live data. Things to know:
 - **Verify:** `sudo -u deploy bash -c "cd '$APP_DIR' && php artisan migrate:status | tail -3"` shows
   `Ran`, and the queue worker is running (`systemctl is-active mgmt-kbn-queue`).
 
+### Release of 2026-12-01 (Remind, egg recipients, placeholder emails)
+
+Run the release command as usual. It runs one new additive migration
+(`shifts.manual_reminded_at`). Things to know:
+
+- **Members who still have a `@kebunkomunal.com` address now get the bell only**, no email, also
+  for the schedule and password reset. Real addresses are unaffected. Change
+  `PLACEHOLDER_EMAIL_DOMAIN` only if the placeholder domain is different.
+- **Remind** (bell button on Schedule and the dashboard) sends a reminder email through the queue
+  worker, so the worker must be running.
+- Nothing new is needed in `.env`.
+
 ## 13. Troubleshooting and open items
 
 | Symptom | Likely cause and fix |

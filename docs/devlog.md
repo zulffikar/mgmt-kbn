@@ -2,6 +2,41 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-01 12:00 WIB — Placeholder emails stay silent, Remind button, who received eggs
+
+- **Request:** (1) never send email to members who still have a `@kebunkomunal.com` placeholder address, to avoid
+  failed attempts; (2) a reminder on the dashboard and the schedule, sendable by anyone, at most once an hour per
+  shift; (3) members see which families have received eggs.
+- **What changed:**
+  - `User::isPlaceholderEmail()` / `hasPlaceholderEmail()`; `notificationChannels()` returns the bell only for a
+    placeholder address, so every notification skips email. `AppServiceProvider` also cancels any direct mail whose
+    recipients are all placeholders (password reset), logging it. The first-login pop-up reuses the same check.
+  - Migration `2026_12_01_090000` adds `shifts.manual_reminded_at`. `Shift::canBeReminded()`, `remindableAgainAt()`
+    and `remind($by)`: the cooldown is claimed with one conditional update, so two people pressing at once send one
+    reminder. `ShiftReminder` takes an optional `$askedBy` and says who asked. The reminder is logged in the activity log.
+  - `RemindShiftAction` (bell icon button with confirmation) on the Schedule list and the dashboard Today list;
+    hidden for the member's own shift, a reported shift, a finished shift, or beyond tomorrow; disabled during the
+    hour with the time it works again. The result message says when only the bell was used.
+  - `EggRecipients` widget on the Eggs page: every duty-schedule family, total eggs, last received date, those with
+    nothing yet first.
+  - Docs: `scope.md`, `data-model.md`, the Indonesian guide, and a release note in `deploy.md`.
+- **Decisions:**
+  - Placeholder check at two levels: notification channels (so the bell still works and no queued mail job is made)
+    and a mail-level safety net (for mail that is not a notification). The safety net runs before the developer CC,
+    so a cancelled mail is not copied either.
+  - The cooldown is per shift, not per person: \"once an hour\" by anyone, as asked.
+  - Only today and tomorrow, because an older reminder is the automatic one's job and a later shift is not urgent.
+  - Members could already see the Eggs page and every distribution; the new part is the per-family summary.
+- **Verification:** `php artisan test` passed (121 tests; new ones for the bell-only rule, the cancelled mail, remind
+  permissions, the hourly limit, the disabled button, and the recipients list). Mutation checks: removing the
+  placeholder rule, the cancel, the cooldown or the atomic claim each fails a test. In a 390px browser as a member:
+  Remind opened its confirmation, sent a reminder to a placeholder-address member (nothing reached MailHog, one bell
+  notification), and the button then showed as disabled; the recipients list rendered. Trial data removed, December
+  returned to draft.
+- **Not verified:** the Remind button on the dashboard Today list in a browser (same action, covered only by the
+  Schedule tests); delivery of a reminder to a real address (MailHog only).
+- **Next:** commit and push; on the server run the release command (one migration).
+
 ## 2026-11-30 11:30 WIB — Local podman run, Gmail test, delivery summary
 
 - **Request:** run `git pull`, start the app with podman, test email through Gmail, and write notes for the recent work.

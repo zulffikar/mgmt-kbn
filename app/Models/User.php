@@ -65,10 +65,26 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $this->onboarded_at !== null;
     }
 
-    /** Channels for a notification: email only when the member left it on; the in-app bell always. */
+    /** Whether an address only stands in for a real one (the seeded @kebunkomunal.com members). Nothing is ever mailed to it. */
+    public static function isPlaceholderEmail(string $email): bool
+    {
+        $domain = strtolower(trim((string) config('kebun.placeholder_email_domain')));
+
+        return $domain !== '' && str_ends_with(strtolower(trim($email)), '@'.$domain);
+    }
+
+    public function hasPlaceholderEmail(): bool
+    {
+        return static::isPlaceholderEmail((string) $this->email);
+    }
+
+    /**
+     * Channels for a notification: email only when the member left it on and has a real address
+     * (a placeholder address would only bounce); the in-app bell always.
+     */
     public function notificationChannels(): array
     {
-        return $this->email_notifications ? ['mail', 'database'] : ['database'];
+        return $this->email_notifications && ! $this->hasPlaceholderEmail() ? ['mail', 'database'] : ['database'];
     }
 
     /** Gives or takes the admin role; every member keeps the member role. */

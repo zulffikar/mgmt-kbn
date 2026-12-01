@@ -35,7 +35,7 @@ class OnboardingAction
             ->modalSubmitActionLabel('Save')
             ->modalCancelActionLabel('Later')
             ->fillForm(fn () => [
-                'email' => self::isPlaceholder(auth()->user()->email) ? null : auth()->user()->email,
+                'email' => User::isPlaceholderEmail(auth()->user()->email) ? null : auth()->user()->email,
                 'email_notifications' => true,
             ])
             ->schema([
@@ -47,7 +47,7 @@ class OnboardingAction
                     ->unique(table: User::class, ignorable: auth()->user())
                     ->rules([
                         fn (): Closure => function (string $attribute, $value, Closure $fail) {
-                            if (self::isPlaceholder((string) $value)) {
+                            if (User::isPlaceholderEmail((string) $value)) {
                                 $fail('Use your real email address, not a @'.config('kebun.placeholder_email_domain').' placeholder.');
                             }
                         },
@@ -99,12 +99,5 @@ class OnboardingAction
                     ->success()
                     ->send();
             });
-    }
-
-    private static function isPlaceholder(string $email): bool
-    {
-        $domain = strtolower(trim((string) config('kebun.placeholder_email_domain')));
-
-        return $domain !== '' && str_ends_with(strtolower($email), '@'.$domain);
     }
 }

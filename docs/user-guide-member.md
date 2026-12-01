@@ -112,6 +112,11 @@ Buka **Schedule** di menu bawah.
 - Daftar langsung terbuka di bulan jadwal Anda berikutnya. Untuk bulan lain, atau
   menyaring berdasarkan anggota dan sesi, sentuh ikon corong.
 - Tombol **Swap** di baris Anda dipakai untuk [tukar jadwal](#4-tukar-jadwal).
+- **Ikon lonceng (Remind)** muncul di sesi anggota lain yang belum dilaporkan, untuk hari ini
+  dan besok. Siapa pun boleh menekannya untuk mengingatkan petugasnya. Petugas menerima
+  pengingat di aplikasi dan email, dengan keterangan siapa yang meminta. Satu sesi hanya bisa
+  diingatkan **satu kali per jam**, jadi kalau sudah ada yang mengingatkan, ikonnya nonaktif
+  sampai jamnya lewat. Ikon yang sama ada di daftar "Today" di Dashboard.
 
 Jadwal dibuat setiap bulan secara bergantian dan adil, supaya semua orang mendapat pagi dan
 sore. Jadwal bulan baru dikirim ke email Anda saat admin menerbitkannya. Pengingat dikirim
@@ -164,6 +169,9 @@ Buka **Eggs** (lewat **More** di menu bawah).
 - Di bawahnya daftar pembagian telur: tanggal, keluarga, catatan, dan jumlah. Anda bisa
   melihat semua pembagian. Untuk keluarga sendiri, sentuh ikon corong lalu **My family
   only**.
+- **Who received eggs** menampilkan semua keluarga, berapa telur yang sudah diterima, dan
+  kapan terakhir menerima. Keluarga yang belum menerima sama sekali ada paling atas, jadi
+  mudah terlihat siapa yang masih menunggu.
 - Daftar **Stock adjustments** muncul bila admin pernah mengoreksi stok, misalnya karena
   telur pecah atau ada telur yang terlewat dicatat.
 
@@ -203,7 +211,9 @@ Isi laporan seperti biasa, lalu di **Someone else did this shift?** pilih nama A
 
 **Email tidak masuk.**
 Cek folder spam. Pastikan **Send me emails** menyala di Profil dan email Anda sudah alamat
-asli (bukan `@kebunkomunal.com`). Notifikasi di ikon lonceng tetap ada.
+asli. Alamat berakhiran `@kebunkomunal.com` adalah alamat sementara: aplikasi tidak pernah
+mengirim email ke alamat itu, hanya notifikasi di ikon lonceng. Setelah Anda mengisi email asli,
+email mulai masuk.
 
 **Tombol Swap tidak ada di sesi saya.**
 Sesi itu sudah mulai, sudah dilaporkan, atau bulannya belum diterbitkan.

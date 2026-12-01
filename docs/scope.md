@@ -136,6 +136,9 @@ the eggs and a note, so the shift stops showing as pending or missed.
 - The total cannot exceed the eggs in stock.
 - Members see every record (and can filter to their own family) and their
   family's total on the dashboard.
+- **Who received eggs:** a list on the Eggs page, open to every member, with each family on the
+  duty schedule, the eggs it has received in total, and when it last received some. Families
+  with nothing yet come first, so it is clear who is still waiting.
 
 ### 4. Monthly schedule generation
 
@@ -160,6 +163,17 @@ the eggs and a note, so the shift stops showing as pending or missed.
   before at 19:00, Evening shifts the same day at 09:00 (settings
   `reminder.morning` / `reminder.evening`). A reassigned or swapped shift is
   reminded again for its new member.
+- **Placeholder addresses never get email.** A member whose address still ends in
+  `@kebunkomunal.com` (`PLACEHOLDER_EMAIL_DOMAIN`) gets the bell only, however the email
+  switch is set, so no mail bounces to a dummy address. A mail layer check also cancels any
+  direct mail (for example a password reset) to such an address. The member starts receiving
+  email as soon as they set a real address in the first-login pop-up or on Profile.
+- **Remind (anyone):** on the Schedule list (Everyone tab) and the dashboard Today list, a bell
+  button reminds the member on a shift that has no report yet, has not ended, and is today or
+  tomorrow. Anyone except the member themselves can press it. Each shift can be reminded once
+  an hour (`shifts.manual_reminded_at`), whoever pressed it; the button is disabled with the
+  time it works again. The reminder says who asked, goes by email (when the member can get
+  email) and in the app, and is logged in the activity log.
 - In-app Filament notifications mirror the emails. A member who turns
   **Send me emails** off (first-login pop-up or Profile) gets the bell only.
 - **Developer copy:** every email the app sends is also CC'd to `MAIL_CC_ADDRESS` (unset = no

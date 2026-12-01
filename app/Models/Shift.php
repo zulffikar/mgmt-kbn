@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ScheduleStatus;
 use App\Enums\ShiftSession;
 use App\Enums\ShiftStatus;
+use App\Notifications\ShiftReminder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ class Shift extends Model
             'date' => 'date',
             'session' => ShiftSession::class,
             'reminded_at' => 'datetime',
+            'manual_reminded_at' => 'datetime',
         ];
     }
 
@@ -73,6 +75,50 @@ class Shift extends Model
         $day = $this->session === ShiftSession::Morning ? $this->date->copy()->subDay() : $this->date->copy();
 
         return $day->setTimeFromTimeString($time);
+    }
+
+    /** Minutes that must pass before the same shift can be reminded again by hand. */
+    public const REMINDER_COOLDOWN_MINUTES = 60;
+
+    /** A shift nobody has reported yet, that has not ended, today or tomorrow, in a published month. */
+    public function canBeReminded(): bool
+    {
+        return ! $this->report
+            && now()->lt($this->endsAt())
+            && $this->date->lte(today()->addDay())
+            && $this->scheduleMonth?->status === ScheduleStatus::Published;
+    }
+
+    /** When the shift can be reminded again, or null when it can be reminded now. */
+    public function remindableAgainAt(): ?Carbon
+    {
+        $next = $this->manual_reminded_at?->copy()->addMinutes(self::REMINDER_COOLDOWN_MINUTES);
+
+        return $next && $next->isFuture() ? $next : null;
+    }
+
+    /**
+     * Sends the assigned member a reminder on behalf of $by. Returns false when the shift was already
+     * reminded within the last hour. The claim is one conditional update, so two people pressing the
+     * button at the same moment send one reminder.
+     */
+    public function remind(User $by): bool
+    {
+        $claimed = static::query()
+            ->whereKey($this->id)
+            ->where(fn (Builder $q) => $q->whereNull('manual_reminded_at')
+                ->orWhere('manual_reminded_at', '<=', now()->subMinutes(self::REMINDER_COOLDOWN_MINUTES)))
+            ->update(['manual_reminded_at' => now()]);
+
+        if ($claimed === 0) {
+            return false;
+        }
+
+        $this->refresh();
+        $this->assignedUser->notify(new ShiftReminder($this, $by));
+        activity()->causedBy($by)->performedOn($this)->log('reminded');
+
+        return true;
     }
 
     public function hasStarted(): bool

@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\Shift;
 use App\Models\Task;
+use App\Models\User;
 use App\Notifications\Concerns\RespectsEmailPreference;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
@@ -17,7 +18,8 @@ class ShiftReminder extends Notification implements ShouldQueue
 {
     use Queueable, RespectsEmailPreference;
 
-    public function __construct(public Shift $shift) {}
+    /** @param  User|null  $askedBy  the member who pressed Remind; null for the automatic reminder */
+    public function __construct(public Shift $shift, public ?User $askedBy = null) {}
 
     private function when(): string
     {
@@ -29,9 +31,15 @@ class ShiftReminder extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject('Reminder: '.$this->when())
-            ->greeting("Hi {$notifiable->display_name},")
+            ->greeting("Hi {$notifiable->display_name},");
+
+        if ($this->askedBy) {
+            $mail->line("{$this->askedBy->display_name} asked us to remind you.");
+        }
+
+        return $mail
             ->line("You're on the {$this->when()} ({$this->shift->date->format('l, j F')}).")
             ->line('Tasks: '.Task::active()->pluck('name')->join(', ').'.')
             ->line('Remember to fill in the shift report with the eggs collected.')
@@ -41,7 +49,7 @@ class ShiftReminder extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title('Reminder: '.$this->when())
+            ->title(($this->askedBy ? "{$this->askedBy->display_name} reminds you: " : 'Reminder: ').$this->when())
             ->icon('heroicon-o-bell-alert')
             ->actions([Action::make('open')->label('Open schedule')->url(ShiftResource::getUrl('index'))])
             ->getDatabaseMessage();

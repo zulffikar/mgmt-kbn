@@ -26,7 +26,9 @@ class MailCopyTest extends TestCase
     {
         config(['kebun.mail_cc' => 'dev@example.com']);
 
-        User::where('name', 'Awan')->firstOrFail()->notify(new EmailCheck);
+        $awan = User::where('name', 'Awan')->firstOrFail();
+        $awan->update(['email' => 'awan@real.example']);
+        $awan->notify(new EmailCheck);
 
         $this->assertSame(['dev@example.com'], $this->lastCc());
     }
@@ -34,7 +36,7 @@ class MailCopyTest extends TestCase
     public function test_no_copy_is_added_when_the_setting_is_empty_or_the_developer_is_already_a_recipient(): void
     {
         config(['kebun.mail_cc' => null]);
-        Mail::raw('one', fn ($m) => $m->to('awan@kebunkomunal.com'));
+        Mail::raw('one', fn ($m) => $m->to('awan@real.example'));
         $this->assertSame([], $this->lastCc());
 
         config(['kebun.mail_cc' => 'Dev@Example.com']);
