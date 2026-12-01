@@ -332,7 +332,9 @@ kebun.example.com {
 ```
 
 Queue worker (`/etc/systemd/system/mgmt-kbn-queue.service`). Change `/var/www/mgmt-kbn` only
-if `$APP_DIR` differs.
+if `$APP_DIR` differs. **The same path is also in the Caddyfile and in the cron file below**: if
+`$APP_DIR` differs (for example `/var/www/kk.ikiopo.com/mgmt-kbn`), replace it in all three, or the
+worker and the scheduler run in a folder that does not exist and no email or reminder is ever sent.
 
 ```ini
 # /etc/systemd/system/mgmt-kbn-queue.service
@@ -471,6 +473,47 @@ Run the release command as usual. It runs one new additive migration
 - Nothing new is needed in `.env`.
 
 ## 13. Troubleshooting and open items
+
+### Emails or reminders are not sent
+
+Set `APP_DIR` to the real folder first (the examples use `/var/www/kk.ikiopo.com/mgmt-kbn`). Run as root.
+
+```bash
+export APP_DIR="/var/www/kk.ikiopo.com/mgmt-kbn"
+cd "$APP_DIR" && pwd
+systemctl cat mgmt-kbn-queue | grep -E "WorkingDirectory|ExecStart|User="   # path must be $APP_DIR
+cat /etc/cron.d/mgmt-kbn; ls -l /etc/cron.d/mgmt-kbn                          # path must be $APP_DIR, root:root, 644
+systemctl is-active mgmt-kbn-queue; journalctl -u mgmt-kbn-queue -n 15 --no-pager
+journalctl -u cron --since "10 min ago" --no-pager | grep -c mgmt-kbn          # 1 or more: cron runs the scheduler
+sudo -u www-data php artisan schedule:list                                     # includes shifts:remind
+sudo -u www-data php artisan queue:failed
+grep -E "^(APP_URL|APP_TIMEZONE|QUEUE_CONNECTION|QR_URL|MAIL_[A-Z_]*)=" .env | sed -E 's/(PASSWORD=).*/\1(hidden)/'
+sudo -u www-data php artisan tinker --execute 'App\Models\User::all()->each(fn($u)=>print($u->name.": ".$u->email." ".($u->hasPlaceholderEmail()?"PLACEHOLDER (no email)":"ok")."\n"));'
+```
+
+| What you see | Fix |
+|---|---|
+| Queue service or cron points at the wrong folder | `sed -i "s#/var/www/mgmt-kbn#$APP_DIR#g" /etc/systemd/system/mgmt-kbn-queue.service`, then `systemctl daemon-reload && systemctl enable --now mgmt-kbn-queue && systemctl restart mgmt-kbn-queue`. Rewrite `/etc/cron.d/mgmt-kbn` with the real path, `chown root:root`, `chmod 644`. |
+| Queue is not `active` | `journalctl -u mgmt-kbn-queue -n 50`; fix the cause, then `systemctl restart mgmt-kbn-queue`. Without the worker no email is sent. |
+| `QUEUE_CONNECTION` is not `database` | Set it, then rebuild the config cache (below). |
+| `APP_TIMEZONE` is not `Asia/Jakarta` | Set it: reminder times (19:00 and 09:00) use it. |
+| `APP_URL` or `QR_URL` are wrong | Set both to the live address (`QR_URL` defaults to `https://kk.kebunkomunal.com`). |
+| `queue:failed` lists jobs | Read the error (usually the Gmail login), fix `MAIL_*`, then `php artisan queue:retry all`. |
+| Members listed as PLACEHOLDER | By design: addresses ending in `@kebunkomunal.com` get in-app notifications only. They start receiving email after they set a real address (Dashboard banner). |
+| A month's reminders never go out | The month must be **published**; a draft sends nothing. |
+
+After any `.env` change: `sudo -u deploy bash -c "cd '$APP_DIR' && php artisan optimize:clear && php artisan optimize" && systemctl restart mgmt-kbn-queue`.
+
+Prove email end to end (the human confirms the inbox, spam included):
+
+```bash
+sudo -u www-data php artisan tinker --execute '$u=App\Models\User::where("email","izulffikar@gmail.com")->firstOrFail(); $u->notify(new App\Notifications\EmailCheck); echo "queued\n";'
+sleep 10; journalctl -u mgmt-kbn-queue -n 5 --no-pager      # EmailCheck ... DONE
+sudo -u www-data php artisan queue:failed                   # no failed jobs
+sudo -u www-data php artisan shifts:remind                  # "Sent N reminders."
+```
+
+### Other problems
 
 | Symptom | Likely cause and fix |
 |---|---|

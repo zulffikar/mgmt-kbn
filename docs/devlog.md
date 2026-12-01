@@ -2,6 +2,20 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-01 20:00 WIB — Reminder test in MailHog, "mail not sent" checklist for the server
+
+- **Request:** run the app and test the email reminder (it does not work on live); then instructions to patch the live server.
+- **Local test (MailHog, temporary real-looking addresses and a published December, all restored):** the automatic
+  `shifts:remind` sent one email; the Remind button sent one saying who asked; a second press in the hour was refused;
+  a placeholder-address member got only the bell; the developer CC was added; no failed jobs. Added a `kbn-scheduler`
+  podman container (`php artisan schedule:work`) next to `kbn-web` and `kbn-queue`.
+- **Finding:** the live app is in `/var/www/kk.ikiopo.com/mgmt-kbn`, not `/var/www/mgmt-kbn`. The systemd queue unit and
+  the cron file in `docs/deploy.md` use `/var/www/mgmt-kbn`; copied as written they run in a folder that does not exist,
+  so no email or reminder is sent. This is the likely cause; it is not confirmed (no server access from here).
+- **What changed:** `docs/deploy.md` step 10 now says the path is in three files; section 13 has an "Emails or reminders
+  are not sent" checklist with commands and fixes.
+- **Next:** run the checklist on the server and send the output if something is still wrong.
+
 ## 2026-12-01 13:00 WIB — Dashboard banner to finish the account set-up
 
 - **Question:** does the set-up reminder appear only at login? Members with "Remember me" stay signed in.
