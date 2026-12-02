@@ -509,6 +509,17 @@ gets one bell notification for the entries in `resources/changelog.md` and sees 
 the same command also runs daily at 07:30 from the scheduler. Running it twice sends nothing new. Existing
 admins start with nothing read, so they see all entries once.
 
+### Release of 2026-12-05 (Add to calendar)
+
+Run the release command. No migration and nothing in `.env`. A new route `/calendar/{month}` downloads a
+member's shifts as an `.ics` file, and guests are sent to `/admin/login` (set in `bootstrap/app.php`). Caddy
+needs no change: it already sends every path to PHP.
+
+### Release of 2026-12-05 (second email)
+
+Run the release command. One additive migration (`users.second_email`, nullable). Nothing is needed in
+`.env`. Existing members have no second email until they add one.
+
 ## 13. Troubleshooting and open items
 
 ### Emails or reminders are not sent

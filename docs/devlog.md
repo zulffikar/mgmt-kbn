@@ -2,6 +2,44 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-05 11:00 WIB — Second email per member
+
+- **Request:** every member may have a second email; if filled, both receive the reminder emails.
+- **What changed:** migration `2026_12_05_090000` (`users.second_email`); `User::mailAddresses()` and
+  `routeNotificationForMail()` so every email goes to both addresses in one message; `notificationChannels()`
+  now looks at the real addresses; a shared `SecondEmailInput` field on Profile, the first-login pop-up, and the
+  admin member form; the activity log tracks it. Docs: scope, data model, guide, deploy note, changelog.
+- **Decisions:**
+  - One message with two recipients, not two messages: one queue job, one developer copy, and the Remind
+    cooldown and "reminded" flags stay per shift.
+  - The same placeholder rule as the first address: refused in the form, and skipped when mailing.
+  - Not a second login: it is only a delivery address. A password reset also goes to both addresses.
+  - A placeholder login email with a real second address now gets mail at the second address.
+- **Verification:** `php artisan test` passed (173; 8 new in `SecondEmailTest`). Mutation checks: not skipping
+  placeholders and not removing a duplicate address each fail a test. In a 390px browser as a member: the field
+  shows on Profile.
+- **Not verified:** a real delivery to two inboxes (tests use the array mailer); the admin member form in a
+  browser; nothing was run on live.
+
+## 2026-12-05 10:00 WIB — Add shifts to the phone calendar
+
+- **Request:** let every member add their schedule to their calendar. Chosen: a one-time `.ics` download, one tap
+  for the whole month (not one button per shift, not a subscription link).
+- **What changed:** `GET /calendar/{month}` (`CalendarController`), `ShiftCalendar` service that writes the file,
+  an **Add to calendar** header button on the Schedule page (follows the Month filter, hidden when the member has
+  no shifts in it), a link in the `SchedulePublished` email, `redirectGuestsTo('/admin/login')`. No migration.
+  Docs: scope, deploy release note, Indonesian guide, changelog entry.
+- **Decisions:**
+  - Times are written in UTC (`...Z`) so no VTIMEZONE block is needed and every calendar shows Jakarta time.
+  - Stable UID per shift, so importing again does not duplicate. A shift that was swapped away stays in a calendar
+    that already imported it; this is stated in the guide and in the changelog.
+  - Subscription link (auto-updating) not built: it needs a secret token per member; can be added later.
+  - A past shift of the month is included; harmless.
+- **Verification:** `php artisan test` (7 new in `CalendarExportTest`). Mutation checks: dropping the "own shifts"
+  filter and dropping the UTC conversion each fail a test. In a 390px browser as a member: button shown, the file
+  downloads with the right headers and 7 events.
+- **Not verified:** importing the file into a real Google/Apple calendar app; nothing was run on live.
+
 ## 2026-12-04 10:00 WIB — "What's new" for admins
 
 - **Request:** show the admins a list of updates at login or in the notifications, so they notice changes.

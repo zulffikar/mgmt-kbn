@@ -47,6 +47,9 @@ Isi:
   email ini.
 - **New password** dan **Confirm new password:** kata sandi baru milik Anda sendiri. Tidak
   boleh sama dengan kata sandi lama.
+- **Second email (optional):** email kedua, misalnya milik istri. Semua email yang dikirim
+  ke Anda (jadwal, pengingat, tukar jadwal, telur) juga dikirim ke sini. Boleh dikosongkan.
+  Email kedua tidak dipakai untuk masuk ke aplikasi.
 - **Send me emails:** nyalakan kalau mau menerima email. Bisa diubah kapan saja di halaman
   Profil.
 
@@ -112,6 +115,12 @@ Buka **Schedule** di menu bawah.
   laporan sampai sesi berakhir).
 - Daftar langsung terbuka di bulan jadwal Anda berikutnya. Untuk bulan lain, atau
   menyaring berdasarkan anggota dan sesi, sentuh ikon corong.
+- Tombol **Add to calendar** di atas daftar memasukkan semua sesi Anda di bulan yang sedang
+  tampil ke kalender HP (Google Calendar, Apple, Outlook) sekaligus. Sentuh tombolnya, lalu
+  buka file `jadwal-kebun-....ics` yang terunduh dan pilih **Add**. Tiap sesi muncul lengkap
+  dengan jam dan pengingat 1 jam sebelum mulai. Ini salinan satu kali: kalau jadwal Anda
+  berubah karena tukar jadwal, hapus sesi yang sudah tidak jadi milik Anda dari kalender,
+  atau unduh ulang file bulan itu. Tombol yang sama juga ada di link email jadwal bulanan.
 - Tombol **Swap** di baris Anda dipakai untuk [tukar jadwal](#4-tukar-jadwal).
 - **Ikon lonceng (Remind)** muncul di sesi anggota lain yang belum dilaporkan, untuk hari ini
   dan besok. Siapa pun boleh menekannya untuk mengingatkan petugasnya. Petugas menerima
@@ -197,7 +206,9 @@ Sentuh lingkaran dengan inisial Anda di kanan atas, lalu **Profile**.
 
 - Ubah **Name**, **Email address**, dan **New password**. Mengubah email atau kata sandi
   meminta kata sandi Anda saat ini.
-- **Send me emails:** matikan kalau tidak mau menerima email. Notifikasi tetap muncul di
+- **Second email (optional):** isi kalau pasangan atau anggota keluarga lain juga mau menerima
+  pengingat. Kedua alamat menerima email yang sama. Kosongkan untuk menghapusnya.
+- **Send me emails:** matikan kalau tidak mau menerima email (berlaku untuk kedua alamat). Notifikasi tetap muncul di
   ikon lonceng di aplikasi.
 
 **Lonceng** di kanan atas menampilkan semua pemberitahuan: jadwal baru, pengingat, permintaan

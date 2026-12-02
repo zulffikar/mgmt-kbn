@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Filament\Forms\SecondEmailInput;
 use App\Models\User;
 use Closure;
 use Filament\Forms\Components\TextInput;
@@ -20,6 +21,7 @@ class UserForm
                     ->schema([
                         TextInput::make('name')->required()->maxLength(80),
                         TextInput::make('email')->email()->required()->maxLength(255)->unique(ignoreRecord: true),
+                        SecondEmailInput::make(),
                         TextInput::make('password')
                             ->password()
                             ->revealable()

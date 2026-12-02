@@ -23,7 +23,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at', 'changelog_seen_until'])]
+#[Fillable(['name', 'email', 'second_email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at', 'changelog_seen_until'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasLocalePreference, HasName
 {
@@ -88,13 +88,29 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
         return static::isPlaceholderEmail((string) $this->email);
     }
 
+    /** The real addresses emails go to: the login email and the optional second one. A placeholder is never included. */
+    public function mailAddresses(): array
+    {
+        return collect([$this->email, $this->second_email])
+            ->filter(fn ($address) => filled($address) && ! static::isPlaceholderEmail($address))
+            ->unique(fn (string $address) => strtolower($address))
+            ->values()
+            ->all();
+    }
+
+    /** Where the mail channel delivers: every real address of the member. */
+    public function routeNotificationForMail(): array
+    {
+        return $this->mailAddresses();
+    }
+
     /**
      * Channels for a notification: email only when the member left it on and has a real address
      * (a placeholder address would only bounce); the in-app bell always.
      */
     public function notificationChannels(): array
     {
-        return $this->email_notifications && ! $this->hasPlaceholderEmail() ? ['mail', 'database'] : ['database'];
+        return $this->email_notifications && $this->mailAddresses() !== [] ? ['mail', 'database'] : ['database'];
     }
 
     /** App updates (What's new) this user has not read yet. Only admins are shown them. */
@@ -161,6 +177,6 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['name', 'email', 'is_active', 'on_schedule', 'email_notifications'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['name', 'email', 'second_email', 'is_active', 'on_schedule', 'email_notifications'])->logOnlyDirty();
     }
 }

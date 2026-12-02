@@ -211,10 +211,25 @@ Purpose: measure how long a purchase of feed lasts, so the next purchase can be 
   email) and in the app, and is logged in the activity log.
 - In-app Filament notifications mirror the emails. A member who turns
   **Send me emails** off (first-login pop-up or Profile) gets the bell only.
+- **Second email:** each member can add an optional second address (`users.second_email`, for example a
+  spouse) on Profile, the first-login pop-up, or the admin's member form. Every email to the member goes to
+  both addresses in one message (`User::routeNotificationForMail`), and the **Send me emails** switch covers
+  both. It must be a real address, different from the login email (a `@kebunkomunal.com` placeholder is
+  refused, and never mailed even if it got in). It is not used to log in. A member whose login email is still a
+  placeholder but who has a real second address does receive mail there.
 - **Developer copy:** every email the app sends is also CC'd to `MAIL_CC_ADDRESS` (unset = no
   copy), so the developer can check delivery. Members see that address in the CC line.
 - Eggs recorded for a family notify that family (email + bell). A test email is
   sent when a member sets up their account, to confirm the address works.
+
+- **Add to calendar:** a button on the Schedule page downloads the member's shifts of the month shown in
+  the Month filter as one `.ics` file (`GET /calendar/{month}`, signed-in members only; a guest is sent to
+  the login page first). Only the member's own shifts of a published month; a draft month or a member
+  without shifts gets 404, and the button is hidden then. Each event has the session, the times (written in
+  UTC, so every calendar shows Jakarta time correctly), the active tasks, a link, and a reminder 1 hour
+  before. The UID is `shift-{id}@kebunkomunal`, so importing the same file twice does not duplicate. It is a
+  one-time copy, not a subscription: a swap made later does not change a calendar that already imported
+  it. The monthly schedule email carries the same link.
 
 ### 6. Schedule swaps
 

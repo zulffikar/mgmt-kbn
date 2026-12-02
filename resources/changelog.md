@@ -9,6 +9,18 @@ pengguna, ditulis dengan bahasa sehari-hari. Format entri:
 
 Tanggal dan jam (WIB) menentukan apa yang masih baru bagi admin. Baris Link boleh dihilangkan.
 
+## 2026-12-05 11:00 Email kedua untuk setiap anggota
+Link: Buka Users | /admin/users
+- Setiap anggota bisa mengisi email kedua (misalnya milik istri) di Profile, di jendela pengaturan akun, atau lewat form anggota oleh admin.
+- Semua email (jadwal, pengingat, tukar jadwal, telur) dikirim ke kedua alamat. Email kedua tidak dipakai untuk masuk.
+- Alamat sementara @kebunkomunal.com ditolak, dan tidak pernah dikirimi email.
+
+## 2026-12-05 09:00 Tambah jadwal ke kalender
+Link: Buka Schedule | /admin/schedule
+- Semua anggota bisa memasukkan jadwal sebulan ke kalender HP dengan satu tombol, **Add to calendar**, di halaman Schedule.
+- Hasilnya adalah salinan satu kali. Kalau ada tukar jadwal setelahnya, kalender tidak ikut berubah dan perlu diunduh ulang.
+- Link yang sama ada di email jadwal bulanan.
+
 ## 2026-12-04 09:00 Daftar pembaruan untuk admin
 Link: Buka What's new | /admin/whats-new
 - Admin mendapat banner di Dashboard dan satu notifikasi lonceng setiap ada pembaruan aplikasi.

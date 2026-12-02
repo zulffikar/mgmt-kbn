@@ -2,6 +2,7 @@
 
 namespace App\Filament\Actions;
 
+use App\Filament\Forms\SecondEmailInput;
 use App\Models\User;
 use App\Notifications\EmailCheck;
 use Closure;
@@ -36,6 +37,7 @@ class OnboardingAction
             ->modalCancelActionLabel('Later')
             ->fillForm(fn () => [
                 'email' => User::isPlaceholderEmail(auth()->user()->email) ? null : auth()->user()->email,
+                'second_email' => auth()->user()->second_email,
                 'email_notifications' => true,
             ])
             ->schema([
@@ -52,6 +54,7 @@ class OnboardingAction
                             }
                         },
                     ]),
+                SecondEmailInput::make(),
                 TextInput::make('password')
                     ->label('New password')
                     ->password()
@@ -81,6 +84,7 @@ class OnboardingAction
                 $user = auth()->user();
                 $user->update([
                     'email' => $data['email'],
+                    'second_email' => $data['second_email'] ?? null,
                     'password' => $data['password'],
                     'email_notifications' => (bool) $data['email_notifications'],
                     'onboarded_at' => now(),
@@ -95,7 +99,7 @@ class OnboardingAction
 
                 Notification::make()
                     ->title('Account set up')
-                    ->body($user->email_notifications ? "A test email is on its way to {$user->email}." : 'Emails are off; the bell in the app still works.')
+                    ->body($user->email_notifications ? 'A test email is on its way to '.collect($user->mailAddresses())->join(' and ').'.' : 'Emails are off; the bell in the app still works.')
                     ->success()
                     ->send();
             });

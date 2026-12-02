@@ -31,6 +31,7 @@ class SchedulePublished extends Notification implements ShouldQueue
         }
 
         return $mail
+            ->line('Mau masuk ke kalender HP? Unduh file jadwalnya di sini lalu buka: '.route('calendar.month', $this->month))
             ->line('Kalau ada yang berhalangan, tukar jadwal dengan anggota lain lewat halaman Jadwal ya. Tidak perlu izin admin.')
             ->action('Lihat jadwal', ShiftResource::getUrl('index'));
     }
