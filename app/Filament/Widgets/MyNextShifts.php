@@ -24,7 +24,7 @@ class MyNextShifts extends TableWidget
             ->heading('My next shifts')
             ->query(fn (): Builder => Shift::query()
                 ->openForChanges()
-                ->where('assigned_user_id', auth()->id())
+                ->where(fn (Builder $q) => $q->where('assigned_user_id', auth()->id())->orWhere('backup_user_id', auth()->id()))
                 ->whereDoesntHave('report')
                 ->with('report')
                 ->chronological()

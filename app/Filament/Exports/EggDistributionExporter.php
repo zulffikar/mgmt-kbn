@@ -26,6 +26,7 @@ class EggDistributionExporter extends Exporter
             ExportColumn::make('batch')->state(fn (EggDistribution $record) => $record->batch?->number),
             ExportColumn::make('family')->state(fn (EggDistribution $record) => $record->user->display_name),
             ExportColumn::make('eggs')->state(fn (EggDistribution $record) => $record->quantity),
+            ExportColumn::make('status')->state(fn (EggDistribution $record) => $record->isSkipped() ? 'Skipped' : 'Given'),
             ExportColumn::make('notes'),
         ];
     }

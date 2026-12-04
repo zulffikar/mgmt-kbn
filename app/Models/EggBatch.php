@@ -59,7 +59,7 @@ class EggBatch extends Model
     /**
      * Every active member (the admin who has no shifts included) and the eggs each got in this batch.
      *
-     * @return Collection<int, array{user: User, eggs: int, received: bool}>
+     * @return Collection<int, array{user: User, eggs: int, received: bool, skipped: bool}>
      */
     public function roster(): Collection
     {
@@ -72,7 +72,9 @@ class EggBatch extends Model
             ->map(fn (User $user) => [
                 'user' => $user,
                 'eggs' => (int) ($eggs[$user->id] ?? 0),
-                'received' => $this->is_archive || $eggs->has($user->id),
+                'received' => $this->is_archive || (int) ($eggs[$user->id] ?? 0) > 0,
+                // Recorded with 0 eggs only: skipped this round, not "not yet".
+                'skipped' => ! $this->is_archive && $eggs->has($user->id) && (int) $eggs[$user->id] === 0,
             ]);
     }
 

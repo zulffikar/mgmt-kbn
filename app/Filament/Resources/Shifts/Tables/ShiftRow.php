@@ -68,6 +68,9 @@ class ShiftRow
         if ($member) {
             $parts[] = $record->assigned_user_id === auth()->id() ? 'you' : $record->assignedUser->display_name;
         }
+        if ($record->backup_user_id && ! $record->report) {
+            $parts[] = 'backup: '.($record->backup_user_id === auth()->id() ? 'you' : $record->backupUser->display_name);
+        }
         if ($record->report && $record->report->performed_by_id !== $record->assigned_user_id) {
             $parts[] = 'covered by '.$record->report->performedBy->display_name;
         }

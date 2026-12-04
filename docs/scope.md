@@ -141,6 +141,12 @@ the eggs and a note, so the shift stops showing as pending or missed.
   form pre-selects. The Eggs page lists the batches, newest first, open to every member: for each
   batch it shows **every active member, the admin without shifts (Pak Muflih) included**, with a
   check and the eggs received, or "Not yet". This replaces the earlier "Who received eggs" list.
+- **Skip a family:** the distribution form has a **Skip this family** switch (away, not receiving this
+  round). It hides the egg count and saves the record with **0 eggs** and an optional reason in the notes,
+  so the batch list shows "Skipped" instead of "Not yet" and counts it ("6 of 11 received · 1 skipped").
+  A skipped family gets no "eggs received" email, the stock does not change, and the Excel export has a
+  Status column (Given / Skipped). A real distribution still needs at least 1 egg. A family that got eggs
+  and also has a skip record in the same batch counts as received. No migration.
 - **Start new batch (admin):** a button on the Eggs page; the start date defaults to today. It
   finishes the running batch; later records go to the new one. The first batch starts by itself
   when the first record is made on an installation that has none.
@@ -231,7 +237,18 @@ Purpose: measure how long a purchase of feed lasts, so the next purchase can be 
   one-time copy, not a subscription: a swap made later does not change a calendar that already imported
   it. The monthly schedule email carries the same link.
 
-### 6. Schedule swaps
+### 6. Schedule swaps and backups
+
+- **Backup (Cover):** when a member is away, any other member can take over their shift with the **Cover**
+  button on a row of the Schedule or the dashboard Today list (shifts of a published month that have no
+  report and have not ended). No approval. The assigned member stays the owner, so next month's fairness
+  count is unchanged; the row says "backup: name". The owner and the backup are notified (email + bell),
+  the backup gets the automatic reminder (the owner still gets it too) and sees the shift under Mine, My
+  next shifts, and the duty pop-up. A report the backup fills counts as **Covered**. The backup, the owner,
+  or an admin can remove it (Undo / Remove backup). An admin can name any member as backup and replace one;
+  a member cannot replace an existing backup. A swap or reassignment clears the backup. Stored in
+  `shifts.backup_user_id` and `backup_note`; the attendance export has a Backup column.
+
 
 - A member picks one of their shifts and asks a specific member to take it,
   optionally offering to take one of the other member's shifts in return.
@@ -259,6 +276,9 @@ the queue, and arrives as a download link in the notifications bell:
 
 - **Reports:** one row per shift report (date, session, assigned, done by,
   covered, tasks, eggs, notes).
+- **Reports screen (phone):** one compact row per report (date, session icon, who did it, the first line
+  of the note, eggs), like the Schedule rows. A badge shows only when needed: "Covered" or "n/m tasks".
+  Tap a row to open the report. The filters sit behind the funnel icon.
 - **Schedule:** attendance, one row per shift with status and who did it.
 - **Eggs:** one row per distribution: date, family, eggs, notes.
 

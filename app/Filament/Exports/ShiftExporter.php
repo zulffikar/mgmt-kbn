@@ -15,7 +15,7 @@ class ShiftExporter extends Exporter
 
     public static function modifyQuery(Builder $query): Builder
     {
-        return $query->with(['assignedUser', 'report.performedBy'])->chronological();
+        return $query->with(['assignedUser', 'backupUser', 'report.performedBy'])->chronological();
     }
 
     public static function getColumns(): array
@@ -28,6 +28,8 @@ class ShiftExporter extends Exporter
             ExportColumn::make('assigned')
                 ->label('Assigned member')
                 ->state(fn (Shift $record) => $record->assignedUser->display_name),
+            ExportColumn::make('backup')
+                ->state(fn (Shift $record) => $record->backupUser?->display_name),
             ExportColumn::make('status')
                 ->state(fn (Shift $record) => $record->status()->getLabel()),
             ExportColumn::make('done_by')

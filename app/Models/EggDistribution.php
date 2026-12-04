@@ -34,6 +34,12 @@ class EggDistribution extends Model
         return $this->belongsTo(User::class, 'created_by_id');
     }
 
+    /** A family recorded with 0 eggs: skipped this round (away, not receiving), so the batch list can tell it from "not yet". */
+    public function isSkipped(): bool
+    {
+        return $this->quantity === 0;
+    }
+
     /** Eggs collected, plus adjustments (signed), minus eggs distributed. */
     public static function stock(): int
     {

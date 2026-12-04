@@ -17,11 +17,12 @@ class SendShiftReminders extends Command
         $sent = Shift::openForChanges()
             ->whereDate('date', '<=', today()->addDay())
             ->whereNull('reminded_at')
-            ->with('assignedUser')
+            ->with(['assignedUser', 'backupUser'])
             ->get()
             ->filter(fn (Shift $shift) => ! $shift->hasStarted() && now()->gte($shift->remindAt()))
             ->each(function (Shift $shift) {
-                $shift->assignedUser->notify(new ShiftReminder($shift));
+                // The backup is reminded as well as the assigned member (who may be away, or may still do it).
+                collect([$shift->assignedUser, $shift->backupUser])->filter()->each->notify(new ShiftReminder($shift));
                 // Not through update(): reassigning clears this, saving it must not log activity noise.
                 $shift->newQuery()->whereKey($shift->id)->update(['reminded_at' => now()]);
             })

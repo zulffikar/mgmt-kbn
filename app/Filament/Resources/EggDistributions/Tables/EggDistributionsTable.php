@@ -46,7 +46,8 @@ class EggDistributionsTable
                             ->description(fn (EggDistribution $record) => collect([$record->batch?->label(), $record->notes])->filter()->join(' · ') ?: null),
                     ]),
                     TextColumn::make('quantity')
-                        ->formatStateUsing(fn (int $state) => $state.' '.($state === 1 ? 'egg' : 'eggs'))
+                        ->formatStateUsing(fn (int $state) => $state === 0 ? 'Skipped' : $state.' '.($state === 1 ? 'egg' : 'eggs'))
+                        ->color(fn (int $state) => $state === 0 ? 'gray' : null)
                         ->weight(FontWeight::Medium)
                         ->grow(false),
                 ]),

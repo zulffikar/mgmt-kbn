@@ -27,11 +27,11 @@
                         <div class="kbn-batch-title">{{ $batch->label() }}@if ($batch->id === $currentId) · running @endif</div>
                         <div class="kbn-batch-sub">{{ $batch->started_on->format('D, j M Y') }}@if ($batch->note) · {{ $batch->note }}@endif</div>
                     </div>
-                    <span class="kbn-batch-count @if ($row['received'] === $row['roster']->count()) is-done @endif">
+                    <span class="kbn-batch-count @if ($row['received'] + $row['skipped'] === $row['roster']->count()) is-done @endif">
                         @if ($batch->is_archive)
                             earlier round · all received
                         @else
-                            {{ $row['received'] }} of {{ $row['roster']->count() }} received
+                            {{ $row['received'] }} of {{ $row['roster']->count() }} received @if ($row['skipped'] > 0)· {{ $row['skipped'] }} skipped @endif
                         @endif
                     </span>
                 </summary>
@@ -43,12 +43,16 @@
                             <div class="kbn-roster-row">
                                 @if ($member['received'])
                                     <x-filament::icon icon="heroicon-m-check-circle" style="color: var(--success-600)" />
+                                @elseif ($member['skipped'])
+                                    <x-filament::icon icon="heroicon-o-minus-circle" style="color: var(--gray-400)" />
                                 @else
                                     <x-filament::icon icon="heroicon-o-clock" style="color: var(--gray-400)" />
                                 @endif
                                 <span class="name">{{ $member['user']->display_name }}</span>
                                 @if ($member['received'])
                                     <span class="got">{{ $member['eggs'] }} {{ $member['eggs'] === 1 ? 'egg' : 'eggs' }}</span>
+                                @elseif ($member['skipped'])
+                                    <span class="not-yet">Skipped</span>
                                 @else
                                     <span class="not-yet">Not yet</span>
                                 @endif

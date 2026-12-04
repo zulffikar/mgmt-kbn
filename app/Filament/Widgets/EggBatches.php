@@ -28,6 +28,7 @@ class EggBatches extends Widget
                 'batch' => $batch,
                 'roster' => $roster,
                 'received' => $roster->where('received', true)->count(),
+                'skipped' => $roster->where('skipped', true)->count(),
                 'eggs' => $batch->is_archive ? null : $roster->sum('eggs'),
             ];
         });

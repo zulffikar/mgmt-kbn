@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Shifts\Tables;
 
 use App\Enums\ScheduleStatus;
 use App\Enums\ShiftSession;
+use App\Filament\Actions\BackupShiftAction;
 use App\Filament\Actions\MarkShiftDoneAction;
 use App\Filament\Actions\RemindShiftAction;
 use App\Filament\Actions\RequestSwapAction;
@@ -73,6 +74,8 @@ class ShiftsTable
                     ->url(fn (Shift $record) => self::reportUrl($record))
                     ->visible(fn (Shift $record) => self::reportUrl($record) !== null && ! $record->report),
                 RemindShiftAction::make(),
+                BackupShiftAction::make(),
+                BackupShiftAction::remove(),
                 RequestSwapAction::forRow()->button()->outlined()->size(Size::Small)->icon(null),
                 // Admin extras stay behind one menu so a row keeps its single main action.
                 ActionGroup::make([

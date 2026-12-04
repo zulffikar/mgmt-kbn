@@ -10,10 +10,23 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class EggDistributionForm
 {
+    /** A skipped family is saved with 0 eggs; the switch itself is not stored. */
+    public static function withQuantity(array $data): array
+    {
+        if ($data['skip'] ?? false) {
+            $data['quantity'] = 0;
+        }
+        unset($data['skip']);
+
+        return $data;
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -40,6 +53,11 @@ class EggDistributionForm
                         ->get()
                         ->pluck('display_name', 'id'))
                     ->required(),
+                Toggle::make('skip')
+                    ->label('Skip this family')
+                    ->helperText('Away or not receiving eggs this time. Saved as 0 eggs, so the batch list shows "Skipped" instead of "Not yet".')
+                    ->live()
+                    ->afterStateHydrated(fn (Toggle $component, ?EggDistribution $record) => $component->state($record?->isSkipped() ?? false)),
                 TextInput::make('quantity')
                     ->label('Total eggs')
                     ->helperText(fn (?EggDistribution $record) => 'In stock: '.EggDistribution::available($record).' eggs.')
@@ -47,7 +65,8 @@ class EggDistributionForm
                     ->integer()
                     ->minValue(1)
                     ->suffix('eggs')
-                    ->required()
+                    ->required(fn (Get $get) => ! $get('skip'))
+                    ->hidden(fn (Get $get) => (bool) $get('skip'))
                     ->rules([
                         fn (?EggDistribution $record): Closure => function (string $attribute, $value, Closure $fail) use ($record) {
                             $available = EggDistribution::available($record);
@@ -56,7 +75,7 @@ class EggDistributionForm
                             }
                         },
                     ]),
-                Textarea::make('notes')->rows(2),
+                Textarea::make('notes')->label(fn (Get $get) => $get('skip') ? 'Reason (optional)' : 'Notes')->rows(2),
             ]);
     }
 }

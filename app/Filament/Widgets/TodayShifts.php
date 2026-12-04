@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Actions\BackupShiftAction;
 use App\Filament\Actions\MarkShiftDoneAction;
 use App\Filament\Actions\RemindShiftAction;
 use App\Filament\Resources\Shifts\Tables\ShiftRow;
@@ -28,7 +29,7 @@ class TodayShifts extends TableWidget
             ->query(fn (): Builder => Shift::query()
                 ->whereDate('date', today())
                 ->whereHas('scheduleMonth', fn (Builder $q) => $q->where('status', 'published'))
-                ->with(['assignedUser', 'scheduleMonth', 'report.performedBy'])
+                ->with(['assignedUser', 'backupUser', 'scheduleMonth', 'report.performedBy'])
                 ->chronological())
             ->paginated(false)
             ->emptyStateHeading('No shifts today')
@@ -43,6 +44,8 @@ class TodayShifts extends TableWidget
                     ->url(fn (Shift $record) => ShiftsTable::reportUrl($record))
                     ->visible(fn (Shift $record) => ! $record->report && ShiftsTable::reportUrl($record) !== null),
                 RemindShiftAction::make(),
+                BackupShiftAction::make(),
+                BackupShiftAction::remove(),
                 ActionGroup::make([MarkShiftDoneAction::make()]),
             ]);
     }

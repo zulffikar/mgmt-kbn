@@ -20,15 +20,15 @@ class RemindShiftAction
             ->icon(Heroicon::OutlinedBellAlert)
             ->iconButton()
             ->color('gray')
-            ->visible(fn (Shift $record) => $record->assigned_user_id !== auth()->id() && $record->canBeReminded())
+            ->visible(fn (Shift $record) => ! in_array(auth()->id(), [$record->assigned_user_id, $record->backup_user_id], true) && $record->canBeReminded())
             ->disabled(fn (Shift $record) => $record->remindableAgainAt() !== null)
             ->tooltip(fn (Shift $record) => ($at = $record->remindableAgainAt())
                 ? 'Reminded already. Again after '.$at->format('H:i').'.'
-                : 'Remind '.$record->assignedUser->display_name)
+                : 'Remind '.$record->responsibleUser()->display_name)
             ->requiresConfirmation()
-            ->modalHeading(fn (Shift $record) => 'Remind '.$record->assignedUser->display_name.'?')
+            ->modalHeading(fn (Shift $record) => 'Remind '.$record->responsibleUser()->display_name.'?')
             ->modalDescription(fn (Shift $record) => 'They get a reminder for '.$record->label()
-                .($record->assignedUser->notificationChannels() === ['database'] ? ' in the app (they have no real email address yet).' : ' by email and in the app.')
+                .($record->responsibleUser()->notificationChannels() === ['database'] ? ' in the app (they have no real email address yet).' : ' by email and in the app.')
                 .' A shift can be reminded once an hour.')
             ->modalSubmitActionLabel('Send reminder')
             ->action(function (Shift $record) {
@@ -44,7 +44,7 @@ class RemindShiftAction
                     return;
                 }
 
-                $member = $record->assignedUser;
+                $member = $record->responsibleUser();
                 Notification::make()
                     ->title('Reminder sent to '.$member->display_name)
                     ->body($member->notificationChannels() === ['database']

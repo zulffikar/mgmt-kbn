@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ScheduleStatus;
 use App\Enums\ShiftSession;
 use App\Enums\ShiftStatus;
+use App\Notifications\ShiftBackupChanged;
 use App\Notifications\ShiftReminder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,10 +13,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use RuntimeException;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
-#[Fillable(['schedule_month_id', 'date', 'session', 'starts_at', 'ends_at', 'assigned_user_id'])]
+#[Fillable(['schedule_month_id', 'date', 'session', 'starts_at', 'ends_at', 'assigned_user_id', 'backup_user_id', 'backup_note'])]
 class Shift extends Model
 {
     use LogsActivity;
@@ -32,10 +34,12 @@ class Shift extends Model
 
     protected static function booted(): void
     {
-        // A reassigned (or swapped) shift needs a fresh reminder for its new member.
+        // A reassigned (or swapped) shift needs a fresh reminder for its new member, and starts without a backup.
         static::saving(function (Shift $shift) {
             if ($shift->exists && $shift->isDirty('assigned_user_id')) {
                 $shift->reminded_at = null;
+                $shift->backup_user_id = null;
+                $shift->backup_note = null;
             }
         });
     }
@@ -48,6 +52,17 @@ class Shift extends Model
     public function assignedUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_user_id');
+    }
+
+    public function backupUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'backup_user_id');
+    }
+
+    /** Who is expected to do the shift: the backup when there is one, else the assigned member. */
+    public function responsibleUser(): User
+    {
+        return $this->backupUser ?? $this->assignedUser;
     }
 
     public function report(): HasOne
@@ -115,10 +130,65 @@ class Shift extends Model
         }
 
         $this->refresh();
-        $this->assignedUser->notify(new ShiftReminder($this, $by));
+        $this->responsibleUser()->notify(new ShiftReminder($this, $by));
         activity()->causedBy($by)->performedOn($this)->log('reminded');
 
         return true;
+    }
+
+    /** A backup can be set or removed until the shift has ended, while it has no report, in a published month. */
+    public function canHaveBackup(): bool
+    {
+        return ! $this->report
+            && now()->lt($this->endsAt())
+            && $this->scheduleMonth?->status === ScheduleStatus::Published;
+    }
+
+    /**
+     * Makes $backup cover the shift for the assigned member. Throws when the shift cannot have a backup,
+     * the backup is the assigned member, or someone else already took it (unless $replace, for an admin).
+     * The claim is one conditional update, so two people pressing at once leave one backup.
+     */
+    public function setBackup(User $backup, User $by, ?string $note = null, bool $replace = false): void
+    {
+        $fail = fn (string $message) => throw new RuntimeException($message);
+
+        $backup->is_active || $fail("{$backup->display_name} is not active.");
+        $backup->id !== $this->assigned_user_id || $fail('The assigned member cannot be their own backup.');
+        $this->canHaveBackup() || $fail('This shift no longer needs a backup.');
+
+        $claimed = static::query()
+            ->whereKey($this->id)
+            ->when(! $replace, fn (Builder $q) => $q->whereNull('backup_user_id'))
+            // A new backup needs the reminder too, so the automatic one is sent again.
+            ->update(['backup_user_id' => $backup->id, 'backup_note' => $note ?: null, 'reminded_at' => null]);
+
+        $claimed === 1 || $fail('Someone is already the backup for this shift.');
+
+        $this->refresh();
+        $this->notifyBackupChange($backup, $by, false);
+        activity()->causedBy($by)->performedOn($this)->withProperties(['backup' => $backup->display_name])->log('backup set');
+    }
+
+    public function clearBackup(User $by): void
+    {
+        $backup = $this->backupUser;
+        if (! $backup) {
+            return;
+        }
+
+        $this->notifyBackupChange($backup, $by, true);
+        $this->newQuery()->whereKey($this->id)->update(['backup_user_id' => null, 'backup_note' => null]);
+        $this->refresh();
+        activity()->causedBy($by)->performedOn($this)->withProperties(['backup' => $backup->display_name])->log('backup removed');
+    }
+
+    /** Both people involved hear about it, except the one who did it. */
+    private function notifyBackupChange(User $backup, User $by, bool $removed): void
+    {
+        collect([$this->assignedUser, $backup])
+            ->reject(fn (User $user) => $user->is($by))
+            ->each->notify(new ShiftBackupChanged($this, $backup, $by, $removed));
     }
 
     public function hasStarted(): bool

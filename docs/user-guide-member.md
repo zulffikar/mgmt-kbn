@@ -136,6 +136,13 @@ sore. Jadwal bulan baru dikirim ke email Anda saat admin menerbitkannya. Penging
 
 ## 4. Tukar jadwal
 
+> **Cadangan (Cover).** Kalau ada anggota yang sedang di luar kota dan tugasnya belum ada
+> yang mengerjakan, siapa pun boleh menjadi cadangan. Di **Schedule** (tab Everyone) sentuh
+> ikon tangan di baris sesinya, lalu **Be the backup**. Tidak perlu persetujuan. Sesi tetap
+> atas nama pemiliknya dan tertulis "backup: nama Anda". Pemiliknya diberi tahu, dan Anda
+> menerima pengingat. Laporan yang Anda isi tercatat "Covered". Berubah pikiran? Sentuh
+> ikon silang (Undo). Sesi cadangan juga muncul di tab **Mine** dan di Dashboard Anda.
+
 Tidak bisa bertugas? Minta anggota lain mengambil sesi Anda. Tidak perlu persetujuan admin;
 cukup anggota yang diminta menerima.
 
@@ -181,7 +188,8 @@ Buka **Eggs** (lewat **More** di menu bawah).
   only**.
 - **Egg batches** menampilkan setiap putaran pembagian telur (Batch 8, Batch 9, dan seterusnya).
   Batch yang sedang berjalan terbuka dan memuat semua anggota (termasuk Pak Muflih): yang sudah
-  menerima diberi tanda centang dan jumlah telurnya, yang belum tertulis **Not yet**. Batch lama
+  menerima diberi tanda centang dan jumlah telurnya, yang belum tertulis **Not yet**. Keluarga yang
+  dilewati (misalnya sedang di luar kota) tertulis **Skipped**. Batch lama
   hanya menunjukkan tanggal dan bahwa semua anggota sudah menerima.
 - Daftar **Stock adjustments** muncul bila admin pernah mengoreksi stok, misalnya karena
   telur pecah atau ada telur yang terlewat dicatat.

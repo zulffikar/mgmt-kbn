@@ -9,6 +9,12 @@ pengguna, ditulis dengan bahasa sehari-hari. Format entri:
 
 Tanggal dan jam (WIB) menentukan apa yang masih baru bagi admin. Baris Link boleh dihilangkan.
 
+## 2026-12-05 14:00 Reports ringkas, lewati keluarga di telur, dan cadangan shift
+Link: Buka Schedule | /admin/schedule
+- Halaman Reports sekarang satu baris per laporan, jadi tidak perlu banyak scroll di HP. Ketuk baris untuk membuka laporan.
+- Distribusi telur punya switch "Skip this family" untuk keluarga yang tidak menerima (misalnya di luar kota). Tersimpan 0 telur dan tampil "Skipped" di daftar batch, tanpa email.
+- Di Schedule, anggota mana pun bisa menjadi cadangan (ikon tangan) untuk shift anggota lain yang berhalangan. Pemilik shift tetap tercatat, keduanya diberi tahu, dan admin bisa menunjuk cadangan.
+
 ## 2026-12-05 11:00 Email kedua untuk setiap anggota
 Link: Buka Users | /admin/users
 - Setiap anggota bisa mengisi email kedua (misalnya milik istri) di Profile, di jendela pengaturan akun, atau lewat form anggota oleh admin.

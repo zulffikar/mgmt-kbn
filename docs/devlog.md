@@ -2,6 +2,33 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-05 14:00 WIB — Compact Reports, egg skip, backup shifts
+
+- **Request:** (1) make Reports fit a phone like Schedule, (2) skip a family in an egg distribution (away),
+  (3) a backup/cover action on Schedule for any member. Preview approved with the recommendations.
+- **What changed:**
+  - `ShiftReportsTable`: one compact row per report (date, session icon, who, first note line, eggs, badge only
+    for "Covered" or "n/m tasks"); row tap opens the report.
+  - Egg skip: `Skip this family` switch in the form (saves 0 eggs, hides the count, reason in notes),
+    `EggDistribution::isSkipped()`, no "received" notification for a skip, "Skipped" in the list, infolist,
+    batch roster (`skipped` flag, counted separately) and Excel (Status column). No migration.
+  - Backup: migration `2026_12_05_100000` (`shifts.backup_user_id`, `backup_note`), `Shift::setBackup/clearBackup/
+    canHaveBackup/responsibleUser`, `BackupShiftAction` (Cover + remove, icon buttons), `ShiftBackupChanged`
+    notification, backup shown in rows, Mine, My next shifts, duty pop-up, report default shift, reminders
+    (owner and backup), Remind goes to the backup, attendance export column.
+  - Docs: scope, data model, Indonesian guide, deploy note, changelog.
+- **Decisions:**
+  - Skip is 0 eggs, not a new column, so the batch list can tell "skipped" from "not yet"; a real distribution
+    still needs 1 or more.
+  - The owner stays assigned so the monthly fairness count is not changed; no approval for a backup (a
+    volunteer). A member cannot replace an existing backup; an admin can. A swap clears the backup.
+  - Cover and remove are icon buttons: with text buttons the admin's row overflowed 390px (found in the browser).
+- **Verification:** `php artisan test` passed (189; 5 new in `EggSkipTest`, 11 in `BackupShiftTest`). In a 390px
+  browser as admin: Reports rows, the egg form with the switch on, the Cover modal, and the backup row.
+  Local demo data was removed.
+- **Not verified:** the member's own Cover flow in a browser (tests only), the Skip save in a browser (tests
+  only), real email delivery; nothing was run on live.
+
 ## 2026-12-05 11:00 WIB — Second email per member
 
 - **Request:** every member may have a second email; if filled, both receive the reminder emails.

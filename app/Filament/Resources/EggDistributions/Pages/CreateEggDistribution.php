@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\EggDistributions\Pages;
 
 use App\Filament\Resources\EggDistributions\EggDistributionResource;
+use App\Filament\Resources\EggDistributions\Schemas\EggDistributionForm;
 use App\Models\EggBatch;
 use App\Notifications\EggsReceived;
 use Filament\Actions\Action;
@@ -26,11 +27,15 @@ class CreateEggDistribution extends CreateRecord
 
     protected function afterCreate(): void
     {
-        $this->record->user->notify(new EggsReceived($this->record));
+        // A skipped family is not told it received anything.
+        if (! $this->record->isSkipped()) {
+            $this->record->user->notify(new EggsReceived($this->record));
+        }
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        $data = EggDistributionForm::withQuantity($data);
         $data['created_by_id'] = auth()->id();
         $data['egg_batch_id'] ??= EggBatch::currentOrStart()->id;
 

@@ -515,6 +515,11 @@ Run the release command. No migration and nothing in `.env`. A new route `/calen
 member's shifts as an `.ics` file, and guests are sent to `/admin/login` (set in `bootstrap/app.php`). Caddy
 needs no change: it already sends every path to PHP.
 
+### Release of 2026-12-05 (compact Reports, egg skip, backup shifts)
+
+Run the release command. One additive migration (`shifts.backup_user_id` and `backup_note`). Nothing is needed
+in `.env`; the Reports and egg changes need no data change. Existing shifts have no backup.
+
 ### Release of 2026-12-05 (second email)
 
 Run the release command. One additive migration (`users.second_email`, nullable). Nothing is needed in

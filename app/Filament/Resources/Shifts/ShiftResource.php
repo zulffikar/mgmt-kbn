@@ -33,7 +33,7 @@ class ShiftResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['assignedUser', 'scheduleMonth', 'report.performedBy'])
+            ->with(['assignedUser', 'backupUser', 'scheduleMonth', 'report.performedBy'])
             ->when(! auth()->user()?->isAdmin(), fn (Builder $query) => $query
                 ->whereHas('scheduleMonth', fn (Builder $q) => $q->where('status', ScheduleStatus::Published)));
     }

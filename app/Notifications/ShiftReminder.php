@@ -42,7 +42,11 @@ class ShiftReminder extends Notification implements ShouldQueue
             $mail->line("{$this->askedBy->display_name} minta kami mengingatkan Bapak.");
         }
 
-        $mail->line("Sekadar mengingatkan, Bapak kebagian tugas **{$this->shift->session->getLabel()} {$this->day()}** ({$this->shift->date->translatedFormat('l, j F')}), jam {$this->shift->timeRange()}.")
+        $role = $this->shift->backup_user_id === $notifiable->id
+            ? "Bapak jadi cadangan menggantikan {$this->shift->assignedUser->display_name} untuk tugas"
+            : 'Bapak kebagian tugas';
+
+        $mail->line("Sekadar mengingatkan, {$role} **{$this->shift->session->getLabel()} {$this->day()}** ({$this->shift->date->translatedFormat('l, j F')}), jam {$this->shift->timeRange()}.")
             ->line('Yang dikerjakan:');
 
         foreach (Task::active()->pluck('name') as $task) {

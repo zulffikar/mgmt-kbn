@@ -50,7 +50,7 @@ class ListShifts extends ListRecords
     public function getTabs(): array
     {
         return [
-            'mine' => Tab::make('Mine')->modifyQueryUsing(fn (Builder $query) => $query->where('assigned_user_id', auth()->id())),
+            'mine' => Tab::make('Mine')->modifyQueryUsing(fn (Builder $query) => $query->where(fn (Builder $q) => $q->where('assigned_user_id', auth()->id())->orWhere('backup_user_id', auth()->id()))),
             'everyone' => Tab::make('Everyone'),
         ];
     }

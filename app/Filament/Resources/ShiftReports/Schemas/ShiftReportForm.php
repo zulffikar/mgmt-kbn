@@ -109,7 +109,7 @@ class ShiftReportForm
         }
 
         return Shift::query()
-            ->where('assigned_user_id', auth()->id())
+            ->where(fn (Builder $q) => $q->where('assigned_user_id', auth()->id())->orWhere('backup_user_id', auth()->id()))
             ->doesntHave('report')
             ->whereDate('date', '<=', today())
             ->whereHas('scheduleMonth', fn (Builder $m) => $m->where('status', ScheduleStatus::Published))
