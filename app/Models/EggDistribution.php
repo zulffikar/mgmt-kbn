@@ -34,6 +34,28 @@ class EggDistribution extends Model
         return $this->belongsTo(User::class, 'created_by_id');
     }
 
+    public const DEFAULT_QUANTITY = 6;
+
+    /** Eggs pre-filled when recording a family (setting eggs.default_quantity, default 6); the admin can change it. */
+    public static function defaultQuantity(): int
+    {
+        return (int) Setting::get('eggs.default_quantity', self::DEFAULT_QUANTITY);
+    }
+
+    /** The record a family already has in a batch (the newest one), if any. A family gets one record per batch. */
+    public static function inBatchFor(?int $batchId, ?int $userId, ?int $ignoreId = null): ?self
+    {
+        if (! $batchId || ! $userId) {
+            return null;
+        }
+
+        return static::where('egg_batch_id', $batchId)
+            ->where('user_id', $userId)
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->latest('id')
+            ->first();
+    }
+
     /** A family recorded with 0 eggs: skipped this round (away, not receiving), so the batch list can tell it from "not yet". */
     public function isSkipped(): bool
     {

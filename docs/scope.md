@@ -134,8 +134,17 @@ the eggs and a note, so the shift stops showing as pending or missed.
   total eggs, notes**. There is no automatic equal split; the admin decides how
   many eggs each family gets and when. A family can receive eggs many times.
 - The total cannot exceed the eggs in stock.
-- Members see every record (and can filter to their own family) and their
-  family's total on the dashboard.
+- **Default amount:** the number of eggs starts at **6** (setting `eggs.default_quantity`, changed in Settings → Eggs) in the Distribute form and in the tap pop-up. The admin can change it each time; a saved record keeps its own number.
+- **One record per family per batch.** A second record for the same family in the same batch is refused
+  ("already has a record ... tap the name to change it"); the next batch starts fresh.
+- **History hidden:** the Eggs page no longer lists distributions record by record. It shows the stock
+  tiles, the batch list (who got what), and the stock adjustments. Members see their family's total on
+  the dashboard. The Excel export (admin) moved to the page header and still has every record.
+- **Tap a member in the batch list (admin):** each non-archive batch row opens a pop-up with date, **Skip
+  this family**, total eggs (with the stock left), and notes. It creates the record, or changes it when the
+  family already has one; **Remove record** returns the family to "Not yet" and the eggs to the stock. The
+  family is told (email + bell) only when it goes from nothing or a skip to eggs, not on later corrections.
+  Members see the same list without tapping. The **Distribute eggs** button stays as a fallback.
 - **Egg batches:** eggs are handed out in rounds. Each round is a **batch** (Batch 8, Batch 9, ...);
   the highest number is the one running. Every distribution record belongs to a batch, which the
   form pre-selects. The Eggs page lists the batches, newest first, open to every member: for each
@@ -280,7 +289,7 @@ the queue, and arrives as a download link in the notifications bell:
   of the note, eggs), like the Schedule rows. A badge shows only when needed: "Covered" or "n/m tasks".
   Tap a row to open the report. The filters sit behind the funnel icon.
 - **Schedule:** attendance, one row per shift with status and who did it.
-- **Eggs:** one row per distribution: date, family, eggs, notes.
+- **Eggs:** one row per distribution: date, family, batch, eggs, status, notes. The button is in the Eggs page header.
 
 Admins also have a read-only **Activity log** (who changed what, when).
 
@@ -344,7 +353,7 @@ Failures are emailed. Details and restore steps: `docs/backup.md`.
 ### 9. Settings (admin only)
 
 - **Settings page:** start and end time and reminder time for each session,
-  the day of the month the next draft is generated, and how many days before the feed runs out the admins are warned. New times apply to
+  the day of the month the next draft is generated, and how many days before the feed runs out the admins are warned, and how many eggs are pre-filled for each family (`eggs.default_quantity`, default 6). New times apply to
   newly generated schedules; existing shifts keep theirs.
 - **Tasks:** the task master list (add, rename, reorder, deactivate). Active
   tasks appear on every new shift report; tasks are deactivated, not deleted,
@@ -376,8 +385,8 @@ Lists are compact: one line per record, with the action beside it instead of und
   filter; members open on Mine, admins on Everyone. The list opens on the month of the
   member's next shift, so on the last day of a month it shows the next month. Admin actions
   (Mark as done, Reassign) sit behind a menu on each row.
-- **Eggs:** the three numbers are small tiles in one row; each distribution is one line
-  (day, family and notes, eggs). The Stock adjustments list only appears once there is one.
+- **Eggs:** the three numbers are small tiles in one row, then the batch list (one line per member). The
+  record-by-record history is not shown. The Stock adjustments list only appears once there is one.
 - **Swaps:** a request shows its text and large Accept / Decline (or Cancel) buttons; the
   status badge is shown only when the list is not the default Pending view.
 

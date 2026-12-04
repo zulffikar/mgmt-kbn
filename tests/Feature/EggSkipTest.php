@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\EggDistributions\Pages\CreateEggDistribution;
 use App\Filament\Resources\EggDistributions\Pages\EditEggDistribution;
-use App\Filament\Resources\EggDistributions\Pages\ListEggDistributions;
 use App\Filament\Widgets\EggBatches;
 use App\Models\EggBatch;
 use App\Models\EggDistribution;
@@ -106,7 +105,7 @@ class EggSkipTest extends TestCase
         $record = EggDistribution::sole();
 
         $this->actingAs($this->user('Awan'));
-        Livewire::test(ListEggDistributions::class)->assertSeeText('Skipped')->assertDontSeeText('0 eggs');
+        Livewire::test(EggBatches::class)->assertSeeText('Skipped')->assertDontSeeText('0 eggs');
 
         $this->actingAs($this->user('Zul'));
         Livewire::test(EditEggDistribution::class, ['record' => $record->id])

@@ -515,6 +515,11 @@ Run the release command. No migration and nothing in `.env`. A new route `/calen
 member's shifts as an `.ics` file, and guests are sent to `/admin/login` (set in `bootstrap/app.php`). Caddy
 needs no change: it already sends every path to PHP.
 
+### Release of 2026-12-05 (tap a member in the egg batch)
+
+Run the release command. No migration and nothing in `.env`. The default of 6 eggs needs no data: Settings → Eggs changes it (stored as setting `eggs.default_quantity` once saved). Existing records are untouched. If live already has
+two records for the same family in one batch, both stay (the rule only blocks new ones); the batch list sums them.
+
 ### Release of 2026-12-05 (compact Reports, egg skip, backup shifts)
 
 Run the release command. One additive migration (`shifts.backup_user_id` and `backup_note`). Nothing is needed

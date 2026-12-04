@@ -16,6 +16,8 @@
             .kbn-roster-row .got { color: var(--success-700); font-weight: 500; white-space: nowrap; }
             .kbn-roster-row .not-yet { color: var(--gray-400); white-space: nowrap; }
             .kbn-roster-row svg { width: 1.125rem; height: 1.125rem; flex: none; }
+            .kbn-roster-row.is-tappable { cursor: pointer; min-height: 2.75rem; }
+            .kbn-roster-row.is-tappable:active { background: var(--gray-50); }
             .kbn-note { padding: .5rem 1rem; font-size: .8125rem; color: var(--gray-500); }
         </style>
 
@@ -40,7 +42,13 @@
                 @else
                     <div class="kbn-roster">
                         @foreach ($row['roster'] as $member)
-                            <div class="kbn-roster-row">
+                            <div class="kbn-roster-row @if ($canEdit) is-tappable @endif"
+                                @if ($canEdit)
+                                    role="button" tabindex="0"
+                                    wire:click="mountAction('giveEggs', { batch: {{ $batch->id }}, user: {{ $member['user']->id }} })"
+                                    wire:keydown.enter="mountAction('giveEggs', { batch: {{ $batch->id }}, user: {{ $member['user']->id }} })"
+                                @endif
+                            >
                                 @if ($member['received'])
                                     <x-filament::icon icon="heroicon-m-check-circle" style="color: var(--success-600)" />
                                 @elseif ($member['skipped'])
@@ -54,7 +62,10 @@
                                 @elseif ($member['skipped'])
                                     <span class="not-yet">Skipped</span>
                                 @else
-                                    <span class="not-yet">Not yet</span>
+                                    <span class="not-yet">{{ $canEdit ? 'Tap to fill' : 'Not yet' }}</span>
+                                @endif
+                                @if ($canEdit)
+                                    <x-filament::icon icon="heroicon-m-chevron-right" style="color: var(--gray-400)" />
                                 @endif
                             </div>
                         @endforeach
@@ -69,4 +80,6 @@
             <p class="kbn-note">{{ $unbatched }} earlier record(s) are not in a batch yet.</p>
         @endif
     </x-filament::section>
+
+    <x-filament-actions::modals />
 </x-filament-widgets::widget>

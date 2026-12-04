@@ -107,7 +107,7 @@ class ExportAndActivityLogTest extends TestCase
         $this->assertSame('Missed', $rows->firstWhere('Date', '2026-11-08')['Status']);
     }
 
-    public function test_the_egg_export_has_one_row_per_distribution_within_the_date_filter(): void
+    public function test_the_egg_export_has_one_row_per_distribution(): void
     {
         $zul = $this->user('Zul');
         $this->reportFor($this->shift('2026-11-02', 'morning'), $zul, 20);
@@ -116,16 +116,14 @@ class ExportAndActivityLogTest extends TestCase
         }
 
         $this->actingAs($zul);
-        Livewire::test(ListEggDistributions::class)
-            ->filterTable('date', ['from' => '2026-11-15', 'until' => '2026-11-30'])
-            ->callAction(TestAction::make('export')->table());
+        Livewire::test(ListEggDistributions::class)->callAction('export');
 
         $rows = $this->lastExportRows();
-        $this->assertCount(2, $rows);
-        $this->assertSame(['2026-11-20', '2026-11-21'], array_column($rows, 'Date'));
-        $this->assertSame(['Pak Dito', 'Pak Awan'], array_column($rows, 'Family'));
-        $this->assertSame(['4', '2'], array_column($rows, 'Eggs'));
-        $this->assertSame('on 2026-11-20', $rows[0]['Notes']);
+        $this->assertCount(3, $rows);
+        $this->assertSame(['2026-11-05', '2026-11-20', '2026-11-21'], array_column($rows, 'Date'));
+        $this->assertSame(['Pak Awan', 'Pak Dito', 'Pak Awan'], array_column($rows, 'Family'));
+        $this->assertSame(['3', '4', '2'], array_column($rows, 'Eggs'));
+        $this->assertSame('on 2026-11-20', $rows[1]['Notes']);
     }
 
     public function test_members_cannot_see_the_export_buttons_or_the_activity_log(): void
@@ -133,7 +131,7 @@ class ExportAndActivityLogTest extends TestCase
         $this->actingAs($this->user('Awan'));
 
         Livewire::test(ListShiftReports::class)->assertActionHidden(TestAction::make('export')->table());
-        Livewire::test(ListEggDistributions::class)->assertActionHidden(TestAction::make('export')->table());
+        Livewire::test(ListEggDistributions::class)->assertActionHidden('export');
         $this->get(ActivityLogResource::getUrl('index'))->assertForbidden();
     }
 

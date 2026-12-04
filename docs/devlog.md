@@ -2,6 +2,30 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-05 18:00 WIB — Default of 6 eggs
+
+- **Request:** pre-fill 6 eggs when distributing, with a parameter on the Settings page.
+- **What changed:** `EggDistribution::defaultQuantity()` (setting `eggs.default_quantity`, fallback 6); used as the default of the quantity field in the Distribute form and in `GiveEggsAction` (new record, or a skipped one); new **Eggs** section in `ManageSettings` (1–100). Docs: scope, deploy note, changelog.
+- **Decisions:** a saved record keeps its own number; only an empty form is pre-filled. No migration: the setting is created when first saved.
+- **Verification:** `php artisan test` (a new test in `EggBatchTapTest`; the missing-amount test now sends an explicit empty amount). Mutation: a hard-coded default fails it. In a 390px browser as admin: Settings shows 6, the tap pop-up and the create form open with 6.
+- **Not verified:** nothing run on live.
+
+## 2026-12-05 17:00 WIB — Tap a member in the egg batch
+
+- **Request:** hide the distribution history on the Eggs page; tap each member in the batch list to fill eggs or
+  skip; keep the Distribute button; refuse a second record for the same family in a batch.
+- **What changed:** `ListEggDistributions::content()` is empty (no table) and the export moved to the header;
+  `GiveEggsAction` (create or edit the family's record, skip, remove) mounted on the `EggBatches` widget, which
+  is now an actions component; tappable rows for admins; `EggDistribution::inBatchFor()`; a one-per-batch rule
+  on the form's family field; `EggDistributionForm::stockRule()` shared by both forms. No migration.
+- **Decisions:** one record per batch, enforced in the form and, for taps, inside a transaction that locks the
+  batch row. The family is notified only on nothing/skip to eggs. The table class keeps its filters though it is
+  no longer rendered (the resource is still the owner of the form pages).
+- **Verification:** `php artisan test` passed (197; 8 new in `EggBatchTapTest`). Mutation checks: dropping the
+  admin guard and dropping the one-per-batch rule each fail a test. In a 390px browser as admin: no history table,
+  rows tappable, saving 3 eggs updated the row and count, reopening showed the record, Remove returned "Tap to fill".
+- **Not verified:** Skip save in a browser (tests only), a double tap by two admins at once, nothing run on live.
+
 ## 2026-12-05 14:00 WIB — Compact Reports, egg skip, backup shifts
 
 - **Request:** (1) make Reports fit a phone like Schedule, (2) skip a family in an egg distribution (away),

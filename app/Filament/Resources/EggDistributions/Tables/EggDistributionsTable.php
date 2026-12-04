@@ -2,13 +2,10 @@
 
 namespace App\Filament\Resources\EggDistributions\Tables;
 
-use App\Filament\Exports\EggDistributionExporter;
 use App\Models\EggBatch;
 use App\Models\EggDistribution;
 use App\Models\User;
 use Filament\Actions\EditAction;
-use Filament\Actions\ExportAction;
-use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Support\Enums\FontWeight;
@@ -51,14 +48,6 @@ class EggDistributionsTable
                         ->weight(FontWeight::Medium)
                         ->grow(false),
                 ]),
-            ])
-            ->headerActions([
-                ExportAction::make()
-                    ->exporter(EggDistributionExporter::class)
-                    ->formats([ExportFormat::Xlsx])
-                    ->columnMapping(false)
-                    ->label('Export to Excel')
-                    ->visible(fn () => auth()->user()?->isAdmin()),
             ])
             ->filters([
                 SelectFilter::make('egg_batch_id')->label('Batch')->options(fn () => EggBatch::orderByDesc('number')->get()->mapWithKeys(fn (EggBatch $b) => [$b->id => $b->label()])),

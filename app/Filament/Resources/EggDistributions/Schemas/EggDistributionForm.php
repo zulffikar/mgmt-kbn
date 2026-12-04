@@ -27,6 +27,17 @@ class EggDistributionForm
         return $data;
     }
 
+    /** The eggs cannot exceed the stock (plus what the record being edited already holds). */
+    public static function stockRule(?EggDistribution $record): Closure
+    {
+        return function (string $attribute, $value, Closure $fail) use ($record) {
+            $available = EggDistribution::available($record);
+            if ((int) $value > $available) {
+                $fail("Only {$available} eggs are in stock.");
+            }
+        };
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -52,7 +63,18 @@ class EggDistributionForm
                         ->orderBy('name')
                         ->get()
                         ->pluck('display_name', 'id'))
-                    ->required(),
+                    ->required()
+                    // A family gets one record per batch: change the existing one instead of adding another.
+                    ->rules([
+                        fn (Get $get, ?EggDistribution $record): Closure => function (string $attribute, $value, Closure $fail) use ($get, $record) {
+                            $batchId = $get('egg_batch_id') ?: EggBatch::current()?->id;
+
+                            if ($existing = EggDistribution::inBatchFor($batchId, (int) $value, $record?->id)) {
+                                $fail(User::find($value)?->display_name.' already has a record in '.EggBatch::find($batchId)?->label().' ('
+                                    .($existing->isSkipped() ? 'skipped' : $existing->quantity.' eggs').'). Tap the name in the batch list to change it.');
+                            }
+                        },
+                    ]),
                 Toggle::make('skip')
                     ->label('Skip this family')
                     ->helperText('Away or not receiving eggs this time. Saved as 0 eggs, so the batch list shows "Skipped" instead of "Not yet".')
@@ -60,6 +82,7 @@ class EggDistributionForm
                     ->afterStateHydrated(fn (Toggle $component, ?EggDistribution $record) => $component->state($record?->isSkipped() ?? false)),
                 TextInput::make('quantity')
                     ->label('Total eggs')
+                    ->default(fn () => EggDistribution::defaultQuantity())
                     ->helperText(fn (?EggDistribution $record) => 'In stock: '.EggDistribution::available($record).' eggs.')
                     ->numeric()
                     ->integer()
@@ -67,14 +90,7 @@ class EggDistributionForm
                     ->suffix('eggs')
                     ->required(fn (Get $get) => ! $get('skip'))
                     ->hidden(fn (Get $get) => (bool) $get('skip'))
-                    ->rules([
-                        fn (?EggDistribution $record): Closure => function (string $attribute, $value, Closure $fail) use ($record) {
-                            $available = EggDistribution::available($record);
-                            if ((int) $value > $available) {
-                                $fail("Only {$available} eggs are in stock.");
-                            }
-                        },
-                    ]),
+                    ->rules([fn (?EggDistribution $record): Closure => self::stockRule($record)]),
                 Textarea::make('notes')->label(fn (Get $get) => $get('skip') ? 'Reason (optional)' : 'Notes')->rows(2),
             ]);
     }

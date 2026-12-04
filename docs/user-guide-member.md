@@ -183,9 +183,6 @@ Buka **Eggs** (lewat **More** di menu bawah).
 - **Your family:** jumlah telur yang diterima keluarga Anda sampai sekarang.
 - **In stock:** telur yang tersedia untuk dibagikan.
 - **Today:** telur yang dikumpulkan hari ini (di bawahnya: jumlah bulan ini).
-- Di bawahnya daftar pembagian telur: tanggal, keluarga, catatan, dan jumlah. Anda bisa
-  melihat semua pembagian. Untuk keluarga sendiri, sentuh ikon corong lalu **My family
-  only**.
 - **Egg batches** menampilkan setiap putaran pembagian telur (Batch 8, Batch 9, dan seterusnya).
   Batch yang sedang berjalan terbuka dan memuat semua anggota (termasuk Pak Muflih): yang sudah
   menerima diberi tanda centang dan jumlah telurnya, yang belum tertulis **Not yet**. Keluarga yang
@@ -194,7 +191,7 @@ Buka **Eggs** (lewat **More** di menu bawah).
 - Daftar **Stock adjustments** muncul bila admin pernah mengoreksi stok, misalnya karena
   telur pecah atau ada telur yang terlewat dicatat.
 
-Admin mencatat pembagian telur untuk setiap keluarga. Saat telur dicatat untuk keluarga
+Admin mencatat pembagian telur dengan menyentuh nama keluarga di batch yang sedang berjalan (isi jumlah telur, atau **Skip** bila tidak menerima). Setiap keluarga hanya punya satu catatan per batch. Saat telur dicatat untuk keluarga
 Anda, Anda mendapat email dan notifikasi.
 
 ### Pakan ayam

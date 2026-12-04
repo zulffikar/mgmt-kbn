@@ -9,6 +9,17 @@ pengguna, ditulis dengan bahasa sehari-hari. Format entri:
 
 Tanggal dan jam (WIB) menentukan apa yang masih baru bagi admin. Baris Link boleh dihilangkan.
 
+## 2026-12-05 18:00 Jumlah telur otomatis 6
+Link: Buka Settings | /admin/manage-settings
+- Saat mencatat telur untuk keluarga (form Distribute eggs maupun ketuk nama di batch), jumlahnya sudah terisi 6. Tinggal ubah kalau berbeda.
+- Angka 6 bisa diganti di Settings, bagian Eggs.
+
+## 2026-12-05 17:00 Batch telur bisa diketuk untuk mengisi telur
+Link: Buka Eggs | /admin/egg-distributions
+- Di halaman Eggs, riwayat distribusi tidak lagi ditampilkan. Yang tampil: stok, daftar batch, dan koreksi stok.
+- Admin cukup mengetuk nama anggota di batch yang berjalan untuk mengisi jumlah telur atau memilih Skip. Ketuk lagi untuk mengubah atau menghapus.
+- Satu keluarga hanya bisa punya satu catatan per batch, jadi telur tidak tercatat dua kali. Tombol Distribute eggs tetap ada sebagai cadangan. Excel pindah ke atas halaman.
+
 ## 2026-12-05 14:00 Reports ringkas, lewati keluarga di telur, dan cadangan shift
 Link: Buka Schedule | /admin/schedule
 - Halaman Reports sekarang satu baris per laporan, jadi tidak perlu banyak scroll di HP. Ketuk baris untuk membuka laporan.

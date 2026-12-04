@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\EggDistributions\Pages\CreateEggDistribution;
 use App\Filament\Resources\EggDistributions\Pages\EditEggDistribution;
 use App\Filament\Resources\EggDistributions\Pages\ListEggDistributions;
+use App\Models\EggBatch;
 use App\Models\EggDistribution;
 use App\Models\Shift;
 use App\Models\User;
@@ -59,19 +60,30 @@ class EggDistributionTest extends TestCase
         $this->assertSame(18, EggDistribution::stock());
     }
 
-    public function test_a_family_can_receive_eggs_more_than_once(): void
+    public function test_a_family_gets_one_record_per_batch_but_can_be_recorded_again_in_the_next_batch(): void
     {
         $this->actingAs($this->admin);
+        $dito = $this->family('Dito')->id;
+        $record = fn (int $eggs) => Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $dito, 'quantity' => $eggs])
+            ->call('create');
 
-        foreach ([5, 6] as $eggs) {
-            Livewire::test(CreateEggDistribution::class)
-                ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $this->family('Dito')->id, 'quantity' => $eggs])
-                ->call('create')
-                ->assertHasNoFormErrors();
-        }
+        $record(5)->assertHasNoFormErrors();
+        $record(6)->assertHasFormErrors(['user_id']);
+        $this->assertSame(5, EggDistribution::where('user_id', $dito)->sum('quantity'));
 
-        $this->assertSame(11, EggDistribution::where('user_id', $this->family('Dito')->id)->sum('quantity'));
-        $this->assertSame(14, EggDistribution::stock());
+        // Editing the record itself is not a duplicate; another family in the same batch is fine.
+        Livewire::test(EditEggDistribution::class, ['record' => EggDistribution::sole()->id])
+            ->fillForm(['quantity' => 7])->call('save')->assertHasNoFormErrors();
+        Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $this->family('Awan')->id, 'quantity' => 3])
+            ->call('create')->assertHasNoFormErrors();
+
+        EggBatch::startNext('2026-11-22');
+        Livewire::test(CreateEggDistribution::class)
+            ->fillForm(['distributed_on' => '2026-11-22', 'user_id' => $dito, 'quantity' => 4, 'egg_batch_id' => EggBatch::current()->id])
+            ->call('create')->assertHasNoFormErrors();
+        $this->assertSame(11, EggDistribution::where('user_id', $dito)->sum('quantity'));
     }
 
     public function test_a_distribution_cannot_exceed_the_stock_and_the_whole_stock_is_allowed(): void

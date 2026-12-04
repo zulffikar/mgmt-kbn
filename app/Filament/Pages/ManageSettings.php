@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\ShiftSession;
+use App\Models\EggDistribution;
 use App\Models\FeedPurchase;
 use App\Models\Setting;
 use BackedEnum;
@@ -46,6 +47,7 @@ class ManageSettings extends Page implements HasSchemas
         $data = [
             'generate_day' => (int) Setting::get('schedule.generate_day', 25),
             'feed_warn_days' => FeedPurchase::warnDays(),
+            'egg_default_quantity' => EggDistribution::defaultQuantity(),
         ];
 
         foreach (ShiftSession::cases() as $session) {
@@ -82,6 +84,13 @@ class ManageSettings extends Page implements HasSchemas
                             ->helperText('Day of the month (1–28). New times apply to newly generated schedules; existing shifts keep theirs.')
                             ->numeric()->integer()->minValue(1)->maxValue(28)->required(),
                     ]),
+                Section::make('Eggs')
+                    ->schema([
+                        TextInput::make('egg_default_quantity')
+                            ->label('Eggs pre-filled for each family')
+                            ->helperText('The number suggested when distributing eggs to a family. The admin can still change it each time.')
+                            ->numeric()->integer()->minValue(1)->maxValue(100)->required(),
+                    ]),
                 Section::make('Chicken feed')
                     ->schema([
                         TextInput::make('feed_warn_days')
@@ -106,6 +115,7 @@ class ManageSettings extends Page implements HasSchemas
         }
         Setting::put('schedule.generate_day', (int) $data['generate_day']);
         Setting::put('feed.warn_days', (int) $data['feed_warn_days']);
+        Setting::put('eggs.default_quantity', (int) $data['egg_default_quantity']);
 
         Notification::make()->title('Settings saved')->success()->send();
     }
