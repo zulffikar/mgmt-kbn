@@ -13,6 +13,7 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\ExportAction;
 use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 
 class ListEggDistributions extends ListRecords
@@ -26,10 +27,13 @@ class ListEggDistributions extends ListRecords
         return 'Eggs';
     }
 
-    /** The record-by-record history is not shown: the batch list below says who got what. */
+    /**
+     * The record-by-record history is not shown: the batch list below says who got what. A list page renders its
+     * action modals (Start new batch, Adjust stock, Export) inside the table, so they are rendered here instead.
+     */
     public function content(Schema $schema): Schema
     {
-        return $schema->components([]);
+        return $schema->components([View::make('filament.pages.action-modals')]);
     }
 
     protected function getHeaderWidgets(): array

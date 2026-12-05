@@ -167,4 +167,10 @@ class EggBatchTapTest extends TestCase
 
         Livewire::test(ManageSettings::class)->fillForm(['egg_default_quantity' => 0])->call('save')->assertHasFormErrors(['egg_default_quantity']);
     }
+
+    public function test_the_header_buttons_can_open_their_pop_ups_because_the_page_renders_the_action_modals(): void
+    {
+        // Without the table, nothing else on the page renders the modal container of the header actions.
+        Livewire::test(ListEggDistributions::class)->assertSeeHtml('wire:partial="action-modals"');
+    }
 }

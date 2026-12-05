@@ -2,6 +2,13 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-05 19:00 WIB — Fix: Eggs header buttons did nothing
+
+- **Problem:** on the Eggs page only **Distribute eggs** (a link) worked; Start new batch, Adjust stock and Export to Excel did not open.
+- **Cause:** a list page renders its action modals inside the table. The earlier change that hid the history emptied the page content, so the modal container was gone (Livewire tests do not render it, so they stayed green).
+- **Fix:** `ListEggDistributions::content()` now holds a small view (`filament.pages.action-modals`) that renders `<x-filament-actions::modals />`.
+- **Verification:** in a 390px browser as admin, the three buttons open their pop-ups. A new test asserts the page renders the modal container (fails without the fix). `php artisan test` passed.
+
 ## 2026-12-05 18:00 WIB — Default of 6 eggs
 
 - **Request:** pre-fill 6 eggs when distributing, with a parameter on the Settings page.
