@@ -407,6 +407,10 @@ Shift report), Swaps is an inbox, and the dashboard shows Today, then My next sh
 the egg numbers (your family's total first). The Welcome card was removed; the user menu
 is in the top bar.
 
+**Colors (garden theme):** the main color is leaf green (`#15803d`, buttons, the Action button, active
+items); amber stays for warnings, Morning shifts, and the Admin badge. Light mode has a soft green page, a
+light green top bar, and tinted section headers (`filament.garden-theme`). Dark mode is unchanged.
+
 **Bottom bar:** Home, Schedule, **Action** (a raised round button in the middle), Eggs, More.
 Action is "what do I do now": while the member's shift runs, or ended today without a report, it opens the
 report directly and shows a red badge. Otherwise it opens the Action page: their shift later today (time,
@@ -422,6 +426,9 @@ Lists are compact: one line per record, with the action beside it instead of und
   (Mark as done, Reassign) sit behind a menu on each row.
 - **Eggs:** the three numbers are small tiles in one row, then the batch list (one line per member). The
   record-by-record history is not shown. The Stock adjustments list only appears once there is one.
+- **Members (admin):** one line per member: colored round initials, "Pak Name" with the email under it,
+  and badges only when they matter (Admin, No shifts, Morning/Evening only, Away until …, No real email).
+  Tap a row to edit. **Active / Inactive** tabs with counts replace the Active filter.
 - **Swaps:** a request shows its text and large Accept / Decline (or Cancel) buttons; the
   status badge is shown only when the list is not the default Pending view.
 

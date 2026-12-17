@@ -9,6 +9,12 @@ pengguna, ditulis dengan bahasa sehari-hari. Format entri:
 
 Tanggal dan jam (WIB) menentukan apa yang masih baru bagi admin. Baris Link boleh dihilangkan.
 
+## 2026-12-17 19:00 Warna hijau dan daftar anggota yang ringkas
+Link: Buka Members | /admin/users
+- Aplikasi sekarang bernuansa hijau kebun: tombol, tombol Action, dan latar belakang yang lembut.
+- Halaman Members satu baris per anggota, dengan inisial berwarna. Label hanya muncul bila perlu: Admin, No shifts, Morning/Evening only, Away, dan No real email (anggota yang belum mengganti email).
+- Tab Active / Inactive menggantikan filter. Ketuk baris untuk mengubah data anggota.
+
 ## 2026-12-17 11:00 Tombol Action, butuh pengganti, dan pilihan sesi
 Link: Buka Schedule | /admin/schedule
 - Menu bawah punya tombol bulat **Action** di tengah. Saat sesi anggota berjalan, tombol ini langsung membuka laporan; di luar itu menampilkan sesi berikutnya dan siapa yang bertugas hari ini.

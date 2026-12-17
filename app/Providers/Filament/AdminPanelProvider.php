@@ -41,7 +41,8 @@ class AdminPanelProvider extends PanelProvider
             // Members change their own name, email, and password here (user menu).
             ->profile(EditProfile::class, isSimple: false)
             ->colors([
-                'primary' => Color::Amber,
+                // Garden green; amber stays for warnings, morning shifts, and admin badges.
+                'primary' => Color::hex('#15803d'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -63,7 +64,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.compact-rows').view('filament.action-button').(config('kebun.force_mobile') ? view('filament.mobile-only') : ''))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.compact-rows').view('filament.action-button').view('filament.garden-theme').(config('kebun.force_mobile') ? view('filament.mobile-only') : ''))
             // The member guide (Bahasa Indonesia), opened from the user menu and from the login page.
             ->userMenuItems([
                 Action::make('guide')->label('User guide')->icon(Heroicon::OutlinedBookOpen)->url(fn () => route('guide'), shouldOpenInNewTab: true),

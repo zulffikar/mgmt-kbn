@@ -11,7 +11,7 @@
         border-radius: 9999px;
         background: var(--primary-500);
         color: #fff;
-        box-shadow: 0 0 0 4px #fff, 0 6px 14px -4px rgb(217 119 6 / .6);
+        box-shadow: 0 0 0 4px #fff, 0 6px 14px -4px rgb(22 163 74 / .55);
     }
     .dark .fi-bottom-nav > a.fi-bottom-nav-item:nth-of-type(3) .fi-bottom-nav-icon-wrapper {
         box-shadow: 0 0 0 4px var(--gray-900), 0 6px 14px -4px rgb(0 0 0 / .6);

@@ -2,6 +2,20 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-17 19:00 WIB — Compact Members page and garden green theme
+
+- **Request:** make Members simple on a phone like Schedule; make the app colorful. Preview with four color
+  directions (amber, garden green, colorful accents, red); the user chose garden green.
+- **What changed:** `UsersTable` is one split row (initials avatar, name + email, `badges()`), tap opens Edit,
+  no pagination; `ListUsers` Active / Inactive tabs with counts replace the filter. Primary color
+  `Color::hex('#15803d')` (Tailwind's green 500 was too bright for button text); new
+  `filament.garden-theme` view (soft green page, top bar, section headers, avatars, wrapping badges);
+  Action button shadow in green. Docs: scope, changelog.
+- **Verification:** `php artisan test` passed (211; Member tests updated for tabs, new badges test). 390px
+  browser as admin: Members, Dashboard, Shift report.
+- **Not done:** the admin's Today rows on the dashboard still wrap because of the extra admin menu (unchanged);
+  guide screenshots still show the old colors. Not committed.
+
 ## 2026-12-17 10:40 WIB — Backups 500 fix, session preference, Needs backup / Away, Action button, optional tasks (in progress)
 
 - **Request:** (5) Backups page 500 on live; (2) members can ask for Morning only / Evening only; (6+7) Away

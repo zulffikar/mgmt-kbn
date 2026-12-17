@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Shift;
 use App\Models\SwapRequest;
@@ -127,8 +128,22 @@ class MemberManagementTest extends TestCase
         $this->actingAs($this->user('Zul'));
         Livewire::test(ListUsers::class)
             ->assertCountTableRecords(10)
-            ->removeTableFilter('is_active')
-            ->assertCountTableRecords(11);
+            ->assertCanNotSeeTableRecords([$this->user('Gomet')])
+            ->set('activeTab', 'inactive')
+            ->assertCanSeeTableRecords([$this->user('Gomet')])
+            ->assertCountTableRecords(1);
+    }
+
+    public function test_the_member_list_shows_only_the_badges_that_matter(): void
+    {
+        $this->user('Awan')->update(['shift_preference' => 'evening']);
+        $this->user('Rizal')->update(['away_until' => today()->addDays(3)]);
+
+        $this->assertSame(['Evening only', 'No real email'], UsersTable::badges($this->user('Awan')));
+        $this->assertSame(['Admin', 'No shifts', 'No real email'], UsersTable::badges($this->user('Muflih')));
+        $this->assertSame('Away until', substr(UsersTable::badges($this->user('Rizal'))[0], 0, 10));
+        $this->user('Dito')->update(['email' => 'dito.real@gmail.com']);
+        $this->assertSame([], UsersTable::badges($this->user('Dito')), 'An ordinary member with a real email has no badge');
     }
 
     public function test_a_member_off_the_duty_schedule_gets_no_generated_shifts_and_cannot_be_asked_to_swap(): void
