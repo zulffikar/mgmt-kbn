@@ -7,6 +7,7 @@ use App\Enums\ShiftSession;
 use App\Filament\Actions\BackupShiftAction;
 use App\Filament\Actions\MarkShiftDoneAction;
 use App\Filament\Actions\RemindShiftAction;
+use App\Filament\Actions\RequestBackupAction;
 use App\Filament\Actions\RequestSwapAction;
 use App\Filament\Exports\ShiftExporter;
 use App\Filament\Resources\ShiftReports\ShiftReportResource;
@@ -76,6 +77,8 @@ class ShiftsTable
                 RemindShiftAction::make(),
                 BackupShiftAction::make(),
                 BackupShiftAction::remove(),
+                RequestBackupAction::make(),
+                RequestBackupAction::cancel(),
                 RequestSwapAction::forRow()->button()->outlined()->size(Size::Small)->icon(null),
                 // Admin extras stay behind one menu so a row keeps its single main action.
                 ActionGroup::make([

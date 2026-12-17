@@ -16,6 +16,7 @@ class TasksTable
             ->columns([
                 TextColumn::make('sort')->label('#'),
                 TextColumn::make('name')->weight('bold')->wrap(),
+                IconColumn::make('is_required')->label('Required')->boolean(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])
             ->recordActions([EditAction::make()]);

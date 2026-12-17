@@ -38,6 +38,51 @@ class RequestSwapAction
                 && array_key_exists($record->id, self::shiftOptions(auth()->id())));
     }
 
+    /**
+     * From the "needs backup" alert: I take the shift and offer one of mine in return. It is an ordinary
+     * swap request to the shift's owner (my shift for theirs), so the schedule changes once they accept.
+     */
+    public static function offer(): Action
+    {
+        return Action::make('offerSwap')
+            ->label('Swap')
+            ->icon(Heroicon::OutlinedArrowsRightLeft)
+            ->color('gray')
+            ->visible(fn (Shift $record) => $record->assigned_user_id !== auth()->id()
+                && ! $record->hasStarted()
+                && self::offerOptions($record) !== [])
+            ->modalHeading(fn (Shift $record) => 'Swap with '.$record->assignedUser->display_name)
+            ->modalDescription(fn (Shift $record) => 'You take '.$record->label().', and '.$record->assignedUser->display_name
+                .' takes the shift you choose. They are notified, and the schedule changes when they accept.')
+            ->modalSubmitActionLabel('Send swap offer')
+            ->schema(fn (Shift $record) => [
+                Select::make('shift_id')
+                    ->label('Your shift they take in return')
+                    ->options(self::offerOptions($record))
+                    ->required(),
+                Textarea::make('message')->rows(2),
+            ])
+            ->action(function (Shift $record, array $data) {
+                try {
+                    SwapRequest::ask(auth()->user(), Shift::findOrFail($data['shift_id']), $record->assignedUser, $record, $data['message'] ?? null);
+                } catch (RuntimeException $e) {
+                    Notification::make()->title('Swap offer not sent')->body($e->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                Notification::make()->title('Swap offer sent to '.$record->assignedUser->display_name)->success()->send();
+            });
+    }
+
+    /** My swappable shifts, without the days the owner is away (they could not take those). */
+    private static function offerOptions(Shift $record): array
+    {
+        return collect(self::shiftOptions(auth()->id()))
+            ->reject(fn (string $label, int $id) => $record->assignedUser->isAwayOn(Shift::find($id)->date))
+            ->all();
+    }
+
     private static function build(string $name, string $label, \Closure $shiftFields, \Closure $shift): Action
     {
         return Action::make($name)

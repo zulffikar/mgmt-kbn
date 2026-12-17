@@ -34,7 +34,7 @@ class ShiftCalendar
         app()->setLocale('id');
 
         try {
-            $tasks = Task::active()->pluck('name')->join(', ');
+            $tasks = Task::listForMembers();
             $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kebun Komunal//Jadwal//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
 
             foreach (self::shiftsFor($user, $month) as $shift) {

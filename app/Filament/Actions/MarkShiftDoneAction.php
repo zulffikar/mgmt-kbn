@@ -54,7 +54,8 @@ class MarkShiftDoneAction
                     'eggs_collected' => $data['eggs_collected'],
                     'notes' => $data['notes'] ?: null,
                 ]);
-                $report->tasks()->sync(Task::active()->pluck('id'));
+                // Only the required tasks: whether the optional ones were done is not known.
+                $report->tasks()->sync(Task::active()->where('is_required', true)->pluck('id'));
 
                 Notification::make()->title($record->label().' marked as done')->success()->send();
             });

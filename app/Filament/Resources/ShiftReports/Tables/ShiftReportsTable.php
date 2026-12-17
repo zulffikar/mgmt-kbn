@@ -107,8 +107,10 @@ class ShiftReportsTable
             return 'Covered';
         }
 
-        $total = Task::active()->count();
+        // Optional tasks (watering on a rainy day) never make a report look incomplete.
+        $required = Task::active()->where('is_required', true)->pluck('id');
+        $done = $required->intersect($record->tasks->pluck('id'))->count();
 
-        return $record->tasks->count() < $total ? $record->tasks->count().'/'.$total.' tasks' : null;
+        return $done < $required->count() ? $done.'/'.$required->count().' required tasks' : null;
     }
 }

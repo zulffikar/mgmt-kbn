@@ -81,4 +81,31 @@ class BackupsPageTest extends TestCase
         $this->get(Backups::getUrl())->assertForbidden();
         Livewire::test(Backups::class)->assertForbidden();
     }
+
+    public function test_an_unreadable_backup_folder_shows_a_message_instead_of_an_error_page(): void
+    {
+        $this->actingAs($this->user('Zul'));
+        $folder = Storage::disk('local')->path($this->dir);
+        chmod($folder, 0);
+
+        try {
+            $this->get(Backups::getUrl())->assertOk()->assertSee('cannot be read by the web server');
+        } finally {
+            chmod($folder, 0775);
+        }
+    }
+
+    public function test_new_backup_folders_are_readable_by_the_shared_group(): void
+    {
+        // The deploy user makes backups and www-data lists them; a 0700 folder broke the page.
+        $root = sys_get_temp_dir().'/kbn-perm-'.uniqid();
+        config(['filesystems.disks.local.root' => $root]);
+        Storage::forgetDisk('local');
+
+        Storage::disk('local')->put("{$this->dir}/backup.zip", 'zip');
+
+        $this->assertSame(0040, fileperms("{$root}/{$this->dir}") & 0040, 'Group can read the folder');
+        $this->assertSame(0040, fileperms("{$root}/{$this->dir}/backup.zip") & 0040, 'Group can read the zip');
+        exec('rm -rf '.escapeshellarg($root));
+    }
 }

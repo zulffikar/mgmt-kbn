@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
+use League\Flysystem\FilesystemException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
@@ -46,12 +47,24 @@ class Backups extends Page
         return config('backup.backup.name');
     }
 
+    /** Why the backup folder could not be read, shown on the page instead of a 500 error. */
+    public ?string $error = null;
+
     /** @return array<int, array{file: string, size: string, made: Carbon}> newest first */
     public function getBackups(): array
     {
         $disk = self::disk();
 
-        return collect($disk->files(self::directory()))
+        try {
+            $files = $disk->files(self::directory());
+        } catch (FilesystemException $e) {
+            report($e);
+            $this->error = 'The backup folder cannot be read by the web server. On the server, run: chmod -R g+rwX storage/app/private';
+
+            return [];
+        }
+
+        return collect($files)
             ->filter(fn (string $path) => str_ends_with($path, '.zip'))
             ->map(fn (string $path) => [
                 'file' => basename($path),

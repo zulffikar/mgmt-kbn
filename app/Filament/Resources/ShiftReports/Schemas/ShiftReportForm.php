@@ -4,7 +4,9 @@ namespace App\Filament\Resources\ShiftReports\Schemas;
 
 use App\Enums\ScheduleStatus;
 use App\Models\Shift;
+use App\Models\Task;
 use App\Models\User;
+use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\ViewField;
@@ -69,6 +71,14 @@ class ShiftReportForm
                 CheckboxList::make('tasks')
                     ->label('Tasks')
                     ->relationship('tasks', 'name', fn (Builder $query) => $query->active())
+                    ->getOptionLabelFromRecordUsing(fn (Task $record) => $record->is_required ? $record->name : $record->name.' (optional)')
+                    // Only the required tasks (feeding) must be ticked; watering on a rainy day may be left out.
+                    ->rules([fn (): Closure => function (string $attribute, $value, Closure $fail) {
+                        $missing = Task::active()->where('is_required', true)->whereKeyNot(array_map('intval', (array) $value))->pluck('name');
+                        if ($missing->isNotEmpty()) {
+                            $fail($missing->join(', ').' is required. Tick it once it is done.');
+                        }
+                    }])
                     ->extraAttributes(['class' => 'kbn-tasks']),
                 ViewField::make('eggs_collected')
                     ->label('Eggs collected')

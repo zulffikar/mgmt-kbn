@@ -60,8 +60,30 @@ class ShiftScheduleTest extends TestCase
         $report = $shift->refresh()->report;
         $this->assertSame($awan->id, $report->reported_by_id);
         $this->assertSame(14, $report->eggs_collected);
-        $this->assertCount(2, $report->tasks);
+        $this->assertCount(3, $report->tasks);
         $this->assertSame(ShiftStatus::Covered, $shift->status());
+    }
+
+    public function test_only_feeding_is_required_and_it_is_listed_first(): void
+    {
+        $gomet = $this->member('Gomet');
+        $shift = $this->shift('2026-11-22', 'evening');
+        $this->actingAs($gomet);
+        $feeding = Task::where('name', 'Memberi Makan dan Minum Ayam')->value('id');
+
+        $form = Livewire::test(CreateShiftReport::class);
+        $this->assertSame('Memberi Makan dan Minum Ayam', array_values($form->instance()->form->getFlatFields()['tasks']->getOptions())[0]);
+
+        // Raining: watering and washing left out, but the chickens were fed.
+        $form->fillForm(['shift_id' => $shift->id, 'tasks' => [], 'eggs_collected' => 9])
+            ->call('create')
+            ->assertHasFormErrors(['tasks']);
+        $this->assertNull($shift->refresh()->report);
+
+        $form->fillForm(['shift_id' => $shift->id, 'tasks' => [$feeding], 'eggs_collected' => 9])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertSame(['Memberi Makan dan Minum Ayam'], $shift->refresh()->report->tasks->pluck('name')->all());
     }
 
     public function test_the_report_form_opens_on_my_latest_started_shift_without_a_report(): void

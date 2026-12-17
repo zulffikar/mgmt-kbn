@@ -3,8 +3,11 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\Duty;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\Login;
+use App\Filament\Resources\EggDistributions\EggDistributionResource;
+use App\Filament\Resources\Shifts\ShiftResource;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -17,6 +20,7 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Hammadzafar05\MobileBottomNav\MobileBottomNav;
+use Hammadzafar05\MobileBottomNav\MobileBottomNavItem;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -59,7 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.compact-rows').(config('kebun.force_mobile') ? view('filament.mobile-only') : ''))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.compact-rows').view('filament.action-button').(config('kebun.force_mobile') ? view('filament.mobile-only') : ''))
             // The member guide (Bahasa Indonesia), opened from the user menu and from the login page.
             ->userMenuItems([
                 Action::make('guide')->label('User guide')->icon(Heroicon::OutlinedBookOpen)->url(fn () => route('guide'), shouldOpenInNewTab: true),
@@ -68,8 +72,27 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->plugins([
                 FilamentShieldPlugin::make(),
-                // Dashboard, Schedule, Reports, and More.
-                MobileBottomNav::make()->fromNavigation(4),
+                // Home, Schedule, the raised Action button in the middle, Eggs, and More.
+                MobileBottomNav::make()->items([
+                    MobileBottomNavItem::make('Home')
+                        ->icon(Heroicon::OutlinedHome)
+                        ->url(fn () => Dashboard::getUrl())
+                        ->isActive(fn () => request()->routeIs(Dashboard::getRouteName())),
+                    MobileBottomNavItem::make('Schedule')
+                        ->icon(Heroicon::OutlinedCalendarDays)
+                        ->url(fn () => ShiftResource::getUrl('index'))
+                        ->isActive(fn () => request()->routeIs('filament.admin.resources.shifts.*')),
+                    MobileBottomNavItem::make('Action')
+                        ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                        ->url(fn () => Duty::buttonUrl())
+                        ->isActive(fn () => request()->routeIs(Duty::getRouteName(), 'filament.admin.resources.shift-reports.create'))
+                        // A dot while my shift is waiting for its report.
+                        ->badge(fn () => Duty::shiftToReport() ? 1 : null, 'danger'),
+                    MobileBottomNavItem::make('Eggs')
+                        ->icon(Heroicon::OutlinedGift)
+                        ->url(fn () => EggDistributionResource::getUrl('index'))
+                        ->isActive(fn () => request()->routeIs('filament.admin.resources.egg-distributions.*')),
+                ]),
             ]);
     }
 }

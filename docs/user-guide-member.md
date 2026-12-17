@@ -66,11 +66,14 @@ bagian atas Dashboard; tekan **Set up** untuk membuka jendela yang sama.
 
 ## 2. Mengisi laporan tugas
 
-Setiap sesi (Pagi 05.00–08.00 dan Sore 16.00–18.00) mengerjakan dua tugas: **Menyiram
-Tanaman** dan **Memberi Makan dan Minum Ayam**. Setelah selesai, isi laporan.
+Setiap sesi (Pagi 05.00–08.00 dan Sore 16.00–18.00) **wajib Memberi Makan dan Minum Ayam**.
+**Menyiram Tanaman** dan **Cuci Tempat Pakan dan Minum Ayam** boleh dilewati bila tidak perlu,
+misalnya saat hujan (tertulis "optional"). Setelah selesai, isi laporan.
 
-Buka dari **Dashboard** (tombol **Fill report** pada sesi Anda), dari jendela tugas saat
-scan QR, atau dari menu **Reports** di bawah. Dashboard menampilkan sesi hari ini
+Cara tercepat: tekan tombol bulat **Action** di tengah menu bawah. Selama sesi Anda berjalan
+(atau sudah lewat tapi belum dilaporkan), tombol itu langsung membuka laporannya dan diberi
+tanda merah. Bisa juga dari **Dashboard** (tombol **Fill report** pada sesi Anda), dari jendela
+tugas saat scan QR, atau dari menu **Reports**. Dashboard menampilkan sesi hari ini
 ("Today"), lalu jadwal Anda berikutnya ("My next shifts").
 
 ![Dashboard](images/user-guide/03-dashboard.png)
@@ -79,7 +82,9 @@ scan QR, atau dari menu **Reports** di bawah. Dashboard menampilkan sesi hari in
 
 1. **Cek kartu kuning di atas.** Isinya sesi, tanggal, jam, dan "yours" kalau itu jadwal
    Anda. Formulir otomatis memilih sesi terakhir Anda yang belum dilaporkan.
-2. **Centang kedua tugas** dengan menyentuh barisnya.
+2. **Centang tugas yang dikerjakan** dengan menyentuh barisnya. **Memberi Makan dan Minum
+   Ayam** (paling atas) wajib dicentang; laporan tidak bisa dikirim tanpanya. Tugas bertanda
+   "optional" boleh dibiarkan kosong.
 3. **Hitung telur.** Tekan **+** atau **−**, atau sentuh angkanya lalu ketik jumlah
    (misalnya 14).
 4. **Catatan (boleh dikosongkan).** Tekan tombol cepat **Sick** (ayam sakit), **Died** (ayam
@@ -100,6 +105,13 @@ perbaiki.
 
 Admin juga bisa menandai sesi selesai ("Mark as done") kalau admin yang mengerjakannya.
 
+### Tombol Action di luar jam tugas
+
+Kalau tidak ada sesi yang sedang berjalan, tombol **Action** membuka halaman ringkas:
+sesi Anda nanti hari ini (jam mulai dan tugasnya), atau sesi Anda berikutnya (tanggal, tombol
+**Swap**, **Add to calendar**, dan **Need a backup**). Di bawahnya ada daftar siapa yang
+bertugas hari ini, dengan tombol pengingat dan **Cover**.
+
 ---
 
 ## 3. Melihat jadwal
@@ -110,7 +122,8 @@ Buka **Schedule** di menu bawah.
 
 - **Mine** menampilkan jadwal Anda saja; **Everyone** menampilkan jadwal semua anggota.
 - Setiap baris adalah satu sesi: tanggal, ikon matahari (Morning) atau bulan (Evening), jam,
-  dan keterangan. Lencana kecil hanya muncul bila perlu: **Today**, **Tomorrow**,
+  dan keterangan. Lencana kecil hanya muncul bila perlu: **Needs backup** (butuh pengganti),
+  **Today**, **Tomorrow**,
   **In progress**, **Done**, **Covered** (dikerjakan orang lain), atau **Missed** (belum ada
   laporan sampai sesi berakhir).
 - Daftar langsung terbuka di bulan jadwal Anda berikutnya. Untuk bulan lain, atau
@@ -142,6 +155,28 @@ sore. Jadwal bulan baru dikirim ke email Anda saat admin menerbitkannya. Penging
 > atas nama pemiliknya dan tertulis "backup: nama Anda". Pemiliknya diberi tahu, dan Anda
 > menerima pengingat. Laporan yang Anda isi tercatat "Covered". Berubah pikiran? Sentuh
 > ikon silang (Undo). Sesi cadangan juga muncul di tab **Mine** dan di Dashboard Anda.
+
+### Butuh pengganti (Need a backup)
+
+Berhalangan tapi belum tahu siapa yang bisa menggantikan? Minta tolong ke semua anggota
+sekaligus:
+
+1. Di **Schedule** (tab Mine) atau di **My next shifts** di Dashboard, sentuh ikon tanda tanya
+   (**Need a backup**) pada sesi Anda. Bisa juga lewat tombol **Action**.
+2. Isi alasan singkat kalau mau (misalnya "ke luar kota"), lalu **Ask for a backup**.
+3. Semua anggota lain mendapat email dan notifikasi. Di Dashboard mereka muncul kotak kuning
+   **"shift needs a backup"** berisi sesi Anda, dengan dua tombol:
+   - **Cover**: dia menjadi cadangan Anda (lihat kotak di atas). Anda diberi tahu.
+   - **Swap**: dia menawarkan tukar. Dia mengambil sesi Anda, Anda mengambil salah satu sesinya.
+     Tawaran ini masuk ke **Swaps** Anda; jadwal baru berubah setelah Anda **Accept**.
+4. Ternyata bisa sendiri? Sentuh ikon silang (**Cancel backup request**) pada sesi itu.
+
+**Pergi beberapa hari (Away)?** Buka **Profile**, bagian **Availability**, lalu isi
+**Away from** dan **Away until** (dan catatan kalau mau). Semua sesi Anda di rentang itu
+otomatis ditandai butuh pengganti, dan semua anggota diberi tahu sekaligus. Jadwal bulan
+berikutnya juga tidak memberi Anda sesi di tanggal itu. Kosongkan lagi setelah Anda kembali.
+
+### Tukar dengan anggota tertentu
 
 Tidak bisa bertugas? Minta anggota lain mengambil sesi Anda. Tidak perlu persetujuan admin;
 cukup anggota yang diminta menerima.
@@ -213,11 +248,15 @@ Sentuh lingkaran dengan inisial Anda di kanan atas, lalu **Profile**.
   meminta kata sandi Anda saat ini.
 - **Second email (optional):** isi kalau pasangan atau anggota keluarga lain juga mau menerima
   pengingat. Kedua alamat menerima email yang sama. Kosongkan untuk menghapusnya.
+- **Availability → Sessions:** pilih **Morning only** atau **Evening only** kalau Anda hanya bisa
+  satu sesi (misalnya bekerja pagi). Berlaku untuk jadwal bulan berikutnya; jumlah tugas Anda
+  tetap sama dengan anggota lain. **Away from / until:** lihat
+  [Butuh pengganti](#butuh-pengganti-need-a-backup).
 - **Send me emails:** matikan kalau tidak mau menerima email (berlaku untuk kedua alamat). Notifikasi tetap muncul di
   ikon lonceng di aplikasi.
 
 **Lonceng** di kanan atas menampilkan semua pemberitahuan: jadwal baru, pengingat, permintaan
-tukar jadwal dan jawabannya, serta telur yang dicatat untuk keluarga Anda.
+tukar jadwal dan jawabannya, permintaan pengganti, serta telur yang dicatat untuk keluarga Anda.
 
 **Lupa kata sandi?** Di halaman masuk tekan **Forgot password?**, isi email Anda, lalu ikuti
 tautan di email. Kalau email belum diganti ke alamat asli, minta admin mengatur ulang.

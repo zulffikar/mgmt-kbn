@@ -76,7 +76,7 @@ class Dashboard extends BaseDashboard
                     .substr($shift->starts_at, 0, 5).'–'.substr($shift->ends_at, 0, 5)
                     .' ('.e($shift->status()->getLabel()).')')
                     ->join('<br>')
-                .'<br><br>Water the plants, feed and water the chickens, and fill in the report with the eggs collected.'
+                .'<br><br>Feed and water the chickens. Water the plants and wash the feeders when needed. Then fill in the report with the eggs collected.'
             ))
             ->modalSubmitAction($reportable
                 ? fn (Action $action) => $action->label('Fill report')->url(ShiftsTable::reportUrl($reportable))

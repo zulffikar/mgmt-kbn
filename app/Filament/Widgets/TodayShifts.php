@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Actions\BackupShiftAction;
 use App\Filament\Actions\MarkShiftDoneAction;
 use App\Filament\Actions\RemindShiftAction;
+use App\Filament\Actions\RequestBackupAction;
 use App\Filament\Resources\Shifts\Tables\ShiftRow;
 use App\Filament\Resources\Shifts\Tables\ShiftsTable;
 use App\Models\Shift;
@@ -46,6 +47,8 @@ class TodayShifts extends TableWidget
                 RemindShiftAction::make(),
                 BackupShiftAction::make(),
                 BackupShiftAction::remove(),
+                RequestBackupAction::make(),
+                RequestBackupAction::cancel(),
                 ActionGroup::make([MarkShiftDoneAction::make()]),
             ]);
     }

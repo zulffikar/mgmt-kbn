@@ -19,6 +19,8 @@ use RuntimeException;
  *   that do not divide evenly, the extra shifts go to members who had fewer last month.
  * - At least 2 rest days between a member's shifts, also across the month boundary.
  * - Each day's Morning + Evening pair is unique within the month.
+ * - A member who prefers one session only gets that session; the others fill the rest evenly.
+ * - Days in a member's Away period get no shift for them, and their share shrinks with the days they are here.
  */
 class ScheduleGenerator
 {
@@ -46,6 +48,9 @@ class ScheduleGenerator
     /** @var array<string, true> */
     private array $pairs;
 
+    /** @var array<int, array<int, true>> user id => days of the month the member is away */
+    private array $away = [];
+
     /** @var array<int, array{int, string, int}> [day, session, user id] */
     private array $assigned;
 
@@ -66,8 +71,13 @@ class ScheduleGenerator
             throw new RuntimeException($month->format('F Y').' is already published. Unpublish it first to regenerate.');
         }
 
-        $members = User::onSchedule()->orderBy('id')->pluck('id')->all();
-        $plan = $this->plan($month, $members);
+        $users = User::onSchedule()->orderBy('id')->get();
+        $plan = $this->plan(
+            $month,
+            $users->pluck('id')->all(),
+            $users->mapWithKeys(fn (User $user) => [$user->id => $user->shift_preference->value])->all(),
+            $users->mapWithKeys(fn (User $user) => [$user->id => $this->awayDays($user, $month)])->all(),
+        );
         $times = collect(ShiftSession::cases())->mapWithKeys(fn (ShiftSession $session) => [
             $session->value => Setting::get("shift.{$session->value}", array_combine(['start', 'end'], $session->defaultTimes())),
         ]);
@@ -92,9 +102,11 @@ class ScheduleGenerator
 
     /**
      * @param  array<int>  $members  active user ids
+     * @param  array<int, string>  $preferences  user id => any, morning, or evening (missing: any)
+     * @param  array<int, array<int>>  $awayDays  user id => days of the month the member is away
      * @return array<int, array{int, string, int}> [day, session, user id], in date order
      */
-    public function plan(Carbon $month, array $members): array
+    public function plan(Carbon $month, array $members, array $preferences = [], array $awayDays = []): array
     {
         if (count($members) < 2) {
             throw new RuntimeException('At least 2 active members are needed to generate a schedule.');
@@ -102,7 +114,8 @@ class ScheduleGenerator
 
         $month = $month->copy()->startOfMonth();
         $this->days = $month->daysInMonth;
-        $quota = $this->quotas($month, $members);
+        $this->away = array_map(fn (array $days) => array_fill_keys($days, true), $awayDays);
+        $quota = $this->quotas($month, $members, $preferences);
         $lastDay = $this->lastShiftDays($month, $members);
 
         for ($attempt = 0; $attempt < self::MAX_ATTEMPTS; $attempt++) {
@@ -121,13 +134,15 @@ class ScheduleGenerator
     }
 
     /**
-     * Per-member Morning and Evening counts. Members with fewer shifts last month come
-     * first and get the extra Morning shifts; the extra Evening shifts go to the next
-     * members in that order, so nobody gets two extras before everyone has one.
+     * Per-member Morning and Evening counts. Every member gets a share of the month's shifts in
+     * proportion to the days they are here (equal when nobody is away); the extra shifts of a month
+     * that does not divide evenly go to members who had fewer last month. Then each member's share is
+     * split into Morning and Evening: members with a preference get only that session, the others
+     * split the remaining Morning and Evening shifts as evenly as possible.
      *
      * @return array<string, array<int, int>>
      */
-    private function quotas(Carbon $month, array $members): array
+    private function quotas(Carbon $month, array $members, array $preferences): array
     {
         $previous = Shift::whereIn('assigned_user_id', $members)
             ->whereDate('date', '>=', $month->copy()->subMonth())
@@ -139,17 +154,76 @@ class ScheduleGenerator
         $order = $this->random->shuffleArray($members);
         usort($order, fn (int $a, int $b) => ($previous[$a] ?? 0) <=> ($previous[$b] ?? 0));
 
-        $count = count($order);
-        $base = intdiv($this->days, $count);
-        $extra = $this->days % $count;
-        $quota = [];
+        $present = array_combine($order, array_map(fn (int $id) => $this->days - count($this->away[$id] ?? []), $order));
+        $totals = self::apportion($this->days * 2, $present);
 
-        foreach ($order as $i => $id) {
-            $quota['morning'][$id] = $base + ($i < $extra ? 1 : 0);
-            $quota['evening'][$id] = $base + ((($i - $extra) % $count + $count) % $count < $extra ? 1 : 0);
+        $quota = ['morning' => array_fill_keys($order, 0), 'evening' => array_fill_keys($order, 0)];
+        $flexible = [];
+
+        foreach ($order as $id) {
+            $preference = $preferences[$id] ?? 'any';
+            if ($preference === 'any') {
+                $flexible[$id] = $totals[$id];
+            } else {
+                $quota[$preference][$id] = $totals[$id];
+            }
+        }
+
+        $morningLeft = $this->days - array_sum($quota['morning']);
+        $eveningLeft = $this->days - array_sum($quota['evening']);
+
+        if ($morningLeft < 0 || $eveningLeft < 0) {
+            $session = $morningLeft < 0 ? 'Morning' : 'Evening';
+            throw new RuntimeException("Too many members asked for {$session} only for ".$month->format('F Y').'. Ask one of them to allow both sessions, then generate again.');
+        }
+
+        foreach (self::apportion($morningLeft, $flexible) as $id => $morning) {
+            $quota['morning'][$id] = $morning;
+            $quota['evening'][$id] = $flexible[$id] - $morning;
         }
 
         return $quota;
+    }
+
+    /**
+     * Splits $total over the keys of $weights in proportion to the weights (largest remainder).
+     * Ties go to the earlier key, so the order of $weights decides who gets the extra ones.
+     *
+     * @param  array<int, int>  $weights
+     * @return array<int, int>
+     */
+    private static function apportion(int $total, array $weights): array
+    {
+        $sum = array_sum($weights);
+        if ($sum === 0) {
+            return array_map(fn () => 0, $weights);
+        }
+
+        $shares = [];
+        $remainders = [];
+        foreach ($weights as $id => $weight) {
+            $shares[$id] = intdiv($total * $weight, $sum);
+            $remainders[$id] = ($total * $weight) % $sum;
+        }
+
+        $rank = array_keys($weights);
+        usort($rank, fn (int $a, int $b) => $remainders[$b] <=> $remainders[$a]
+            ?: array_search($a, array_keys($weights)) <=> array_search($b, array_keys($weights)));
+
+        foreach (array_slice($rank, 0, $total - array_sum($shares)) as $id) {
+            $shares[$id]++;
+        }
+
+        return $shares;
+    }
+
+    /** @return array<int> days of $month (1-31) that $user is away */
+    private function awayDays(User $user, Carbon $month): array
+    {
+        return collect(range(1, $month->daysInMonth))
+            ->filter(fn (int $day) => $user->isAwayOn($month->copy()->day($day)))
+            ->values()
+            ->all();
     }
 
     /**
@@ -226,6 +300,7 @@ class ScheduleGenerator
             array_keys($this->quota[$session]),
             fn (int $id) => $this->quota[$session][$id] > 0
                 && $day - $this->lastDay[$id] >= self::MIN_GAP_DAYS
+                && ! isset($this->away[$id][$day])
                 && ($morning === null || ! isset($this->pairs[$this->pairKey($morning, $id)])),
         );
 

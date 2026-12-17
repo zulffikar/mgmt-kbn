@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Filament\Forms\AvailabilityFields;
 use App\Filament\Forms\SecondEmailInput;
 use App\Models\User;
 use Closure;
@@ -30,6 +31,7 @@ class UserForm
                             ->dehydrated(fn (?string $state) => filled($state))
                             ->helperText(fn (string $operation) => $operation === 'edit' ? 'Leave empty to keep the current password.' : null),
                     ]),
+                AvailabilityFields::make(),
                 Section::make('Access')
                     ->schema([
                         Toggle::make('is_admin')

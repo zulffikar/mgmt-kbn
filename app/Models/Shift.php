@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ScheduleStatus;
 use App\Enums\ShiftSession;
 use App\Enums\ShiftStatus;
+use App\Notifications\BackupNeeded;
 use App\Notifications\ShiftBackupChanged;
 use App\Notifications\ShiftReminder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,6 +30,7 @@ class Shift extends Model
             'session' => ShiftSession::class,
             'reminded_at' => 'datetime',
             'manual_reminded_at' => 'datetime',
+            'backup_requested_at' => 'datetime',
         ];
     }
 
@@ -40,6 +42,8 @@ class Shift extends Model
                 $shift->reminded_at = null;
                 $shift->backup_user_id = null;
                 $shift->backup_note = null;
+                $shift->backup_requested_at = null;
+                $shift->backup_request_note = null;
             }
         });
     }
@@ -189,6 +193,56 @@ class Shift extends Model
         collect([$this->assignedUser, $backup])
             ->reject(fn (User $user) => $user->is($by))
             ->each->notify(new ShiftBackupChanged($this, $backup, $by, $removed));
+    }
+
+    /**
+     * Shifts still without a backup whose member asked for one, or is Away on that day: not reported,
+     * today or later, in a published month. Today's ended shifts are left to needsBackup() to drop.
+     */
+    public function scopeNeedingBackup(Builder $query): void
+    {
+        $query->openForChanges()
+            ->whereNull('backup_user_id')
+            ->whereDoesntHave('report')
+            ->where(fn (Builder $q) => $q->whereNotNull('backup_requested_at')
+                ->orWhereHas('assignedUser', fn (Builder $u) => $u
+                    ->whereColumn('users.away_until', '>=', 'shifts.date')
+                    ->where(fn (Builder $from) => $from->whereNull('users.away_from')->orWhereColumn('users.away_from', '<=', 'shifts.date'))));
+    }
+
+    public function needsBackup(): bool
+    {
+        return $this->backup_user_id === null
+            && ($this->backup_requested_at !== null || $this->assignedUser->isAwayOn($this->date))
+            && $this->canHaveBackup();
+    }
+
+    /** Why a backup is needed, for example "Away until 21 Dec: ke Bandung" or the member's own note. */
+    public function backupReason(): ?string
+    {
+        $owner = $this->assignedUser;
+
+        return $owner->isAwayOn($this->date)
+            ? trim($owner->awayLabel().($owner->away_note ? ': '.$owner->away_note : ''))
+            : $this->backup_request_note;
+    }
+
+    /** The member (or an admin) asks everyone for a backup; all other active members hear about it. */
+    public function requestBackup(User $by, ?string $note = null): void
+    {
+        if ($this->backup_user_id !== null || ! $this->canHaveBackup()) {
+            throw new RuntimeException('This shift no longer needs a backup.');
+        }
+
+        $this->forceFill(['backup_requested_at' => now(), 'backup_request_note' => $note ?: null])->saveQuietly();
+        activity()->causedBy($by)->performedOn($this)->withProperties(['note' => $note])->log('backup requested');
+        BackupNeeded::sendToEveryone($this->assignedUser, collect([$this]), $note, $by);
+    }
+
+    public function cancelBackupRequest(User $by): void
+    {
+        $this->forceFill(['backup_requested_at' => null, 'backup_request_note' => null])->saveQuietly();
+        activity()->causedBy($by)->performedOn($this)->log('backup request cancelled');
     }
 
     public function hasStarted(): bool

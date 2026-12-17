@@ -88,10 +88,10 @@ class SettingsAndDashboardTest extends TestCase
         Livewire::test(ListTasks::class)->assertCanSeeTableRecords(Task::all());
 
         $names = Task::active()->pluck('name')->all();
-        $this->assertSame(['Memberi Makan dan Minum Ayam', 'Bersihkan kandang'], $names);
+        $this->assertSame(['Memberi Makan dan Minum Ayam', 'Cuci Tempat Pakan dan Minum Ayam', 'Bersihkan kandang'], $names);
 
         $options = Livewire::test(CreateShiftReport::class)->instance()->form->getFlatFields()['tasks']->getOptions();
-        $this->assertEqualsCanonicalizing($names, array_values($options));
+        $this->assertSame(['Memberi Makan dan Minum Ayam', 'Cuci Tempat Pakan dan Minum Ayam (optional)', 'Bersihkan kandang (optional)'], array_values($options));
     }
 
     public function test_the_dashboard_lists_todays_shifts_and_my_next_shifts(): void

@@ -30,8 +30,10 @@ class BackupShiftAction
             ->iconButton()
             ->color('gray')
             ->tooltip(fn (Shift $record) => 'Cover '.$record->assignedUser->display_name.' (be the backup)')
+            // Never on my own shift (I ask for a backup instead); admins may replace someone else's backup.
             ->visible(fn (Shift $record) => $record->canHaveBackup()
-                && (self::isAdmin() || ($record->assigned_user_id !== auth()->id() && $record->backup_user_id === null)))
+                && $record->assigned_user_id !== auth()->id()
+                && (self::isAdmin() || $record->backup_user_id === null))
             ->modalHeading(fn (Shift $record) => self::isAdmin()
                 ? 'Backup for '.$record->assignedUser->display_name
                 : 'Be the backup for '.$record->assignedUser->display_name.'?')

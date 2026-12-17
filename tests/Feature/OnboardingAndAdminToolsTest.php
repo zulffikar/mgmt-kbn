@@ -14,7 +14,6 @@ use App\Models\EggDistribution;
 use App\Models\ScheduleMonth;
 use App\Models\Shift;
 use App\Models\SwapRequest;
-use App\Models\Task;
 use App\Models\User;
 use App\Notifications\EggsReceived;
 use App\Notifications\EmailCheck;
@@ -267,7 +266,7 @@ class OnboardingAndAdminToolsTest extends TestCase
 
     // ---- mark as done ------------------------------------------------------------------
 
-    public function test_an_admin_marks_a_started_shift_as_done_and_it_gets_a_report_with_every_task(): void
+    public function test_an_admin_marks_a_started_shift_as_done_and_it_gets_a_report_with_the_required_tasks(): void
     {
         $zul = $this->user('Zul');
         $shift = $this->shift('2026-11-22', 'morning'); // Truong's, started 05:00, no report
@@ -281,7 +280,7 @@ class OnboardingAndAdminToolsTest extends TestCase
         $this->assertSame($zul->id, $report->performed_by_id);
         $this->assertSame($zul->id, $report->reported_by_id);
         $this->assertSame(6, $report->eggs_collected);
-        $this->assertEqualsCanonicalizing(Task::active()->pluck('id')->all(), $report->tasks->pluck('id')->all());
+        $this->assertSame(['Memberi Makan dan Minum Ayam'], $report->tasks->pluck('name')->all());
         $this->assertSame(ShiftStatus::Covered, $shift->status());
         $this->assertSame(6, EggDistribution::stock());
     }

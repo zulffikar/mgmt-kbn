@@ -509,6 +509,21 @@ gets one bell notification for the entries in `resources/changelog.md` and sees 
 the same command also runs daily at 07:30 from the scheduler. Running it twice sends nothing new. Existing
 admins start with nothing read, so they see all entries once.
 
+### Release of 2026-12-17 (Action button, needs backup, session preference, optional tasks)
+
+Run the release command. Two additive migrations: users `shift_preference` (default `any`), `away_from`,
+`away_until`, `away_note`; shifts `backup_requested_at`, `backup_request_note`; tasks `is_required`, which also
+marks "Memberi Makan dan Minum Ayam" required and adds the optional task "Cuci Tempat Pakan dan Minum Ayam".
+Nothing is needed in `.env`.
+
+The Backups page 500 came from the backup folder being created as `0700` by the `deploy` user. `deploy.sh`
+now runs `chmod g+rwX` on what it owns under `storage/app/private` before the backup, and new folders are
+created group-readable. If the page still shows "cannot be read by the web server", run once as root:
+
+```bash
+chgrp -R www-data "$APP_DIR/storage/app/private" && chmod -R g+rwX "$APP_DIR/storage/app/private"
+```
+
 ### Release of 2026-12-05 (Add to calendar)
 
 Run the release command. No migration and nothing in `.env`. A new route `/calendar/{month}` downloads a

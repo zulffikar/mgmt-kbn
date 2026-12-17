@@ -107,6 +107,58 @@ class ScheduleGeneratorTest extends TestCase
         $this->assertSame([5, 5, 5, 5, 6, 6, 6, 6, 6, 6], $totals);
     }
 
+    public function test_a_member_with_a_session_preference_only_gets_that_session_and_keeps_a_fair_total(): void
+    {
+        User::where('name', 'Awan')->update(['shift_preference' => 'evening']); // works mornings
+        User::where('name', 'Achan')->update(['shift_preference' => 'morning']);
+        $awan = User::where('name', 'Awan')->value('id');
+        $achan = User::where('name', 'Achan')->value('id');
+
+        foreach (range(1, 5) as $_) {
+            $shifts = $this->shiftsOf($this->generate('2026-12-01'));
+
+            $this->assertCount(62, $shifts);
+            $this->assertSame(0, $shifts->where('assigned_user_id', $awan)->where('session.value', 'morning')->count());
+            $this->assertSame(0, $shifts->where('assigned_user_id', $achan)->where('session.value', 'evening')->count());
+            $totals = $shifts->countBy('assigned_user_id');
+            $this->assertLessThanOrEqual(1, $totals->max() - $totals->min(), 'A preference changes the session, not how many shifts');
+
+            foreach ($shifts->groupBy('assigned_user_id') as $userId => $own) {
+                $dates = $own->pluck('date')->sort()->values();
+                for ($i = 1; $i < $dates->count(); $i++) {
+                    $this->assertGreaterThanOrEqual(3, $dates[$i - 1]->diffInDays($dates[$i]), "User {$userId} has shifts too close together");
+                }
+            }
+        }
+    }
+
+    public function test_too_many_members_wanting_one_session_gives_a_clear_error(): void
+    {
+        // Six members with 6 or 7 shifts each need more than the 31 Morning shifts of December.
+        User::onSchedule()->orderBy('id')->limit(6)->update(['shift_preference' => 'morning']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Too many members asked for Morning only');
+        $this->generate('2026-12-01');
+    }
+
+    public function test_an_away_member_gets_no_shift_on_away_days_and_a_smaller_share(): void
+    {
+        $rizal = User::where('name', 'Rizal')->first();
+        $rizal->update(['away_from' => '2026-12-10', 'away_until' => '2026-12-20']);
+
+        foreach (range(1, 3) as $_) {
+            $shifts = $this->shiftsOf($this->generate('2026-12-01'));
+            $own = $shifts->where('assigned_user_id', $rizal->id);
+
+            $this->assertCount(62, $shifts);
+            $this->assertTrue($own->every(fn (Shift $s) => $s->date->lt('2026-12-10') || $s->date->gt('2026-12-20')), 'Rizal has a shift while away');
+            // Here 20 of 31 days: 62 × 20 / 290 ≈ 4.3 shifts; everyone else 6 or 7.
+            $this->assertSame(4, $own->count());
+            $this->assertGreaterThanOrEqual(6, $shifts->where('assigned_user_id', '!=', $rizal->id)->countBy('assigned_user_id')->min());
+        }
+    }
+
     public function test_shift_times_come_from_settings(): void
     {
         Setting::put('shift.morning', ['start' => '05:30', 'end' => '08:30']);

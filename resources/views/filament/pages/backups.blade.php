@@ -2,7 +2,9 @@
     @php($backups = $this->getBackups())
 
     <x-filament::section heading="Latest backup" :description="$backups ? $backups[0]['made']->diffForHumans().' · '.$backups[0]['made']->format('D, j M Y H:i') : null">
-        @if (! $backups)
+        @if ($this->error)
+            <p style="color: var(--danger-600)">{{ $this->error }}</p>
+        @elseif (! $backups)
             <p style="color: var(--danger-600)">No backups yet. Press “Back up now”.</p>
         @elseif ($backups[0]['made']->lt(now()->subDay()))
             <p style="color: var(--danger-600)">The latest backup is more than a day old. Check that the scheduler (cron) and the queue worker are running.</p>

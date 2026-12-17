@@ -58,7 +58,7 @@ class LoadInitialDataTest extends TestCase
         $this->assertSame(['Muflih', 'Zul'], User::role('admin')->orderBy('name')->pluck('name')->all());
         $this->assertFalse(User::where('name', 'Muflih')->value('on_schedule') === true);
         $this->assertTrue(User::where('name', 'Awan')->first()->hasRole('member'));
-        $this->assertCount(2, Task::all());
+        $this->assertCount(3, Task::all());
 
         $month = ScheduleMonth::sole();
         $this->assertSame(ScheduleStatus::Published, $month->status);

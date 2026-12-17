@@ -61,6 +61,11 @@ DEPLOY FAILED. The site is in maintenance mode on purpose.
 MSG
 }
 
+if [ -d storage/app/private ]; then
+    # Older releases created backup folders as 0700, which the web user cannot read (Backups page 500).
+    find storage/app/private -user "$(id -un)" -exec chmod g+rwX {} +
+fi
+
 if [ "$FIRST_DEPLOY" = "1" ]; then
     say "First deploy: no backup or maintenance mode needed"
 elif [ "${SKIP_BACKUP:-}" = "1" ]; then

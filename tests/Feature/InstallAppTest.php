@@ -56,7 +56,8 @@ class InstallAppTest extends TestCase
         $this->assertTrue(Hash::check('a-long-password-1', $admin->password));
         $this->assertTrue($admin->is_active);
 
-        $this->assertSame(['Menyiram Tanaman', 'Memberi Makan dan Minum Ayam'], Task::orderBy('sort')->pluck('name')->all());
+        $this->assertSame(['Menyiram Tanaman', 'Memberi Makan dan Minum Ayam', 'Cuci Tempat Pakan dan Minum Ayam'], Task::orderBy('sort')->pluck('name')->all());
+        $this->assertSame(['Memberi Makan dan Minum Ayam'], Task::where('is_required', true)->pluck('name')->all(), 'Only feeding is required');
         $this->assertSame(25, Setting::get('schedule.generate_day'));
         $this->assertSame('19:00', Setting::get('reminder.morning'));
         $this->assertSame(0, ScheduleMonth::count(), 'No demo schedule on a real install');
@@ -78,7 +79,7 @@ class InstallAppTest extends TestCase
         $this->assertSame('Renamed', $admin->refresh()->name);
         $this->assertFalse(Task::where('name', 'Menyiram Tanaman')->first()->is_active);
         $this->assertSame(20, Setting::get('schedule.generate_day'));
-        $this->assertSame(2, Task::count());
+        $this->assertSame(3, Task::count());
     }
 
     public function test_it_does_not_touch_existing_members_or_their_roles(): void

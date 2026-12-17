@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\ShiftPreference;
+use App\Notifications\BackupNeeded;
 use App\Services\Changelog;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -23,7 +25,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'second_email', 'password', 'is_active', 'on_schedule', 'email_notifications', 'onboarded_at', 'changelog_seen_until'])]
+#[Fillable(['name', 'email', 'second_email', 'password', 'is_active', 'on_schedule', 'shift_preference', 'away_from', 'away_until', 'away_note', 'email_notifications', 'onboarded_at', 'changelog_seen_until'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasLocalePreference, HasName
 {
@@ -45,7 +47,56 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
             'email_notifications' => 'boolean',
             'onboarded_at' => 'datetime',
             'changelog_seen_until' => 'datetime',
+            'shift_preference' => ShiftPreference::class,
+            'away_from' => 'date',
+            'away_until' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Setting or moving an Away period tells everyone which of the member's shifts now need a backup.
+        // "updated" fires only when something changed ("saved" also fires for a save without changes).
+        static::updated(function (User $user) {
+            if ($user->wasChanged(['away_from', 'away_until']) && $user->isAway()) {
+                $user->announceAway(auth()->user() ?? $user);
+            }
+        });
+    }
+
+    /** Whether the member is away today or has an Away period coming up. */
+    public function isAway(): bool
+    {
+        return $this->away_until !== null && $this->away_until->gte(today());
+    }
+
+    public function isAwayOn(Carbon $date): bool
+    {
+        return $this->isAway()
+            && $date->copy()->startOfDay()->lte($this->away_until)
+            && ($this->away_from === null || $date->copy()->startOfDay()->gte($this->away_from));
+    }
+
+    /** For example "Away until 21 Dec" or "Away 24–31 Dec". */
+    public function awayLabel(): ?string
+    {
+        if (! $this->isAway()) {
+            return null;
+        }
+
+        return $this->away_from?->isFuture()
+            ? 'Away '.$this->away_from->format('j M').'–'.$this->away_until->format('j M')
+            : 'Away until '.$this->away_until->format('j M');
+    }
+
+    /** Tells every other active member which of this member's shifts in the Away period need a backup. */
+    public function announceAway(User $by): void
+    {
+        $shifts = Shift::needingBackup()->where('assigned_user_id', $this->id)->get();
+
+        if ($shifts->isNotEmpty()) {
+            BackupNeeded::sendToEveryone($this, $shifts, $this->away_note, $by);
+        }
     }
 
     public function getFilamentName(): string
@@ -177,6 +228,6 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['name', 'email', 'second_email', 'is_active', 'on_schedule', 'email_notifications'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['name', 'email', 'second_email', 'is_active', 'on_schedule', 'shift_preference', 'away_from', 'away_until', 'away_note', 'email_notifications'])->logOnlyDirty();
     }
 }

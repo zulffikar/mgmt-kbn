@@ -107,9 +107,13 @@ the next generated schedule. Existing schedules are not changed.
   the bottom navigation.
 - Task checklist. Every active task applies to every shift (Morning and
   Evening). Tasks come from a master list so new ones can be added later
-  without code changes. Initial tasks:
-  - Menyiram Tanaman (water the plants)
-  - Memberi Makan dan Minum Ayam (feed and water the chickens)
+  without code changes. A task is **required** or **optional** (Tasks screen):
+  a report cannot be saved without the required ones, and the optional ones may
+  be left out (no watering on a rainy day). Required tasks are listed first;
+  optional ones say "(optional)", also in emails and calendar entries. Tasks:
+  - Memberi Makan dan Minum Ayam (feed and water the chickens), required
+  - Menyiram Tanaman (water the plants), optional
+  - Cuci Tempat Pakan dan Minum Ayam (wash the feeders and drinkers), optional
 - Eggs collected (count).
 - Notes: one free-text area for anything worth recording (sick or dead
   chicken, repairs needed, plants, etc.).
@@ -119,7 +123,7 @@ dashboard.
 
 **Mark as done (admin):** when a shift has started and has no report, an admin
 can mark it done from the Schedule screen or the dashboard's Today list. It
-creates a report with every active task ticked, who handled it, and optionally
+creates a report with the required tasks ticked, who handled it, and optionally
 the eggs and a note, so the shift stops showing as pending or missed.
 
 ### 3. Eggs: production, stock, and distribution
@@ -204,6 +208,15 @@ Purpose: measure how long a purchase of feed lasts, so the next purchase can be 
   - Every day's Morning + Evening pair is unique within the month.
   - In months that do not divide evenly (28, 29, 31 days), the extra shifts
     go to members who had fewer last month, so it evens out over time.
+  - **Session preference** (`users.shift_preference`: any, morning, evening): a
+    member who works mornings can ask for Evening only. They get only that session;
+    their total number of shifts stays the same, and the members without a preference
+    fill the rest of each session as evenly as possible. When too many members ask for
+    the same session (their shifts alone exceed the days of the month), generating
+    stops with a message naming the session. Only newly generated months change.
+  - **Away** (see Schedule swaps and backups): days inside a member's Away period get
+    no shift for them, and their share shrinks with the days they are here (for
+    example 11 days away in December: 4 shifts instead of 6).
 
 ### 5. Reminders and notifications
 
@@ -258,6 +271,21 @@ Purpose: measure how long a purchase of feed lasts, so the next purchase can be 
   a member cannot replace an existing backup. A swap or reassignment clears the backup. Stored in
   `shifts.backup_user_id` and `backup_note`; the attendance export has a Backup column.
 
+- **Needs backup:** a shift needs a backup when its member asked for one or is **Away** on that day, and
+  nobody covers it yet.
+  - **Need a backup** (help icon) on the member's own shift (an admin can do it for anyone), with an optional
+    reason. **Cancel** takes it back ("I can do it after all"); it only shows after asking.
+  - **Away from / until** with a note, on Profile ("Availability"; admins also on the member form). Every
+    shift of the member in that period that has no backup needs one. The Schedule row shows "Away until …".
+  - Every other active member gets an email and a bell notice (`BackupNeeded`): one message per request, or
+    one listing all shifts of an Away period (sent when the dates are set or changed).
+  - The dashboard shows a "n shifts need a backup" banner to everyone with the shift, the member, and the
+    reason, and two buttons: **Cover** (be the backup, as above) and **Swap**, which sends the owner an
+    ordinary swap request: I take their shift and they take one of mine (my shifts on their Away days are
+    not offered). The shift leaves the banner once covered or swapped; the owner is told.
+  - Cover never shows on one's own shift, also not for admins (they ask for a backup instead).
+  - Stored in `shifts.backup_requested_at` / `backup_request_note` and `users.away_from` / `away_until` /
+    `away_note`. A swap or reassignment clears the request.
 
 - A member picks one of their shifts and asks a specific member to take it,
   optionally offering to take one of the other member's shifts in return.
@@ -275,7 +303,8 @@ Purpose: measure how long a purchase of feed lasts, so the next purchase can be 
 - **Egg stock** cards: eggs in stock, eggs
   collected today and this month, and your family's total.
 - **Today:** both shifts with member, status, and a Fill/View report link.
-- **My next shifts:** your next 5 shifts without a report, with a link to Swaps.
+- **My next shifts:** your next 5 shifts without a report, with a link to Swaps and Need a backup.
+- **Needs backup** banner (everyone) above Today, while any shift needs a backup (see Schedule swaps and backups).
 
 ### 8. Reports and export
 
@@ -378,9 +407,15 @@ Shift report), Swaps is an inbox, and the dashboard shows Today, then My next sh
 the egg numbers (your family's total first). The Welcome card was removed; the user menu
 is in the top bar.
 
+**Bottom bar:** Home, Schedule, **Action** (a raised round button in the middle), Eggs, More.
+Action is "what do I do now": while the member's shift runs, or ended today without a report, it opens the
+report directly and shows a red badge. Otherwise it opens the Action page: their shift later today (time,
+tasks, Need a backup), or their next shift (date, Swap, Add to calendar, Need a backup), or for someone
+without shifts "Help out today"; below that, who is on duty today with Remind and Cover.
+
 Lists are compact: one line per record, with the action beside it instead of under it.
 - **Schedule:** day number and weekday, session with its time, a badge only when it matters
-  (Today, Tomorrow, In progress, Done, Covered, Missed; "Upcoming" is implied), and a Swap
+  (Needs backup, Today, Tomorrow, In progress, Done, Covered, Missed; "Upcoming" is implied), and a Swap
   button on the member's own rows. A **Mine / Everyone** switch replaces the "My shifts only"
   filter; members open on Mine, admins on Everyone. The list opens on the month of the
   member's next shift, so on the last day of a month it shows the next month. Admin actions

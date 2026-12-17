@@ -25,6 +25,7 @@ class ShiftRow
         'In progress' => 'info',
         'Today' => 'info',
         'Tomorrow' => 'warning',
+        'Needs backup' => 'danger',
     ];
 
     /**
@@ -68,6 +69,16 @@ class ShiftRow
         if ($member) {
             $parts[] = $record->assigned_user_id === auth()->id() ? 'you' : $record->assignedUser->display_name;
         }
+        // Why it needs a backup, or that the member is away (when someone already covers it).
+        $reason = match (true) {
+            (bool) $record->report => null,
+            $record->needsBackup() => $record->backupReason(),
+            $record->assignedUser->isAwayOn($record->date) => $record->assignedUser->awayLabel(),
+            default => null,
+        };
+        if ($reason) {
+            $parts[] = $reason;
+        }
         if ($record->backup_user_id && ! $record->report) {
             $parts[] = 'backup: '.($record->backup_user_id === auth()->id() ? 'you' : $record->backupUser->display_name);
         }
@@ -82,6 +93,10 @@ class ShiftRow
     public static function badge(Shift $record): ?string
     {
         $status = $record->status();
+
+        if ($record->needsBackup()) {
+            return 'Needs backup';
+        }
 
         if ($status !== ShiftStatus::Upcoming) {
             return $status->getLabel();

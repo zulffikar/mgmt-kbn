@@ -24,7 +24,12 @@ class BaselineData
         'ViewAny:SwapRequest', 'View:SwapRequest',
     ];
 
-    public const TASKS = ['Menyiram Tanaman', 'Memberi Makan dan Minum Ayam'];
+    /** Task name => required. Only feeding is required; watering (skipped when it rains) and washing are optional. */
+    public const TASKS = [
+        'Menyiram Tanaman' => false,
+        'Memberi Makan dan Minum Ayam' => true,
+        'Cuci Tempat Pakan dan Minum Ayam' => false,
+    ];
 
     /** @return array{admin: Role, member: Role} */
     public static function install(): array
@@ -39,8 +44,8 @@ class BaselineData
         $member->syncPermissions(collect(self::MEMBER_PERMISSIONS)
             ->map(fn (string $name) => Permission::findOrCreate($name, 'web')));
 
-        foreach (self::TASKS as $i => $name) {
-            Task::firstOrCreate(['name' => $name], ['sort' => $i + 1]);
+        foreach (array_keys(self::TASKS) as $i => $name) {
+            Task::firstOrCreate(['name' => $name], ['sort' => $i + 1, 'is_required' => self::TASKS[$name]]);
         }
 
         foreach (ShiftSession::cases() as $session) {

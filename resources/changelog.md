@@ -9,6 +9,14 @@ pengguna, ditulis dengan bahasa sehari-hari. Format entri:
 
 Tanggal dan jam (WIB) menentukan apa yang masih baru bagi admin. Baris Link boleh dihilangkan.
 
+## 2026-12-17 11:00 Tombol Action, butuh pengganti, dan pilihan sesi
+Link: Buka Schedule | /admin/schedule
+- Menu bawah punya tombol bulat **Action** di tengah. Saat sesi anggota berjalan, tombol ini langsung membuka laporan; di luar itu menampilkan sesi berikutnya dan siapa yang bertugas hari ini.
+- Anggota bisa menekan **Need a backup** (ikon tanda tanya) pada sesinya, atau mengisi **Away from / until** di Profile. Semua anggota diberi tahu lewat email dan aplikasi, dan Dashboard menampilkan kotak kuning dengan tombol **Cover** dan **Swap**.
+- Di Profile (dan form anggota untuk admin) ada pilihan **Morning only / Evening only**. Berlaku saat jadwal bulan berikutnya dibuat, jumlah tugas tetap sama. Hari Away juga dilewati.
+- Tugas **Memberi Makan dan Minum Ayam** wajib dan tampil paling atas. **Menyiram Tanaman** dan tugas baru **Cuci Tempat Pakan dan Minum Ayam** boleh dilewati (misalnya saat hujan).
+- Halaman **Backups** yang error di server sudah diperbaiki.
+
 ## 2026-12-05 18:00 Jumlah telur otomatis 6
 Link: Buka Settings | /admin/manage-settings
 - Saat mencatat telur untuk keluarga (form Distribute eggs maupun ketuk nama di batch), jumlahnya sudah terisi 6. Tinggal ubah kalau berbeda.

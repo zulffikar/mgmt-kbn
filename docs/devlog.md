@@ -2,6 +2,36 @@
 
 Newest entries first. See `AGENTS.md` for the entry format.
 
+## 2026-12-17 10:40 WIB — Backups 500 fix, session preference, Needs backup / Away, Action button, optional tasks (in progress)
+
+- **Request:** (5) Backups page 500 on live; (2) members can ask for Morning only / Evening only; (6+7) Away
+  status and "need a backup" with email + in-app alert, plus Swap from the alert; (3) a middle "Action" button
+  (other icon than the preview's bolt); watering and a new washing task optional, feeding required and listed
+  first. Preview approved; mid-way requests: hide Cover on one's own shift, help icon for Need a backup, Cancel
+  only after asking.
+- **What changed:**
+  - Backups: Laravel creates local-disk folders as 0700, so a folder made by `deploy` (deploy.sh runs
+    `backup:run`) is unreadable for `www-data`. `config/filesystems.php` local disk permissions 0775/0664;
+    `deploy.sh` chmods existing folders under `storage/app/private`; the page shows a message instead of a 500.
+  - Migrations `2026_12_17_090000` (users `shift_preference`, `away_from/until/note`; shifts
+    `backup_requested_at/_note`) and `2026_12_17_090100` (tasks `is_required`, feeding required, adds
+    "Cuci Tempat Pakan dan Minum Ayam").
+  - `ScheduleGenerator`: shares in proportion to days present, then per-session split by preference; skips
+    Away days; clear error when one session is over-asked.
+  - `Shift::needingBackup()/needsBackup()/requestBackup()`, `User` Away helpers + announce on change,
+    `BackupNeeded` notification, `RequestBackupAction`, `RequestSwapAction::offer()`, `NeedsBackupBanner`
+    widget, `AvailabilityFields` (Profile + member form), `Duty` page (`/admin/action`) and explicit bottom
+    bar items with a raised middle button (`filament.action-button`), required-task rule on the report form.
+- **Decisions:** Away flags are computed, not stored per shift. Swap from the alert reuses swap requests (owner
+  accepts). Mark as done ticks only required tasks. Actions rendered with arguments are wrapped in an
+  `isVisible()` check (Filament does not check it there; that was the Cancel button bug).
+- **Verification:** `php artisan test` passed (210) before the last small Action-page tweak; new tests in
+  `BackupsPageTest`, `ScheduleGeneratorTest`, `ShiftScheduleTest`, `NeedsBackupTest`; mutation checks on the disk
+  permissions, the Away filter, and the Cover visibility. 390px browser as Awan: dashboard banner, Action page,
+  report form, profile Availability.
+- **Next (not done yet):** changelog entry, `docs/deploy.md` release note, full test run + pint, UX extras
+  (item 4), guide screenshots still show the old bottom bar. Nothing committed or run on live.
+
 ## 2026-12-05 19:00 WIB — Fix: Eggs header buttons did nothing
 
 - **Problem:** on the Eggs page only **Distribute eggs** (a link) worked; Start new batch, Adjust stock and Export to Excel did not open.
